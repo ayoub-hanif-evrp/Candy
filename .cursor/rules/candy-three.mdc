@@ -1,0 +1,43 @@
+---
+description: Candy Three.js / R3F scene lab and asset contract
+globs: "src/components/three/**/*,src/config/three-scene.ts,public/models/**/*,docs/{THREE_D_DIRECTION,3D_ASSET_BRIEF}.md"
+alwaysApply: false
+---
+
+# Candy 3D rules
+
+## Isolation
+
+- Keep all `three`, `@react-three/fiber`, and `@react-three/drei` imports in `src/components/three/`.
+- Expose storefront integration only through `BoxExperienceLoader` (dynamic, `ssr: false`).
+- Never add R3F to `HomePreview`, `SiteHeader`, or shared layouts.
+
+## Contract
+
+- Node names and hinge behavior must match `src/config/three-scene.ts` (`Box_Base`, `Box_Lid_Hinge`, `Box_Lid`, `Insert`, `Jar_01`, `Jar_02`, `Perfume_01`, `Glove`).
+- GLB swap must preserve `BoxExperience` props and state machine: `closed` → `opening` → `open` → `closing`.
+- Target asset: `public/models/candy-hammam-box.glb` (see `docs/3D_ASSET_BRIEF.md`).
+
+## Art direction
+
+- Subdued **kraft + berry** print — not neon Board 1 direction.
+- Canvas background `#F8F3E9`; materials should align with design tokens where applicable.
+
+## Fallbacks
+
+- `SceneShell` must support `forceFallback`, WebGL detection, context-loss, and error boundary → `candy-box-poster.svg`.
+- Scene lab supports `?fallback=1` for QA.
+
+## Motion & a11y
+
+- Honor `prefers-reduced-motion` — snap lid, reduce `frameloop` when idle.
+- Controls remain keyboard-accessible buttons with `aria-live` state text.
+
+## Performance
+
+- Cap `dpr`; avoid heavy postprocessing in P01 spike.
+- Defer production cinematics (scroll choreography, GSAP) to P03.
+
+## Materials note
+
+- P01 procedural meshes are a **spike** — do not treat as final SKU geometry or label art.

@@ -1,0 +1,38 @@
+---
+description: Candy storefront, UI components, styles, i18n
+globs: "src/{app,components,styles}/**/*,messages/**/*.json,src/i18n/**/*,src/config/**/*,src/lib/**/*"
+alwaysApply: false
+---
+
+# Candy frontend rules
+
+## Stack patterns
+
+- **Server Components by default** — add `"use client"` only for interactivity (header menu, forms, motion).
+- **i18n:** All user-facing strings in `messages/fr.json` and `messages/ar.json`; use `getTranslations` / `useTranslations`. No hard-coded bilingual paragraphs except deliberate brand lockups in components that already follow that pattern.
+- **RTL:** Use logical CSS (`padding-inline`, `start`/`end`). Arabic body uses Cairo via layout font variables.
+
+## Design system
+
+- Tokens live in `src/styles/globals.css` `@theme`. Extend via theme keys, utilities (`.candy-shell`, `.display-fluid`, `.ambient-canvas`).
+- Reuse primitives under `src/components/ui/` and storefront under `src/components/storefront/`.
+- Media gaps: use `ProductMediaPlaceholder` with preview notes — do not substitute unlicensed stock URLs.
+
+## Data
+
+- Read catalogue via `getCatalogue()` — do not import `fixtures/catalogue` directly in UI except types.
+- Display prices with `<Price minorUnits={...} locale={...} />` / `formatMad`.
+
+## Layout references
+
+- Home structure follows `HomePreview` and editorial splits per refs (13)(14).
+- Collection grid: four cards, portrait aspect — ref (15).
+
+## Dev labs
+
+- Routes under `(dev)/` must call `isDevLabEnabled()` and `notFound()` when disabled.
+
+## Avoid
+
+- Default shadcn/theme appearance without Candy restyling.
+- Linking nav to routes that do not exist yet (PDP/checkout) unless implementing that prompt phase.

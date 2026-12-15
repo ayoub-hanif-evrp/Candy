@@ -1,0 +1,42 @@
+---
+description: Playwright and visual verification for Candy
+globs: "tests/**/*,playwright.config.*,**/*.spec.ts,package.json"
+alwaysApply: false
+---
+
+# Candy test rules
+
+## Honesty
+
+- **Never** claim Playwright or screenshot tests passed if you did not run them.
+- **Never** invent screenshot file paths — record actual output directories in `docs/PROGRESS.md`.
+
+## Harness
+
+- Scripts: `npm test`, `npm run screenshots`, `npm run test:ui`, `npm run test:headed` (see `package.json`).
+- Install browsers: `npx playwright install chromium`.
+- For dev labs in production build tests: set `CANDY_ENABLE_DEV_LABS=1` when using `next start`.
+
+## Recommended coverage (when specs exist)
+
+| Area | Checks |
+|------|--------|
+| Home `/fr`, `/ar` | Hero, collections, featured, RTL `dir` on `html` |
+| Design lab | Token swatches, component smoke |
+| Scene lab | Open/close controls; optional `?fallback=1` poster |
+| a11y | `@axe-core/playwright` on home (future spec) |
+
+## Screenshots
+
+- Compare against editorial intent (refs 13/14), not pixel-perfect JPEG embedding.
+- Store artifacts under versioned folder (e.g. `tests/screenshots/`) and document in PROGRESS.
+
+## CI-friendly
+
+- Prefer `chromium` project for `screenshots` script consistency.
+- Run `npm run build` before `next start` smoke tests.
+
+## Scope
+
+- P01 does not require checkout or payment flows in tests.
+- Mark missing `playwright.config.ts` or `tests/` as **pending**, not failing.

@@ -1,0 +1,44 @@
+---
+description: Candy repo-wide rules — brand, references, scope, honest claims
+globs: "**/*"
+alwaysApply: true
+---
+
+# Candy core rules
+
+## Scope
+
+- This repo is **Prompt 01 foundation** unless the user explicitly requests P02–P06 work.
+- Read `prompts/01-candy-visual-foundation.md`, `AGENTS.md`, and `docs/DECISIONS.md` before large changes.
+
+## Brand & tokens
+
+- Primary palette: Board 5 tokens in `src/styles/globals.css` — use Tailwind theme keys (`brand`, `canvas`, `espresso`, etc.), not ad-hoc hex in components.
+- Masthead: provisional `candy.` wordmark (Cormorant) — **not** a traced logo; no ®.
+- Secondary: simplified `BrandEmblem` only — not the elaborate illustration ref (11).
+
+## References
+
+- `designs/` and `prompts/` are **reference-only** — never import JPEGs into the app or `public/`.
+- Do not use full reference boards as page backgrounds or marketing screenshots on the site.
+
+## Commerce honesty
+
+- Fixtures in `src/fixtures/catalogue.ts` are **preview** data (`priceMinor` centimes).
+- **No** fake reviews, star ratings, bestseller badges, countdowns, or unverified delivery/medical claims from mockups (especially ref 3).
+- **No** payment fields, gateways, or real order submission in foundation phases.
+
+## 3D boundary
+
+- Load `three` / `@react-three/*` only inside `src/components/three/` and dev lab routes.
+- Homepage must not import WebGL; use dynamic `ssr: false` loaders.
+
+## Verification
+
+- Do not claim tests passed or screenshots exist unless you ran commands and artifacts are present.
+- Update `docs/PROGRESS.md` when verification completes.
+
+## Safety
+
+- Do not delete `designs/` originals or run destructive git commands without explicit user approval.
+- Do not commit secrets or `.env` credentials.

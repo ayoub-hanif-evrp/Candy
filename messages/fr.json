@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "siteName": "candy.",
+    "homeTitle": "candy. — Ancient rituals. Modern attitude.",
+    "homeDescription": "Rituels de beauté marocains contemporains. Coffrets préparés à Casablanca. Paiement à la livraison.",
+    "designLabTitle": "Design lab — candy.",
+    "sceneLabTitle": "Scene lab 3D — candy."
+  },
+  "announcement": {
+    "cod": "Paiement à la livraison"
+  },
+  "nav": {
+    "home": "Accueil",
+    "collections": "Collections",
+    "boxes": "Coffrets",
+    "about": "Notre histoire",
+    "menu": "Menu",
+    "closeMenu": "Fermer le menu",
+    "openMenu": "Ouvrir le menu",
+    "localeFr": "FR",
+    "localeAr": "AR",
+    "switchLocale": "Changer de langue",
+    "previewNote": "Aperçu fondation — catalogue à venir",
+    "cartPreview": "Panier (aperçu)"
+  },
+  "hero": {
+    "eyebrow": "Casablanca · Beauté rituelle",
+    "headline": "Ancient rituals. Modern attitude.",
+    "arabicLine": "طقوس الجمال بطريقتك",
+    "description": "Coffrets de rituels marocains et sahariens, préparés avec soin pour des moments accessibles et désirables.",
+    "cta": "Découvrir les coffrets",
+    "secondary": "Voir les collections",
+    "imageAlt": "Composition provisoire — coffret Candy Hammam ouvert (média temporaire)"
+  },
+  "collections": {
+    "title": "Collections rituelles",
+    "subtitle": "Quatre univers pour commencer — contenus et prix de démonstration.",
+    "from": "À partir de"
+  },
+  "featured": {
+    "eyebrow": "Coffret signature",
+    "title": "Candy Hammam",
+    "description": "Un mailer kraft, un insert soigné et des essentiels hammam pour un rituel complet. Données de prévisualisation uniquement.",
+    "cta": "Voir le coffret",
+    "previewBadge": "Données de prévisualisation"
+  },
+  "trust": {
+    "cod": "Paiement à la livraison",
+    "family": "Entreprise familiale · Casablanca",
+    "guest": "Commande invité — sans compte obligatoire"
+  },
+  "footer": {
+    "tagline": "Ancient rituals. Modern attitude.",
+    "arabicTagline": "طقوس الجمال بطريقتك",
+    "rights": "Aperçu fondation visuelle. Aucune commande réelle.",
+    "contact": "Contact à venir",
+    "legal": "Mentions légales à venir"
+  },
+  "price": {
+    "currency": "DH",
+    "from": "À partir de {price}"
+  },
+  "product": {
+    "unavailable": "Disponibilité à confirmer",
+    "preview": "Aperçu",
+    "quantity": "Quantité",
+    "increase": "Augmenter la quantité",
+    "decrease": "Diminuer la quantité"
+  },
+  "empty": {
+    "title": "Rien ici pour le moment",
+    "description": "Cette section sera remplie lorsque le catalogue sera prêt.",
+    "action": "Retour à l’accueil"
+  },
+  "forms": {
+    "label": "Libellé",
+    "placeholder": "Votre texte",
+    "error": "Veuillez corriger ce champ",
+    "disabled": "Indisponible",
+    "loading": "Chargement…"
+  },
+  "designLab": {
+    "title": "Design lab",
+    "subtitle": "Composants, tokens et états — développement uniquement.",
+    "tokens": "Tokens couleur",
+    "typography": "Typographie",
+    "buttons": "Boutons",
+    "inputs": "Champs",
+    "commerce": "Commerce",
+    "brand": "Marque",
+    "sceneLink": "Ouvrir le scene lab 3D",
+    "devOnly": "Route de développement"
+  },
+  "sceneLab": {
+    "title": "Scene lab 3D",
+    "subtitle": "Preuve technique — carton à charnière procédural, pas le modèle final.",
+    "open": "Ouvrir la boîte",
+    "close": "Fermer la boîte",
+    "reset": "Réinitialiser",
+    "stateClosed": "État : fermée",
+    "stateOpening": "État : ouverture",
+    "stateOpen": "État : ouverte",
+    "stateClosing": "État : fermeture",
+    "fallbackTitle": "Aperçu statique",
+    "fallbackDescription": "WebGL indisponible ou mode secours activé. Affichage d’un poster SVG local.",
+    "loading": "Chargement de la scène…",
+    "devOnly": "Route de développement",
+    "hint": "Animation délibérée · pivot charnière arrière · contrôles DOM indépendants"
+  },
+  "a11y": {
+    "skip": "Aller au contenu"
+  }
+}
