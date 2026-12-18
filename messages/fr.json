@@ -1,0 +1,289 @@
+{
+  "meta": {
+    "siteName": "candy.",
+    "homeTitle": "candy. — Vos rituels. À votre façon.",
+    "homeDescription": "Rituels de beauté marocains contemporains. Coffrets préparés à Casablanca. Paiement à la livraison.",
+    "designLabTitle": "Design lab — candy."
+  },
+  "announcement": {
+    "cod": "Paiement à la livraison"
+  },
+  "nav": {
+    "home": "Accueil",
+    "collections": "Collections",
+    "boxes": "Coffrets",
+    "hammam": "Hammam",
+    "body": "Corps",
+    "hair": "Cheveux",
+    "products": "Produits",
+    "about": "Notre histoire",
+    "menu": "Menu",
+    "closeMenu": "Fermer le menu",
+    "openMenu": "Ouvrir le menu",
+    "localeFr": "FR",
+    "localeAr": "AR",
+    "switchLocale": "Changer de langue",
+    "previewNote": "Aperçu — catalogue provisoire",
+    "cartPreview": "Panier (aperçu)"
+  },
+  "hero": {
+    "eyebrow": "Casablanca · Beauté rituelle",
+    "headline": "Vos rituels. À votre façon.",
+    "arabicLine": "طقوس الجمال بطريقتك",
+    "description": "Des rituels de beauté marocains, réunis dans des coffrets à découvrir.",
+    "cta": "Découvrir les coffrets",
+    "secondary": "Explorer nos rituels",
+    "imageAlt": "Composition hero — coffret Mariée Candy, pots et gant de hammam"
+  },
+  "collections": {
+    "eyebrow": "Entrer par le rituel",
+    "title": "Trois univers",
+    "subtitle": "Comme une maison de beauté : choisissez d’abord le monde — hammam, mariée ou cheveux — puis le coffret.",
+    "explore": "Explorer",
+    "from": "À partir de"
+  },
+  "path": {
+    "eyebrow": "Le parcours Candy",
+    "title": "Simple, clair, à votre rythme",
+    "subtitle": "Organisation inspirée des meilleures maisons de beauté — sans promesses inventées.",
+    "step1Title": "Choisir un univers",
+    "step1Body": "Hammam, Mariée ou Cheveux. Trois portes d’entrée, trois compositions exactes.",
+    "step2Title": "Voir le contenu",
+    "step2Body": "Chaque coffret liste ses préparations. Le gant de hammam n’est offert qu’avec le coffret Mariée.",
+    "step3Title": "Commander à la livraison",
+    "step3Body": "Paiement en espèces à la réception, sans compte obligatoire. La commande en ligne arrive en phase suivante."
+  },
+  "packs": {
+    "eyebrow": "Coffrets signature",
+    "title": "Beautés à offrir",
+    "subtitle": "Trois compositions exactes — sans parfum, sans inventaire inventé. Prix à confirmer.",
+    "contents": "Contenu",
+    "giftIncluded": "offert",
+    "previewBadge": "Aperçu catalogue",
+    "detailsCta": "Découvrir le rituel"
+  },
+  "unboxing": {
+    "eyebrow": "Ouvrir Candy",
+    "title": "Le plaisir d’ouvrir la boîte",
+    "description": "Le coffret Mariée en photo : cinq préparations et un gant de hammam.",
+    "cta": "Voir la boutique",
+    "caption": "Photographie lifestyle — ouverture du coffret Mariée.",
+    "imageAlt": "Femme souriante ouvrant le coffret Mariée Candy",
+    "packDetail": "Fiche du coffret Mariée",
+    "contentsHeading": "Contenu du coffret",
+    "giftSuffix": "offert"
+  },
+  "products": {
+    "title": "Beauté traditionnelle au quotidien",
+    "subtitle": "Sept préparations, rangées par gamme — corps puis cheveux — comme une vraie boutique de rituels.",
+    "bodyTitle": "Corps & hammam",
+    "bodySubtitle": "Tabrima, sqala et gommage Aker Fassi.",
+    "hairTitle": "Cheveux",
+    "hairSubtitle": "Mchat, naffa, sérum aux huiles et sidr (autonome)."
+  },
+  "story": {
+    "eyebrow": "Notre histoire",
+    "title": "Rituels anciens, attitude contemporaine",
+    "body": "Candy réunit des préparations marocaines et sahariennes dans des coffrets soignés, accessibles et désirables — pour le hammam, la mariée ou le soin des cheveux.",
+    "note": "Entreprise familiale à Casablanca. Aucune allégation médicale, certification ou historique inventé."
+  },
+  "faq": {
+    "title": "Questions fréquentes",
+    "subtitle": "Réponses provisoires sur le parcours prévu — sans garantie de délai.",
+    "q1": "Comment fonctionne le paiement à la livraison ?",
+    "a1": "Vous commandez sans compte obligatoire. Le paiement se fait en espèces à la réception. Aucune carte n’est demandée en ligne.",
+    "q2": "Que contient un coffret ?",
+    "a2": "Chaque coffret suit une composition fixe : hammam (4 produits), mariée (5 produits + gant offert), rituel cheveux (3 produits).",
+    "q3": "Quand les prix et la livraison seront-ils confirmés ?",
+    "a3": "Les montants et conditions de livraison seront publiés lorsque l’inventaire et la logistique seront validés. Cette page reste un aperçu."
+  },
+  "trust": {
+    "cod": "Paiement à la livraison",
+    "family": "Entreprise familiale · Casablanca",
+    "guest": "Commande invité — sans compte obligatoire"
+  },
+  "footer": {
+    "tagline": "Ancient rituals. Modern attitude.",
+    "arabicTagline": "طقوس الجمال بطريقتك",
+    "rights": "Aperçu catalogue. Aucune commande réelle.",
+    "contact": "Coordonnées à venir",
+    "legal": "Mentions légales à venir",
+    "faq": "FAQ"
+  },
+  "price": {
+    "currency": "DH",
+    "from": "À partir de {price}"
+  },
+  "product": {
+    "unavailable": "Disponibilité à confirmer",
+    "preview": "Aperçu",
+    "quantity": "Quantité",
+    "increase": "Augmenter la quantité",
+    "decrease": "Diminuer la quantité"
+  },
+  "empty": {
+    "title": "Rien ici pour le moment",
+    "description": "Cette section sera remplie lorsque le catalogue sera prêt.",
+    "action": "Retour à l’accueil"
+  },
+  "forms": {
+    "label": "Libellé",
+    "placeholder": "Votre texte",
+    "error": "Veuillez corriger ce champ",
+    "disabled": "Indisponible",
+    "loading": "Chargement…"
+  },
+  "designLab": {
+    "title": "Design lab",
+    "subtitle": "Composants, tokens et états — développement uniquement.",
+    "tokens": "Tokens couleur",
+    "typography": "Typographie",
+    "buttons": "Boutons",
+    "inputs": "Champs",
+    "commerce": "Commerce",
+    "brand": "Marque",
+    "devOnly": "Route de développement"
+  },
+  "a11y": {
+    "skip": "Aller au contenu"
+  },
+  "shop": {
+    "title": "Boutique",
+    "eyebrow": "Catalogue Candy",
+    "subtitle": "Sept préparations et trois coffrets — aperçu honnête, sans prix inventés.",
+    "metaTitle": "Boutique — candy.",
+    "metaDescription": "Parcourir les préparations et coffrets Candy. Aperçu catalogue bilingue.",
+    "emptyTitle": "Aucun résultat",
+    "emptyDescription": "Essayez un autre filtre ou un autre mot-clé — Aker Fassi, Mchat, Sidr…",
+    "emptyReset": "Réinitialiser la recherche",
+    "packsEntry": "Coffrets"
+  },
+  "coffrets": {
+    "title": "Coffrets",
+    "eyebrow": "Compositions exactes",
+    "subtitle": "Trois rituels distincts — hammam, mariée et cheveux — sans parfum inventé.",
+    "metaTitle": "Coffrets — candy.",
+    "metaDescription": "Découvrir les trois coffrets Candy : hammam, mariée et rituel cheveux.",
+    "countHammam": "4 préparations",
+    "countBridal": "5 préparations + cadeau",
+    "countHair": "3 préparations",
+    "unboxingCta": "Voir l’ouverture sur l’accueil",
+    "relatedTitle": "Autres coffrets",
+    "contentsHeading": "Contenu du coffret"
+  },
+  "detail": {
+    "categoryBody": "Corps & hammam",
+    "categoryHair": "Cheveux",
+    "inPacksTitle": "Présent dans",
+    "relatedTitle": "Dans la même gamme",
+    "relatedPacksTitle": "Coffrets associés",
+    "productMetaTitle": "{title} — candy.",
+    "packMetaTitle": "{title} — candy.",
+    "collectionMetaTitle": "{title} — candy.",
+    "collectionEyebrow": "Collection",
+    "collectionPacks": "Le coffret de ce rituel",
+    "collectionProducts": "Préparations liées",
+    "giftLabel": "Offert"
+  },
+  "gallery": {
+    "thumbsLabel": "Vues du produit",
+    "thumbSelect": "Vue {index}",
+    "openLightbox": "Agrandir l’image de {title}",
+    "closeLightbox": "Fermer l’agrandissement",
+    "previous": "Précédente",
+    "next": "Suivante",
+    "counter": "{current} / {total}"
+  },
+  "filters": {
+    "groupLabel": "Filtrer le catalogue",
+    "all": "Tous",
+    "packs": "Coffrets",
+    "hair": "Cheveux",
+    "body": "Corps & Hammam",
+    "searchLabel": "Rechercher",
+    "searchPlaceholder": "Aker Fassi, Mchat, Sidr…",
+    "searchSubmit": "Chercher",
+    "reset": "Réinitialiser",
+    "resultCount": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}"
+  },
+  "breadcrumbs": {
+    "label": "Fil d’Ariane",
+    "home": "Accueil",
+    "shop": "Boutique",
+    "packs": "Coffrets",
+    "collections": "Collections"
+  },
+  "purchase": {
+    "availabilityPreview": "Disponibilité et prix à confirmer — aperçu catalogue uniquement.",
+    "discoverPacks": "Découvrir les coffrets",
+    "viewShop": "Voir la boutique",
+    "codNote": "Paiement à la livraison (COD) — aucun paiement en ligne."
+  },
+  "cart": {
+    "bag": "Panier",
+    "bagAria": "Panier, {count} articles",
+    "title": "Votre panier",
+    "loading": "Chargement du panier…",
+    "emptyTitle": "Votre panier est vide",
+    "emptyBody": "Parcourez la boutique pour ajouter des préparations ou des coffrets.",
+    "continueShopping": "Continuer vos achats",
+    "checkout": "Passer la commande",
+    "quantity": "Qté",
+    "remove": "Retirer",
+    "subtotalHint": "Sous-total estimé (hors livraison)",
+    "subtotalPending": "Calcul…",
+    "quoteError": "Impossible de calculer le total pour le moment.",
+    "codOnly": "Paiement à la livraison uniquement.",
+    "add": "Ajouter au panier",
+    "viewBag": "Voir le panier",
+    "orderableNote": "Disponible à la commande — paiement à la livraison après confirmation.",
+    "notOrderableNote": "Cet article n’est pas encore ouvert à la commande en ligne."
+  },
+  "checkout": {
+    "title": "Demande de commande",
+    "subtitle": "Renseignez les informations de livraison. Nous confirmerons votre demande avant préparation.",
+    "backToBag": "Retour au panier",
+    "deliveryTitle": "Livraison",
+    "summaryTitle": "Récapitulatif",
+    "name": "Nom complet",
+    "phone": "Téléphone",
+    "phonePlaceholder": "06… ou +212…",
+    "city": "Ville / zone",
+    "address": "Adresse de livraison",
+    "note": "Note (optionnel)",
+    "notice": "J’ai lu les informations vendeur et j’accepte que Candy me contacte pour confirmer cette demande COD. Ce n’est pas encore une vente confirmée.",
+    "subtotal": "Sous-total",
+    "shipping": "Livraison",
+    "totalCod": "Total à payer à la livraison",
+    "pendingNote": "Après envoi, votre demande reste en attente de confirmation familiale. Aucun paiement n’est effectué maintenant.",
+    "submit": "Envoyer ma demande de commande",
+    "loading": "Chargement…",
+    "emptyCart": "Votre panier est vide.",
+    "errorGeneric": "La demande n’a pas pu être envoyée.",
+    "errorNetwork": "Réseau indisponible. Réessayez — votre panier est conservé.",
+    "requoteRequired": "Le total a changé. Vérifiez le nouveau montant puis renvoyez.",
+    "testMode": "Mode test — données synthétiques, pas de commande réelle.",
+    "confirmationTitle": "Demande reçue",
+    "requestReceived": "Demande en attente de confirmation",
+    "refLabel": "Référence",
+    "pendingExplain": "Notre équipe vous contactera pour confirmer disponibilité et livraison. Ne payez rien avant la réception.",
+    "backHome": "Retour à l’accueil",
+    "backShop": "Retour à la boutique",
+    "receiptMissing": "Reçu indisponible. Si vous venez d’envoyer une demande, gardez votre référence."
+  },
+  "admin": {
+    "title": "Espace famille",
+    "loginTitle": "Connexion opérateur",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "signIn": "Se connecter",
+    "signOut": "Se déconnecter",
+    "dashboard": "Tableau de bord",
+    "orders": "Commandes",
+    "stock": "Stock",
+    "catalogue": "Catalogue",
+    "settings": "Livraison & réglages",
+    "pending": "En attente",
+    "loginError": "Identifiants incorrects."
+  }
+}

@@ -1,0 +1,179 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum ItemKind {
+  product
+  pack
+}
+
+enum OrderStatus {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  PREPARING
+  READY_FOR_DISPATCH
+  DISPATCHED
+  DELIVERED
+  CANCELLED
+  DELIVERY_FAILED
+  RETURN_EXPECTED
+  RETURN_RECEIVED
+}
+
+enum CodStatus {
+  NOT_COLLECTED
+  REPORTED_COLLECTED
+  REMITTED
+  DISCREPANCY
+}
+
+enum AdminRole {
+  owner
+  operator
+}
+
+enum StockReason {
+  inbound
+  reserve
+  release
+  consume
+  return_restock
+  correction
+  loss
+}
+
+model CatalogueCommercial {
+  id          String   @id
+  kind        ItemKind
+  priceMinor  Int?
+  published   Boolean  @default(true)
+  orderable   Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+}
+
+model StockUnit {
+  id        String   @id
+  onHand    Int      @default(0)
+  reserved  Int      @default(0)
+  lowStock  Int      @default(3)
+  updatedAt DateTime @updatedAt
+  movements StockMovement[]
+}
+
+model StockMovement {
+  id          String      @id @default(cuid())
+  stockUnitId String
+  stockUnit   StockUnit   @relation(fields: [stockUnitId], references: [id])
+  deltaOnHand Int         @default(0)
+  deltaReserved Int       @default(0)
+  reason      StockReason
+  orderId     String?
+  actorId     String?
+  note        String?
+  createdAt   DateTime    @default(now())
+
+  @@index([stockUnitId, createdAt])
+  @@index([orderId])
+}
+
+model DeliveryZone {
+  id        String   @id
+  key       String   @unique
+  labelFr   String
+  labelAr   String
+  feeMinor  Int
+  enabled   Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  publicRef         String      @unique
+  receiptToken      String      @unique
+  idempotencyKey    String      @unique
+  fingerprint       String
+  status            OrderStatus @default(PENDING_CONFIRMATION)
+  locale            String
+  customerName      String
+  phoneE164         String
+  zoneKey           String
+  zoneLabelFr       String
+  zoneLabelAr       String
+  address           String
+  note              String?
+  subtotalMinor     Int
+  shippingMinor     Int
+  totalMinor        Int
+  currency          String      @default("MAD")
+  orderMode         String
+  quoteFingerprint  String
+  courierRef        String?
+  codStatus         CodStatus   @default(NOT_COLLECTED)
+  codCollectedMinor Int?
+  codRemittedMinor  Int?
+  codFeeMinor       Int?
+  codNote           String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  lines             OrderLine[]
+  history           OrderStatusHistory[]
+
+  @@index([status, createdAt])
+  @@index([phoneE164, createdAt])
+  @@index([publicRef])
+}
+
+model OrderLine {
+  id              String   @id @default(cuid())
+  orderId         String
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  itemId          String
+  kind            ItemKind
+  titleFr         String
+  titleAr         String
+  quantity        Int
+  unitPriceMinor  Int
+  lineTotalMinor  Int
+  componentsJson  String
+  sortOrder       Int      @default(0)
+
+  @@index([orderId])
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus OrderStatus?
+  toStatus  OrderStatus
+  actorId   String?
+  reason    String?
+  createdAt DateTime    @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model AppSettings {
+  id                       Int       @id @default(1)
+  privacyNoticeApprovedAt  DateTime?
+  sellerContact            String?
+  returnPolicySummary      String?
+  updatedAt                DateTime  @updatedAt
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         AdminRole @default(operator)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
