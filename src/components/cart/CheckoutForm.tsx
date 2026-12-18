@@ -300,9 +300,18 @@ export function CheckoutForm({
             </span>
           </div>
           <div className="flex justify-between">
-            <span>{t("shipping")}</span>
+            <span>
+              {quote?.warnings?.includes("FREE_SHIPPING")
+                ? t("freeShipping")
+                : t("shipping")}
+            </span>
             <span className="tabular-nums">
-              {quote ? formatMad(quote.money.shippingMinor, locale) : "—"}
+              {quote
+                ? quote.money.shippingMinor === 0 &&
+                  quote.warnings?.includes("FREE_SHIPPING")
+                  ? t("freeShipping")
+                  : formatMad(quote.money.shippingMinor, locale)
+                : "—"}
             </span>
           </div>
           <div className="flex justify-between text-base font-semibold text-espresso">

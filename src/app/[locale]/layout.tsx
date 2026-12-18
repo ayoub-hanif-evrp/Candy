@@ -7,6 +7,7 @@ import { CartProvider } from "@/components/cart/CartProvider";
 import { SiteFooter } from "@/components/storefront/SiteFooter";
 import { SiteHeader } from "@/components/storefront/SiteHeader";
 import { StorefrontChrome } from "@/components/storefront/StorefrontChrome";
+import { WhatsAppFab } from "@/components/storefront/WhatsAppFab";
 import { getDirection } from "@/config/locales";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { getCatalogue } from "@/lib/catalogue";
@@ -90,6 +91,7 @@ export default async function LocaleLayout({
             <StorefrontChrome hideOn={["admin", "checkout"]}>
               <SiteFooter />
             </StorefrontChrome>
+            <WhatsAppFab />
           </CartProvider>
         </NextIntlClientProvider>
       </body>

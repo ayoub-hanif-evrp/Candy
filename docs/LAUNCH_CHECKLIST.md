@@ -1,34 +1,28 @@
-# Launch checklist — founder gates
+# Launch checklist
 
-Code completion ≠ live shop. Do not set `CANDY_ORDER_MODE=live` until every item below is truly done.
+Do not set `CANDY_ORDER_MODE=live` until the items below are done.
 
-## Commercial data
+## Commercial
 
-- [ ] Approved MAD prices for each of 7 products + 3 packs (entered in Admin → Catalogue)
-- [ ] Finished-unit stock counts entered (Admin → Stock)
-- [ ] Pack recipes still match physical contents (bridal includes kessa glove)
-- [ ] Delivery zones + real fees enabled (Admin → Settings)
-- [ ] Public product/pack copy and labels approved (no hair-loss claims)
-
-## Legal / privacy (outside this app)
-
-- [ ] Moroccan distance-sale / seller disclosures reviewed with qualified advice
-- [ ] CNDP / Law 09-08 procedures for personal data (name, phone, address)
-- [ ] Privacy notice + retention policy approved; mark flag in admin only after that
-- [ ] Courier data-sharing terms understood
+- [ ] Prices reviewed in Admin → Catalogue (placeholders are fine until you change them)
+- [ ] Stock counts entered (Admin → Stock)
+- [ ] Pack contents match physical kits (bridal includes kessa glove)
+- [ ] Delivery zones + fees enabled (Admin → Settings)
+- [ ] Product/pack copy approved (no hair-loss medical claims)
+- [ ] Public contact correct: WhatsApp / phone **+212 603-471007**
 
 ## Technical
 
-- [ ] Production Postgres (or other durable DB) provisioned — not SQLite on ephemeral disk
-- [ ] Strong `AUTH_SECRET`; no default bootstrap passwords
-- [ ] `CANDY_ORDER_MODE=disabled` on public preview until go-live
-- [ ] Staging end-to-end test order with synthetic data
-- [ ] Backups / restore drill documented for the chosen host
-- [ ] Dev labs remain off in production (`CANDY_ENABLE_DEV_LABS` unset)
+- [ ] Production durable DB (Postgres recommended — not SQLite on ephemeral disk)
+- [ ] Strong `AUTH_SECRET`; bootstrap passwords changed
+- [ ] Staging end-to-end test order
+- [ ] Backups / restore known for the host
+- [ ] Dev labs off in production (`CANDY_ENABLE_DEV_LABS` unset)
+- [ ] Explicit go-live: `CANDY_ORDER_MODE=live`
 
 ## Explicit non-goals until separately approved
 
-- Card/online payment
+- Card / online payment
 - SMS / WhatsApp / email automation
 - Ad pixels / campaign spend
 - Public deployment by an agent

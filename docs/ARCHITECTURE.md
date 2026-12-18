@@ -8,9 +8,10 @@ src/
     [locale]/          # Storefront + admin (next-intl)
       panier/          # Bag
       commande/        # COD checkout + confirmation
-      admin/           # Family operator workspace
+      admin/           # Operator workspace
+      contact/ livraison/ retours/ cgv/ confidentialite/ suivi/
     api/
-      quote/ orders/ zones/ auth/
+      quote/ orders/ zones/ orders/track/ auth/
   components/
     cart/ storefront/ admin/ ui/ brand/
   lib/
@@ -43,7 +44,7 @@ Auth.js (NextAuth v5) credentials → JWT session. Roles: `owner`, `operator`. B
 
 ## Order mode gate
 
-`CANDY_ORDER_MODE=disabled|test|live` enforced on quote/submit. Test seed prices are synthetic and labeled in UI.
+`CANDY_ORDER_MODE=disabled|test|live` enforced on quote/submit. Seed prices are placeholders; edit in Admin → Catalogue. Public contact defaults to +212 603-471007.
 
 ## No 3D / WebGL
 

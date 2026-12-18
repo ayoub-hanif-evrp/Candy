@@ -209,7 +209,7 @@ export default async function DesignLabPage({
             ) : null}
           </div>
           <TrustStrip
-            items={[t("trust.cod"), t("trust.family"), t("trust.guest")]}
+            items={[t("trust.cod"), t("trust.casa"), t("trust.guest")]}
           />
           <EmptyState
             title={t("empty.title")}

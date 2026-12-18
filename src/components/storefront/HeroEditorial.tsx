@@ -1,7 +1,6 @@
 import { buttonClassName } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { ProductImage } from "@/components/storefront/ProductImage";
-import { FadeIn } from "@/components/motion/FadeIn";
 import type { CatalogueMedia } from "@/fixtures/catalogue";
 
 type HeroEditorialProps = {
@@ -16,8 +15,8 @@ type HeroEditorialProps = {
 };
 
 /**
- * Flagship first viewport: brand-led copy + dominant photographic plane.
- * Inspired by SudBio/Aesop immersion — Candy keeps Board 5 editorial voice.
+ * Flagship first viewport — editorial magazine plane (Aesop/VB Beauty aura)
+ * on Candy Board 5 tokens. Photography full-bleed; brand-led copy.
  */
 export function HeroEditorial({
   eyebrow,
@@ -30,36 +29,39 @@ export function HeroEditorial({
   media,
 }: HeroEditorialProps) {
   return (
-    <section className="ambient-canvas border-b border-border/70">
-      <div className="flex flex-col lg:grid lg:min-h-[min(88vh,52rem)] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-        <div className="relative order-1 min-h-[70vw] w-full max-h-[28rem] sm:min-h-[420px] lg:order-2 lg:max-h-none lg:min-h-full">
+    <section className="relative overflow-hidden border-b border-border/60">
+      <div className="flex flex-col lg:grid lg:min-h-[min(92vh,56rem)] lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]">
+        <div className="relative order-1 min-h-[72vw] w-full max-h-[30rem] sm:min-h-[460px] lg:order-2 lg:max-h-none lg:min-h-full">
           <ProductImage
             media={media}
             alt={imageAlt}
             priority
             aspect="auto"
             className="absolute inset-0 h-full w-full rounded-none"
-            imgClassName="object-cover"
-            sizes="(max-width: 1024px) 100vw, 55vw"
+            imgClassName="object-cover scale-[1.02]"
+            sizes="(max-width: 1024px) 100vw, 58vw"
+          />
+          <div
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-espresso/25 via-transparent to-transparent lg:bg-gradient-to-l lg:from-transparent lg:via-transparent lg:to-canvas/20"
+            aria-hidden
           />
         </div>
 
-        <Container className="order-2 flex items-center py-10 md:py-14 lg:order-1 lg:py-0 lg:pe-10 xl:pe-16">
-          <FadeIn>
-            <div className="flex w-full max-w-xl flex-col gap-5 lg:gap-6">
-              <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted break-words">
-                {eyebrow}
-              </p>
-              <h1 className="font-display display-fluid text-espresso text-balance break-words">
+        <div className="order-2 flex items-center ambient-canvas film-grain lg:order-1">
+          <Container className="relative py-12 md:py-16 lg:py-20 lg:pe-12 xl:pe-20">
+            <div className="flex w-full max-w-xl flex-col gap-6 lg:gap-7">
+              <p className="eyebrow reveal">{eyebrow}</p>
+              <div className="editorial-rule reveal reveal-delay-1" />
+              <h1 className="font-display display-fluid text-espresso text-balance break-words reveal reveal-delay-1">
                 {headline}
               </h1>
-              <p className="font-arabic text-xl text-brand md:text-2xl">
+              <p className="font-arabic text-xl text-brand md:text-2xl reveal reveal-delay-2">
                 {arabicLine}
               </p>
-              <p className="max-w-md text-base text-muted md:text-lg text-pretty">
+              <p className="max-w-md text-base text-ink-soft md:text-lg text-pretty reveal reveal-delay-2">
                 {description}
               </p>
-              <div className="flex flex-wrap gap-3 pt-1">
+              <div className="flex flex-wrap gap-3 pt-2 reveal reveal-delay-3">
                 <a
                   href="#packs"
                   className={buttonClassName("primary", "no-underline")}
@@ -74,8 +76,8 @@ export function HeroEditorial({
                 </a>
               </div>
             </div>
-          </FadeIn>
-        </Container>
+          </Container>
+        </div>
       </div>
     </section>
   );

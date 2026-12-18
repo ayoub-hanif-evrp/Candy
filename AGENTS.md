@@ -2,7 +2,7 @@
 
 ## What this repo is
 
-Prompt **05–06** COD commerce on the Prompt **01–04** storefront for **candy.** (`candy.` / كاندي): bilingual beauty e-commerce with guest COD orders and family admin. Stack: Next.js 16 App Router, React 19, Tailwind CSS 4, `next-intl` (fr/ar), Prisma/SQLite, Auth.js. Catalogue: 7 products + 3 packs from `assets/`. No WebGL / Three.js. Live ordering gated by `CANDY_ORDER_MODE` and founder commercial data.
+Prompt **05–06** COD commerce on the Prompt **01–04** storefront for **candy.** (`candy.` / كاندي): bilingual beauty e-commerce with guest COD orders and a single admin workspace. Stack: Next.js 16 App Router, React 19, Tailwind CSS 4, `next-intl` (fr/ar), Prisma/SQLite, Auth.js. Catalogue: 7 products + 3 packs from `assets/`. No WebGL / Three.js. Ordering gated by `CANDY_ORDER_MODE`; prices editable in Admin → Catalogue.
 
 ## Read first
 
@@ -15,7 +15,7 @@ Prompt **05–06** COD commerce on the Prompt **01–04** storefront for **candy
 - **No fake social proof**: no star ratings, review counts, bestseller badges, countdown timers, or delivery/certification claims copied from mockups.
 - **COD only**: no card fields, gateways, Apple/Google Pay, or advance payment.
 - **No ®** on the brand; wordmark is provisional typography (`Wordmark`), not traced logo art.
-- **Fixtures only** for catalogue/prices (`priceMinor` in centimes); label as preview in UI.
+- **Catalogue fixtures** for IDs/recipes/copy; prices (`priceMinor` centimes) are placeholders — override in Admin.
 - **Protect tokens**: edit `src/styles/globals.css` `@theme` and reuse Tailwind theme keys (`bg-brand`, `text-espresso`, etc.) — avoid ad-hoc hex in components.
 - **No 3D**: do not add `three`, `@react-three/*`, WebGL canvases, or orbit viewers.
 - **References**: `designs/` and `prompts/` stay outside the public bundle (`next.config.ts`).

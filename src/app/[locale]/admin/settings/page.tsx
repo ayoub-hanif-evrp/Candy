@@ -38,12 +38,8 @@ export default async function AdminSettingsPage({
       label: `${enabledZones.length} delivery zone(s) enabled`,
     },
     {
-      ok: Boolean(settings?.privacyNoticeApprovedAt),
-      label: "Privacy notice marked approved in settings",
-    },
-    {
       ok: Boolean(settings?.sellerContact),
-      label: "Seller contact configured",
+      label: "Seller / WhatsApp contact configured",
     },
   ];
 
@@ -52,8 +48,7 @@ export default async function AdminSettingsPage({
       <div>
         <h1 className="font-display text-3xl">{t("settings")}</h1>
         <p className="mt-2 text-sm text-muted">
-          Launch readiness — real gaps only. Live mode also requires founder
-          legal/CNDP checks outside this UI.
+          Checklist before opening live orders — prices, stock, zones, contact.
         </p>
       </div>
 
@@ -139,7 +134,7 @@ export default async function AdminSettingsPage({
                 name="approvePrivacy"
                 defaultChecked={Boolean(settings?.privacyNoticeApprovedAt)}
               />
-              Mark privacy notice approved (operational flag only)
+              Policies page reviewed (optional note for yourself)
             </label>
             <button
               type="submit"

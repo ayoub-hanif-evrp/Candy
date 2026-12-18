@@ -24,8 +24,8 @@ export default async function AdminCataloguePage({
     <div className="space-y-6">
       <h1 className="font-display text-3xl">{t("catalogue")}</h1>
       <p className="text-sm text-muted">
-        Prices are MAD centimes. Leave blank until founder-approved. Test-mode
-        seed values are synthetic only.
+        Prices in MAD centimes (e.g. 9500 = 95 DH). Edit anytime — seed values
+        are placeholders you can overwrite here.
       </p>
       <ul className="space-y-4">
         {commercial.map((row) => {

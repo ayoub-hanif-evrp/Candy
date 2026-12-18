@@ -1,40 +1,45 @@
-# Operations — Candy family workflow
+# Operations — Candy daily workflow
 
-Daily COD operations for a small family business. No courier API; confirmation is manual.
+Daily COD operations for candy. One admin manages orders, stock, and catalogue. No courier API; confirmation is manual (call / WhatsApp).
 
-## Roles
+## Access
 
 | Role | Can |
 |------|-----|
-| **Owner** | All operator tasks + settings (seller contact, privacy approval flag), user bootstrap via seed |
-| **Operator** | Orders, stock movements, catalogue price/orderable (as granted), zones |
+| **Owner** | Orders, stock, catalogue, settings, zones |
+| **Operator** | Orders, stock, catalogue (as granted), zones |
 
-No public self-signup. Accounts come from `npm run db:seed` + `CANDY_BOOTSTRAP_*` env vars.
+Accounts come from `npm run db:seed` + `CANDY_BOOTSTRAP_*` env vars. No public signup.
+
+Contact shown to customers: **+212 603-471007** (override via `NEXT_PUBLIC_CANDY_*`).
 
 ## Daily checklist
 
-1. **Receive stock** — Admin → Stock → inbound delta with note; never overwrite ledger blindly.
-2. **Pending requests** — Admin → Orders → filter Pending → open detail → call customer on approved channel → Confirm (reserves stock) or Cancel with reason.
-3. **Prepare** — Confirm → Preparing → Ready → packing checklist from order snapshot (includes bridal glove when applicable).
-4. **Dispatch** — Ready → Dispatched (consumes reserved stock once). Record courier ref manually if useful.
-5. **Delivery outcome** — Delivered, or Delivery failed → Return expected → Return received. Restock only when reason includes `restock:yes` after physical inspection.
-6. **COD settlement** — Separate from shipment: mark reported collected / remitted / discrepancy with amounts in centimes.
+1. **Receive stock** — Admin → Stock → inbound delta with note.
+2. **Pending requests** — Admin → Orders → Pending → open detail → WhatsApp/call → Confirm (reserves) or Cancel with reason.
+3. **Prepare** — Confirm → Preparing → Ready → packing checklist (bridal includes kessa glove).
+4. **Dispatch** — Ready → Dispatched (consumes reserved stock). Note courier ref if useful.
+5. **Delivery outcome** — Delivered, or failed → return expected → return received. Restock only with `restock:yes` after inspection.
+6. **COD settlement** — Mark collected / remitted / discrepancy (amounts in centimes).
 
-## Inventory policy
+## Inventory
 
 - Pending orders do **not** reserve stock.
-- Confirm **atomically reserves**; cancel (if reserved) **releases**; dispatch **consumes**.
-- Packs are virtual: availability = min floor across component units + gifts.
-- Shared SKUs (e.g. Naffa in packs + standalone) aggregate demand before checks.
+- Confirm **reserves**; cancel (if reserved) **releases**; dispatch **consumes**.
+- Packs are virtual: availability = min across component units + gifts.
 
 ## Order mode
 
 `CANDY_ORDER_MODE`:
 
-- `disabled` — browse only (default for unknown envs)
-- `test` — synthetic seed prices/zones; labeled in UI
-- `live` — requires priced orderable offers, enabled zones, privacy approval flag, and founder legal checks
+- `disabled` — browse only
+- `test` — ordering on with placeholder prices/zones (labeled in UI when needed)
+- `live` — public ordering; needs priced orderable offers + enabled zones
+
+## Prices
+
+Edit anytime in Admin → Catalogue (MAD centimes). Seed values are placeholders only.
 
 ## Customer copy
 
-Never tell shoppers an order is paid, shipped, or guaranteed at submit time. Status is **pending confirmation**.
+Never tell shoppers an order is paid, shipped, or guaranteed at submit. Status is **pending confirmation**.

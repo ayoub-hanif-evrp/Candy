@@ -32,7 +32,7 @@
 | Announcement bar (COD) | (17), (3) intent only | `SiteHeader` berry bar — i18n copy only |
 | Masthead + nav | (13)(14) | `Wordmark`, sticky header; Coffrets / Hammam / Corps / Cheveux |
 | Hero editorial split | (13)(14) + bridal closed photo | `HeroEditorial` + real `ProductImage` |
-| Trust strip | (3)(17) — wording only | COD / family / guest — no fake proof |
+| Trust strip | (3)(17) — wording only | COD / Casablanca contact / guest — no fake proof |
 | Collections grid | (15) adapted to **3** packs | `CollectionGrid` — Hammam / Mariée / Cheveux |
 | Signature packs | Bridal/hammam/hair `assets/` | `SignatureBoxShowcase` with exact recipes |
 | Unboxing slot | Bridal open photo | `UnboxingEditorial` (photography only) |

@@ -12,11 +12,11 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "bg-brand text-surface hover:bg-brand-deep disabled:bg-brand/40 shadow-[var(--shadow-soft)]",
+    "bg-brand text-surface hover:bg-brand-deep disabled:bg-brand/40 shadow-[var(--shadow-soft)] tracking-[0.02em]",
   secondary:
-    "bg-surface text-brand hairline hover:border-brand hover:bg-blush/40 disabled:opacity-50",
+    "bg-transparent text-espresso hairline hover:border-brand hover:bg-surface/80 disabled:opacity-50 tracking-[0.02em]",
   text: "bg-transparent text-brand underline-offset-4 hover:underline disabled:opacity-50 px-2",
-  icon: "bg-surface text-espresso hairline hover:bg-blush/50 disabled:opacity-50 size-11 p-0 inline-flex items-center justify-center",
+  icon: "bg-surface/80 text-espresso hairline hover:bg-blush/40 disabled:opacity-50 size-11 p-0 inline-flex items-center justify-center backdrop-blur-sm",
 };
 
 export const buttonClassName = (

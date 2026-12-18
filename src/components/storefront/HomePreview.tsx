@@ -106,7 +106,7 @@ export async function HomePreview() {
 
       <Container className="py-2 md:py-4">
         <TrustStrip
-          items={[t("trust.cod"), t("trust.family"), t("trust.guest")]}
+          items={[t("trust.cod"), t("trust.casa"), t("trust.guest")]}
         />
       </Container>
 

@@ -67,6 +67,7 @@ export default async function ProductDetailPage({
   const offerability = await getOfferability(product.id);
   const orderMode = getOrderMode();
   const tCart = await getTranslations("cart");
+  const tRitual = await getTranslations("ritual");
 
   return (
     <div className="bg-canvas pb-20">
@@ -141,6 +142,17 @@ export default async function ProductDetailPage({
               locale={locale}
               codLabel={tPurchase("codNote")}
             />
+
+            <div className="space-y-3 border-t border-border/70 pt-6">
+              <p className="eyebrow">{tRitual("title")}</p>
+              <h2 className="font-display text-2xl text-espresso">
+                {tRitual("use")}
+              </h2>
+              <p className="text-sm text-ink-soft text-pretty md:text-base">
+                {tRitual("useBody")}
+              </p>
+              <p className="text-xs text-muted text-pretty">{tRitual("honesty")}</p>
+            </div>
           </div>
         </div>
 

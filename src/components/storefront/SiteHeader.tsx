@@ -65,13 +65,13 @@ export function SiteHeader() {
   ] as const;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-canvas/90 backdrop-blur-md">
-      <div className="bg-brand text-center text-xs font-medium tracking-[0.12em] text-surface">
-        <Container className="flex min-h-9 items-center justify-center py-2">
+    <header className="sticky top-0 z-40 border-b border-border/50 bg-canvas/80 backdrop-blur-xl">
+      <div className="bg-brand text-center text-[0.65rem] font-medium uppercase tracking-[0.2em] text-surface/95">
+        <Container className="flex min-h-8 items-center justify-center py-1.5">
           {tAnnounce("cod")}
         </Container>
       </div>
-      <Container className="flex min-h-14 items-center justify-between gap-4 py-2.5 md:min-h-16">
+      <Container className="flex min-h-14 items-center justify-between gap-4 py-2 md:min-h-[4.25rem]">
         <div className="flex items-center gap-3">
           <IconButton
             label={open ? t("closeMenu") : t("openMenu")}

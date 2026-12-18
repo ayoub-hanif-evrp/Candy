@@ -9,49 +9,59 @@ const STOCK_IDS = [
   "kessa-glove",
 ] as const;
 
-/** Test-mode only synthetic prices (centimes) — NOT production prices. */
-const TEST_PRICES: Record<string, number> = {
-  "aker-fassi-scrub": 8900,
-  "hair-serum": 12900,
-  mchat: 9900,
-  naffa: 7900,
-  "saharan-tabrima": 10900,
-  sidr: 6900,
-  "white-sqala": 8900,
-  "hammam-pack": 34900,
-  "bridal-pack": 44900,
-  "hair-care-pack": 29900,
+/** Placeholder MAD prices (centimes) — editable anytime in Admin → Catalogue. */
+const PLACEHOLDER_PRICES: Record<string, number> = {
+  "aker-fassi-scrub": 9500,
+  "hair-serum": 14900,
+  mchat: 11500,
+  naffa: 8900,
+  "saharan-tabrima": 12500,
+  sidr: 7900,
+  "white-sqala": 9900,
+  "hammam-pack": 38900,
+  "bridal-pack": 52900,
+  "hair-care-pack": 32900,
 };
 
 async function main() {
   const orderMode = (process.env.CANDY_ORDER_MODE ?? "disabled").toLowerCase();
-  const isTest = orderMode === "test";
+  const enableCommerce = orderMode === "test" || orderMode === "live";
 
   for (const product of products) {
+    const priceMinor = PLACEHOLDER_PRICES[product.id] ?? null;
     await prisma.catalogueCommercial.upsert({
       where: { id: product.id },
       create: {
         id: product.id,
         kind: "product",
-        priceMinor: isTest ? TEST_PRICES[product.id] ?? null : null,
+        priceMinor,
         published: true,
-        orderable: isTest,
+        orderable: enableCommerce && priceMinor != null,
       },
-      update: {},
+      update: {
+        priceMinor,
+        published: true,
+        orderable: enableCommerce && priceMinor != null,
+      },
     });
   }
 
   for (const pack of packs) {
+    const priceMinor = PLACEHOLDER_PRICES[pack.id] ?? null;
     await prisma.catalogueCommercial.upsert({
       where: { id: pack.id },
       create: {
         id: pack.id,
         kind: "pack",
-        priceMinor: isTest ? TEST_PRICES[pack.id] ?? null : null,
+        priceMinor,
         published: true,
-        orderable: isTest,
+        orderable: enableCommerce && priceMinor != null,
       },
-      update: {},
+      update: {
+        priceMinor,
+        published: true,
+        orderable: enableCommerce && priceMinor != null,
+      },
     });
   }
 
@@ -60,11 +70,11 @@ async function main() {
       where: { id },
       create: {
         id,
-        onHand: isTest ? 20 : 0,
+        onHand: enableCommerce ? 25 : 0,
         reserved: 0,
         lowStock: 3,
       },
-      update: {},
+      update: enableCommerce ? { onHand: 25 } : {},
     });
   }
 
@@ -75,12 +85,10 @@ async function main() {
       key: "casablanca",
       labelFr: "Casablanca",
       labelAr: "الدار البيضاء",
-      feeMinor: isTest ? 2500 : 0,
-      enabled: isTest,
+      feeMinor: 2500,
+      enabled: enableCommerce,
     },
-    update: isTest
-      ? { feeMinor: 2500, enabled: true }
-      : {},
+    update: { feeMinor: 2500, enabled: enableCommerce },
   });
 
   await prisma.deliveryZone.upsert({
@@ -90,23 +98,25 @@ async function main() {
       key: "rabat",
       labelFr: "Rabat–Salé",
       labelAr: "الرباط–سلا",
-      feeMinor: isTest ? 3000 : 0,
-      enabled: isTest,
+      feeMinor: 3000,
+      enabled: enableCommerce,
     },
-    update: isTest ? { feeMinor: 3000, enabled: true } : {},
+    update: { feeMinor: 3000, enabled: enableCommerce },
   });
 
   await prisma.appSettings.upsert({
     where: { id: 1 },
     create: {
       id: 1,
-      privacyNoticeApprovedAt: isTest ? new Date() : null,
-      sellerContact: isTest ? "test@candy.local" : null,
-      returnPolicySummary: isTest
-        ? "Politique de retour de test — à remplacer."
-        : null,
+      privacyNoticeApprovedAt: enableCommerce ? new Date() : null,
+      sellerContact: "+212 603-471007",
+      returnPolicySummary:
+        "Contactez candy. sur WhatsApp sous 7 jours pour un produit non ouvert.",
     },
-    update: {},
+    update: {
+      sellerContact: "+212 603-471007",
+      privacyNoticeApprovedAt: enableCommerce ? new Date() : null,
+    },
   });
 
   const ownerEmail = process.env.CANDY_BOOTSTRAP_OWNER_EMAIL;
@@ -143,7 +153,7 @@ async function main() {
   }
 
   console.log(
-    `Seed complete. orderMode=${orderMode} testPrices=${isTest} (synthetic only).`,
+    `Seed complete. orderMode=${orderMode} commerce=${enableCommerce} placeholderPrices=true.`,
   );
 }
 

@@ -119,9 +119,17 @@ export function ConfirmationClient({ publicRef }: { publicRef?: string }) {
       {receipt.orderMode === "test" ? (
         <p className="text-sm text-terracotta">{t("testMode")}</p>
       ) : null}
-      <Link href="/" className={buttonClassName("secondary", "no-underline")}>
-        {t("backHome")}
-      </Link>
+      <div className="flex flex-wrap gap-3">
+        <Link href="/" className={buttonClassName("secondary", "no-underline")}>
+          {t("backHome")}
+        </Link>
+        <Link
+          href="/suivi"
+          className={buttonClassName("primary", "no-underline")}
+        >
+          {t("trackCta")}
+        </Link>
+      </div>
     </div>
   );
 }

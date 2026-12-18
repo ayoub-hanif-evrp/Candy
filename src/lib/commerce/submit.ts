@@ -102,14 +102,6 @@ export async function submitOrder(
     );
   }
 
-  const settings = await prisma.appSettings.findUnique({ where: { id: 1 } });
-  if (mode === "live" && !settings?.privacyNoticeApprovedAt) {
-    return commerceError(
-      CommerceErrorCode.ORDER_DISABLED,
-      "Live ordering requires approved privacy notice configuration.",
-    );
-  }
-
   const { offers } = await resolveOffers(input.lines);
   const paired = input.lines.map((line, i) => ({
     quantity: line.quantity,

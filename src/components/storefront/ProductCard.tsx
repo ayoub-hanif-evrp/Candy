@@ -40,7 +40,7 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        "group flex flex-col gap-4 rounded-[var(--radius-md)] bg-surface p-3 hairline",
+        "group flex flex-col gap-4 rounded-[var(--radius-md)] bg-surface/90 p-3 hairline shadow-[var(--shadow-soft)] transition duration-500 hover:shadow-[var(--shadow-lift)]",
         className,
       )}
     >

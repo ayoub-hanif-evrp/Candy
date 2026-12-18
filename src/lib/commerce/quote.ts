@@ -13,6 +13,7 @@ import {
 import { canFulfillDemand, getStockMap, packAvailability } from "./inventory";
 import { getOrderMode, isOrderingEnabled } from "./order-mode";
 import { hashFingerprint } from "./fingerprint";
+import { siteConfig } from "@/config/site";
 
 const QUOTE_TTL_MS = 15 * 60 * 1000;
 
@@ -22,7 +23,7 @@ export async function buildQuote(
   if (!isOrderingEnabled()) {
     return commerceError(
       CommerceErrorCode.ORDER_DISABLED,
-      "Ordering is disabled until the founder enables test or live mode.",
+      "Ordering is disabled until CANDY_ORDER_MODE is test or live.",
     );
   }
 
@@ -45,7 +46,7 @@ export async function buildQuote(
     if (!offer.published || !offer.orderable || offer.priceMinor == null) {
       return commerceError(
         CommerceErrorCode.ITEM_UNAVAILABLE,
-        `Item ${offer.id} is not orderable or has no approved price.`,
+        `Item ${offer.id} is not orderable or has no price.`,
         { itemId: offer.id },
       );
     }
@@ -92,6 +93,7 @@ export async function buildQuote(
   let zoneKey: string | null = null;
   let zoneLabelFr: string | null = null;
   let zoneLabelAr: string | null = null;
+  const warnings: string[] = [];
 
   if (input.zoneKey) {
     const zone = await prisma.deliveryZone.findUnique({
@@ -111,6 +113,15 @@ export async function buildQuote(
   }
 
   const subtotalMinor = quoteLines.reduce((s, l) => s + l.lineTotalMinor, 0);
+  const freeShipAt = siteConfig.freeShippingThresholdMinor;
+  if (
+    freeShipAt > 0 &&
+    subtotalMinor >= freeShipAt &&
+    shippingMinor > 0
+  ) {
+    shippingMinor = 0;
+    warnings.push("FREE_SHIPPING");
+  }
   const totalMinor = subtotalMinor + shippingMinor;
   const fingerprint = hashFingerprint({
     lines: quoteLines.map((l) => ({
@@ -139,9 +150,9 @@ export async function buildQuote(
     zoneLabelFr,
     zoneLabelAr,
     orderMode: getOrderMode() as "disabled" | "test" | "live",
-    warnings:
-      getOrderMode() === "test"
-        ? ["TEST_MODE"]
-        : [],
+    warnings: [
+      ...(getOrderMode() === "test" ? ["TEST_MODE"] : []),
+      ...warnings,
+    ],
   };
 }
