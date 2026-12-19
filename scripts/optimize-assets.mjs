@@ -39,7 +39,7 @@ const SELECTIONS = [
     id: "naffa",
     kind: "product",
     roles: {
-      primary: "Naffa hair preparation/Sealed amber jar with Arabic label.png",
+      primary: "Naff9a hair preparation/Sealed amber jar with Arabic label.png",
     },
   },
   {
@@ -81,14 +81,12 @@ const SELECTIONS = [
     kind: "pack",
     roles: {
       closed: "باك الحمام المغربي/CANDY Moroccan hammam gift set-2.png",
-      open: "باك الحمام المغربي/Burgundy hammam box with four jars-1.png",
     },
   },
   {
     id: "hair-care-pack",
     kind: "pack",
     roles: {
-      open: "باك تساقط الشعر/Open olive Moroccan hair care gift box-1.png",
       closed: "باك تساقط الشعر/Candy Hair Care Trio in Olive Box-2.png",
       editorial: "باك تساقط الشعر/Moroccan Riad Hair Serum Ritual.png",
     },
@@ -99,13 +97,13 @@ const SELECTIONS = [
 const SITE_SELECTIONS = [
   {
     id: "home-hero",
-    source: "Homepage hero.png",
+    source: "homepage.jpeg",
     width: 1800,
   },
   {
     id: "category-hammam",
-    source: "Hammam category banner.png",
-    width: 1400,
+    source: "Candy Hammam Gift Set in Sunlit Riad.png",
+    width: 1600,
   },
   {
     id: "category-bridal",
@@ -114,8 +112,8 @@ const SITE_SELECTIONS = [
   },
   {
     id: "category-hair",
-    source: "Hair care category banner.png",
-    width: 1400,
+    source: "Moroccan riad hair care collection.png",
+    width: 1600,
   },
   {
     id: "unboxing-lifestyle",

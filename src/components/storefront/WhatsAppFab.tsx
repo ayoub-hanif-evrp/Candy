@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { usePathname } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { siteConfig, whatsappHref } from "@/config/site";
@@ -23,15 +24,18 @@ export function WhatsAppFab() {
       href={whatsappHref(prefill)}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-5 end-5 z-50 inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-md)] bg-brand px-4 py-3 text-sm font-medium text-surface no-underline shadow-[var(--shadow-lift)] transition hover:bg-brand-deep"
-      style={{ animation: "candy-soft-pulse 2.8s ease-in-out infinite" }}
+      className="candy-wa-live fixed bottom-5 end-5 z-50 inline-flex size-[4.75rem] items-center justify-center overflow-hidden rounded-full bg-canvas shadow-[var(--shadow-lift)] ring-2 ring-brand/80 transition hover:scale-105 hover:ring-brand sm:size-20"
       aria-label={t("whatsappAria")}
+      title={t("whatsappCta")}
     >
-      <span aria-hidden className="text-base">
-        ✦
-      </span>
-      <span className="hidden sm:inline">{t("whatsappCta")}</span>
-      <span className="sm:hidden">{t("whatsappShort")}</span>
+      <Image
+        src="/brand/whatsapp-icon.png"
+        alt=""
+        width={160}
+        height={160}
+        className="size-full object-cover object-top"
+        aria-hidden
+      />
       <span className="sr-only">{siteConfig.contact.phoneDisplay}</span>
     </a>
   );

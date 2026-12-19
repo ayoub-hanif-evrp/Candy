@@ -13,6 +13,8 @@ type ProductCardProps = {
   description: string;
   previewLabel: string;
   availabilityLabel: string;
+  /** Resolved commercial price (DB overlay) — preferred over fixture. */
+  priceMinor?: number | null;
   media?: CatalogueMedia;
   hoverMedia?: CatalogueMedia;
   href?: string;
@@ -26,11 +28,18 @@ export function ProductCard({
   description,
   previewLabel,
   availabilityLabel,
+  priceMinor,
   media,
   hoverMedia,
   href,
   className,
 }: ProductCardProps) {
+  const displayPrice =
+    typeof priceMinor === "number"
+      ? priceMinor
+      : typeof product.priceMinor === "number"
+        ? product.priceMinor
+        : null;
   const target =
     href ??
     (product.kind === "pack"
@@ -38,35 +47,29 @@ export function ProductCard({
       : `/produits/${product.slug}`);
 
   return (
-    <article
-      className={cn(
-        "group flex flex-col gap-4 rounded-[var(--radius-md)] bg-surface/90 p-3 hairline shadow-[var(--shadow-soft)] transition duration-500 hover:shadow-[var(--shadow-lift)]",
-        className,
-      )}
-    >
+    <article className={cn("group flex flex-col gap-3", className)}>
       <Link href={target} className="relative block no-underline">
         {media ? (
-          <div className="relative aspect-square overflow-hidden rounded-[var(--radius-md)] bg-blush/30">
+          <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-border/40 bg-canvas sm:max-h-[15rem] md:max-h-[16rem]">
             <ProductImage
               media={media}
               alt={title}
-              preferThumb
               aspect="auto"
               sizes="(max-width: 768px) 50vw, 33vw"
               className={cn(
-                "absolute inset-0 h-full w-full rounded-none",
-                hoverMedia &&
-                  "transition-opacity duration-500 md:group-hover:opacity-0",
+                "absolute inset-0 h-full w-full rounded-2xl bg-transparent transition duration-500 group-hover:scale-[1.02]",
+                hoverMedia && "md:group-hover:opacity-0",
               )}
+              imgClassName="object-contain object-center p-3"
             />
             {hoverMedia ? (
               <ProductImage
                 media={hoverMedia}
                 alt=""
-                preferThumb
                 aspect="auto"
                 sizes="(max-width: 768px) 50vw, 33vw"
-                className="pointer-events-none absolute inset-0 hidden h-full w-full rounded-none opacity-0 transition-opacity duration-500 md:block md:group-hover:opacity-100"
+                className="pointer-events-none absolute inset-0 hidden h-full w-full rounded-2xl bg-transparent opacity-0 transition-opacity duration-500 md:block md:group-hover:opacity-100"
+                imgClassName="object-contain object-center p-3"
               />
             ) : null}
           </div>
@@ -78,19 +81,29 @@ export function ProductCard({
           />
         )}
       </Link>
-      <div className="flex flex-1 flex-col gap-2 px-1 pb-1">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="font-display text-xl text-espresso">
-            <Link href={target} className="no-underline hover:text-brand">
+      <div className="flex flex-1 flex-col gap-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="font-display text-lg leading-snug text-espresso md:text-xl">
+            <Link
+              href={target}
+              className="no-underline transition hover:text-brand"
+            >
               {title}
             </Link>
           </h3>
-          {typeof product.priceMinor === "number" ? (
-            <Price minorUnits={product.priceMinor} locale={locale} size="sm" />
+          {displayPrice != null ? (
+            <Price
+              minorUnits={displayPrice}
+              locale={locale}
+              size="sm"
+              className="shrink-0 tabular-nums"
+            />
           ) : null}
         </div>
-        <p className="text-sm text-muted text-pretty">{description}</p>
-        <p className="mt-auto pt-2 text-xs uppercase tracking-[0.14em] text-muted">
+        <p className="text-sm leading-relaxed text-muted text-pretty">
+          {description}
+        </p>
+        <p className="mt-auto pt-1 text-[0.65rem] uppercase tracking-[0.16em] text-muted/80">
           {availabilityLabel}
         </p>
       </div>

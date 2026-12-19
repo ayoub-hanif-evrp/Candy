@@ -5,7 +5,8 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   images: {
-    formats: ["image/avif", "image/webp"],
+    // WebP-first: small catalogue; AVIF on-demand encoding was slowing cold image hits.
+    formats: ["image/webp"],
   },
   // Keep designs/ and prompts/ outside the public bundle.
   turbopack: {},

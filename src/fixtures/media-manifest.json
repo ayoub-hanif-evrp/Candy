@@ -234,32 +234,6 @@
     "thumbHeight": 480
   },
   {
-    "id": "hammam-pack:open",
-    "entityId": "hammam-pack",
-    "kind": "pack",
-    "role": "open",
-    "sourcePath": "assets/باك الحمام المغربي/Burgundy hammam box with four jars-1.png",
-    "publicPath": "/images/packs/hammam-pack/hammam-pack-open.webp",
-    "thumbPath": "/images/packs/hammam-pack/hammam-pack-open-thumb.webp",
-    "width": 1200,
-    "height": 1200,
-    "thumbWidth": 480,
-    "thumbHeight": 480
-  },
-  {
-    "id": "hair-care-pack:open",
-    "entityId": "hair-care-pack",
-    "kind": "pack",
-    "role": "open",
-    "sourcePath": "assets/باك تساقط الشعر/Open olive Moroccan hair care gift box-1.png",
-    "publicPath": "/images/packs/hair-care-pack/hair-care-pack-open.webp",
-    "thumbPath": "/images/packs/hair-care-pack/hair-care-pack-open-thumb.webp",
-    "width": 1200,
-    "height": 1200,
-    "thumbWidth": 480,
-    "thumbHeight": 480
-  },
-  {
     "id": "hair-care-pack:closed",
     "entityId": "hair-care-pack",
     "kind": "pack",
@@ -290,11 +264,11 @@
     "entityId": "home-hero",
     "kind": "site",
     "role": "campaign",
-    "sourcePath": "assets/Homepage hero.png",
+    "sourcePath": "assets/homepage.jpeg",
     "publicPath": "/images/site/home-hero.webp",
     "thumbPath": "/images/site/home-hero-thumb.webp",
-    "width": 1672,
-    "height": 941,
+    "width": 1344,
+    "height": 756,
     "thumbWidth": 480,
     "thumbHeight": 270
   },
@@ -303,13 +277,13 @@
     "entityId": "category-hammam",
     "kind": "site",
     "role": "campaign",
-    "sourcePath": "assets/Hammam category banner.png",
+    "sourcePath": "assets/Candy Hammam Gift Set in Sunlit Riad.png",
     "publicPath": "/images/site/category-hammam.webp",
     "thumbPath": "/images/site/category-hammam-thumb.webp",
-    "width": 1122,
-    "height": 1402,
+    "width": 1600,
+    "height": 900,
     "thumbWidth": 480,
-    "thumbHeight": 600
+    "thumbHeight": 270
   },
   {
     "id": "site:category-bridal",
@@ -329,13 +303,13 @@
     "entityId": "category-hair",
     "kind": "site",
     "role": "campaign",
-    "sourcePath": "assets/Hair care category banner.png",
+    "sourcePath": "assets/Moroccan riad hair care collection.png",
     "publicPath": "/images/site/category-hair.webp",
     "thumbPath": "/images/site/category-hair-thumb.webp",
-    "width": 1122,
-    "height": 1402,
+    "width": 1600,
+    "height": 900,
     "thumbWidth": 480,
-    "thumbHeight": 600
+    "thumbHeight": 270
   },
   {
     "id": "site:unboxing-lifestyle",

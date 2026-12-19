@@ -9,6 +9,7 @@ import { Container } from "@/components/ui/Container";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { getCatalogue } from "@/lib/catalogue";
+import { getCommercialMap } from "@/lib/commerce/catalogue-commercial";
 import { getOfferability } from "@/lib/commerce/offerability";
 import { getOrderMode } from "@/lib/commerce/order-mode";
 
@@ -65,6 +66,7 @@ export default async function ProductDetailPage({
     .filter((p) => p.category === product.category && p.id !== product.id)
     .slice(0, 3);
   const offerability = await getOfferability(product.id);
+  const commercial = await getCommercialMap();
   const orderMode = getOrderMode();
   const tCart = await getTranslations("cart");
   const tRitual = await getTranslations("ritual");
@@ -81,14 +83,8 @@ export default async function ProductDetailPage({
           ]}
         />
 
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
-          <ProductGallery
-            media={product.media}
-            title={title}
-            locale={locale}
-          />
-
-          <div className="flex flex-col gap-6">
+        <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12">
+          <div className="flex flex-col gap-6 lg:order-1">
             <div className="space-y-3">
               <p className="text-xs uppercase tracking-[0.16em] text-muted">
                 {categoryLabel}
@@ -154,6 +150,13 @@ export default async function ProductDetailPage({
               <p className="text-xs text-muted text-pretty">{tRitual("honesty")}</p>
             </div>
           </div>
+
+          <ProductGallery
+            media={product.media}
+            title={title}
+            locale={locale}
+            className="lg:order-2"
+          />
         </div>
 
         {related.length > 0 ? (
@@ -171,6 +174,9 @@ export default async function ProductDetailPage({
                   description={catalogue.localize(item.shortDescription, locale)}
                   previewLabel={tProduct("preview")}
                   availabilityLabel={tProduct("unavailable")}
+                  priceMinor={
+                    commercial.get(item.id)?.priceMinor ?? item.priceMinor ?? null
+                  }
                   media={
                     catalogue.getPrimaryMedia(item, ["primary", "contents"]) ??
                     item.media[0]

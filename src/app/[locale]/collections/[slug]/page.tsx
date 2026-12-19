@@ -3,12 +3,14 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumbs } from "@/components/storefront/Breadcrumbs";
 import { ProductCard } from "@/components/storefront/ProductCard";
-import { ProductImage } from "@/components/storefront/ProductImage";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { AppLocale } from "@/i18n/routing";
-import { categoryBannerByPackId } from "@/fixtures/site-media";
 import { getCatalogue } from "@/lib/catalogue";
+import { getCommercialMap } from "@/lib/commerce/catalogue-commercial";
+import { categoryBannerByPackId } from "@/fixtures/site-media";
+import { cn } from "@/lib/cn";
+import Image from "next/image";
 
 export function generateStaticParams() {
   return getCatalogue()
@@ -51,6 +53,7 @@ export default async function CollectionPage({
   const pack = catalogue.getPack(collection.packId);
   if (!pack) notFound();
 
+  const commercial = await getCommercialMap();
   const t = await getTranslations("detail");
   const tBreadcrumbs = await getTranslations("breadcrumbs");
   const tProduct = await getTranslations("product");
@@ -59,8 +62,13 @@ export default async function CollectionPage({
   const description = catalogue.localize(collection.shortDescription, locale);
   const heroMedia =
     categoryBannerByPackId[pack.id] ??
-    catalogue.getPrimaryMedia(pack, ["editorial", "open", "closed"]) ??
+    catalogue.getPrimaryMedia(pack, ["closed", "editorial"]) ??
+    pack.media.find((m) => m.role === "closed") ??
     pack.media[0];
+
+  const heroIsPortrait = Boolean(
+    heroMedia && heroMedia.height > heroMedia.width,
+  );
 
   const packProducts = catalogue.getPackComponents(pack);
   const relatedProducts =
@@ -79,32 +87,55 @@ export default async function CollectionPage({
 
   return (
     <div className="bg-canvas pb-20">
-      <div className="relative min-h-[16rem] overflow-hidden border-b border-border md:min-h-[22rem]">
-        <ProductImage
-          media={heroMedia}
-          alt={title}
-          aspect="auto"
-          priority
-          className="absolute inset-0 h-full w-full rounded-none"
-          imgClassName="object-cover"
-          sizes="100vw"
-        />
+      <section className="border-b border-border bg-espresso">
         <div
-          className="absolute inset-0 bg-gradient-to-t from-espresso/70 via-espresso/25 to-transparent"
-          aria-hidden
-        />
-        <Container className="relative flex min-h-[16rem] flex-col justify-end py-10 md:min-h-[22rem] md:py-14">
-          <p className="text-xs uppercase tracking-[0.16em] text-surface/80">
-            {t("collectionEyebrow")}
-          </p>
-          <h1 className="mt-2 font-display text-4xl text-surface md:text-5xl text-balance">
-            {title}
-          </h1>
-          <p className="mt-3 max-w-xl text-base text-surface/90 text-pretty">
-            {description}
-          </p>
-        </Container>
-      </div>
+          className="grid md:grid-cols-2"
+          dir="ltr"
+        >
+          <div
+            dir={locale === "ar" ? "rtl" : "ltr"}
+            className="order-2 flex flex-col justify-center gap-3 px-6 py-7 text-surface sm:px-8 md:order-1 md:gap-4 md:px-10 md:py-8 lg:px-14"
+          >
+            <p className="text-[0.68rem] font-medium uppercase tracking-[0.22em] text-antique-gold">
+              {t("collectionEyebrow")}
+            </p>
+            <span
+              className="block h-px w-12 bg-antique-gold/85"
+              aria-hidden
+            />
+            <h1 className="font-display text-[clamp(2.15rem,3.6vw,3.35rem)] leading-[1.04] text-balance text-surface">
+              {title}
+            </h1>
+            <p className="max-w-sm text-sm leading-relaxed text-surface/88 text-pretty md:text-[0.98rem]">
+              {description}
+            </p>
+          </div>
+
+          <div
+            className={cn(
+              "relative order-1 bg-espresso md:order-2",
+              heroIsPortrait
+                ? "aspect-[4/5] max-h-[28rem] md:max-h-none"
+                : "aspect-[16/9]",
+            )}
+          >
+            {heroMedia ? (
+              <Image
+                src={heroMedia.src}
+                alt={title}
+                fill
+                priority
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className={cn(
+                  heroIsPortrait
+                    ? "object-contain object-center"
+                    : "object-cover object-[72%_center]",
+                )}
+              />
+            ) : null}
+          </div>
+        </div>
+      </section>
 
       <Container className="space-y-12 py-10 md:py-14">
         <Breadcrumbs
@@ -126,6 +157,9 @@ export default async function CollectionPage({
               description={catalogue.localize(pack.shortDescription, locale)}
               previewLabel={tProduct("preview")}
               availabilityLabel={tProduct("unavailable")}
+              priceMinor={
+                commercial.get(pack.id)?.priceMinor ?? pack.priceMinor ?? null
+              }
               media={
                 catalogue.getPrimaryMedia(pack, ["open", "closed"]) ??
                 pack.media[0]
@@ -148,6 +182,9 @@ export default async function CollectionPage({
                 description={catalogue.localize(item.shortDescription, locale)}
                 previewLabel={tProduct("preview")}
                 availabilityLabel={tProduct("unavailable")}
+                priceMinor={
+                  commercial.get(item.id)?.priceMinor ?? item.priceMinor ?? null
+                }
                 media={
                   catalogue.getPrimaryMedia(item, ["primary", "contents"]) ??
                   item.media[0]

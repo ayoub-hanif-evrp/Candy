@@ -20,8 +20,7 @@ const toneClass = {
 } as const;
 
 /**
- * Provisional typographic wordmark — serif lowercase with terminal period.
- * Not a traced logo; replace with approved SVG when available.
+ * Typographic wordmark fallback. Prefer BrandLogo in chrome (header/footer/hero).
  */
 export function Wordmark({
   className,

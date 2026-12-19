@@ -12,6 +12,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { getCatalogue } from "@/lib/catalogue";
+import { getCommercialMap } from "@/lib/commerce/catalogue-commercial";
 import {
   filterFromType,
   parseCatalogueQuery,
@@ -50,6 +51,7 @@ export default async function BoutiquePage({
   const tBreadcrumbs = await getTranslations("breadcrumbs");
   const tProduct = await getTranslations("product");
   const catalogue = getCatalogue();
+  const commercial = await getCommercialMap();
 
   let items = catalogue.filterCatalogue(filterFromType(type));
   if (query) {
@@ -60,8 +62,8 @@ export default async function BoutiquePage({
   }
 
   return (
-    <div className="bg-canvas pb-20">
-      <Container className="space-y-10 py-10 md:space-y-12 md:py-14">
+    <div className="bg-canvas pb-16">
+      <Container className="space-y-8 py-8 md:space-y-10 md:py-10">
         <Breadcrumbs
           label={tBreadcrumbs("label")}
           items={[
@@ -109,6 +111,9 @@ export default async function BoutiquePage({
                     ? ["closed", "open", "editorial"]
                     : ["primary", "contents"],
                 ) ?? item.media[0];
+              const overlay = commercial.get(item.id);
+              const priceMinor =
+                overlay?.priceMinor ?? item.priceMinor ?? null;
               return (
                 <ProductCard
                   key={item.id}
@@ -118,6 +123,7 @@ export default async function BoutiquePage({
                   description={catalogue.localize(item.shortDescription, locale)}
                   previewLabel={tProduct("preview")}
                   availabilityLabel={tProduct("unavailable")}
+                  priceMinor={priceMinor}
                   media={media}
                   hoverMedia={catalogue.getHoverMedia(item)}
                   href={catalogue.itemHref(item)}

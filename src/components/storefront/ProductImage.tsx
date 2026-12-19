@@ -14,9 +14,9 @@ type ProductImageProps = {
 };
 
 const aspectClass = {
-  square: "aspect-square",
-  portrait: "aspect-[4/5]",
-  wide: "aspect-[5/4]",
+  square: "aspect-square max-h-[18rem] sm:max-h-[20rem]",
+  portrait: "aspect-[4/5] max-h-[18rem] md:max-h-[22rem]",
+  wide: "aspect-[5/4] max-h-[16rem] sm:max-h-[18rem]",
   auto: "",
 } as const;
 
@@ -33,7 +33,7 @@ export function ProductImage({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-[var(--radius-md)] bg-blush/30",
+        "relative overflow-hidden rounded-2xl bg-canvas",
         aspectClass[aspect],
         className,
       )}
@@ -44,7 +44,7 @@ export function ProductImage({
         fill
         priority={priority}
         sizes={sizes}
-        className={cn("object-cover", imgClassName)}
+        className={cn("object-contain object-center", imgClassName)}
       />
     </div>
   );

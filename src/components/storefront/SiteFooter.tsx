@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Wordmark } from "@/components/brand/Wordmark";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { Container } from "@/components/ui/Container";
 import { Link } from "@/i18n/navigation";
 import { siteConfig, whatsappHref } from "@/config/site";
@@ -32,7 +32,7 @@ export async function SiteFooter() {
     <footer className="mt-20 border-t border-brand-deep/20 bg-brand text-surface md:mt-28">
       <Container className="grid gap-12 py-14 md:grid-cols-[1.3fr_1fr_1fr_1fr] md:gap-8 md:py-16">
         <div className="space-y-5 md:pe-6">
-          <Wordmark tone="inverse" size="lg" />
+          <BrandMark logoSize="xl" tone="inverse" />
           <p className="font-display text-2xl leading-snug text-balance opacity-95 md:text-3xl">
             {t("tagline")}
           </p>

@@ -12,7 +12,7 @@ const FOLDERS = [
   "Aker Fassi scrub",
   "Hair Serum",
   "Mchat hair preparation",
-  "Naffa hair preparation",
+  "Naff9a hair preparation",
   "Saharan Tabrima",
   "Sidr powder",
   "White Sqala",

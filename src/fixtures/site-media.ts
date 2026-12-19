@@ -24,22 +24,22 @@ export const siteMediaLibrary = {
   hero: siteMedia(
     "home-hero",
     {
-      fr: "Coffret Mariée Candy avec pots et gant de hammam — composition hero",
-      ar: "باك العروس كاندي مع الأواني وكيس الحمام — صورة البطل",
+      fr: "Univers candy. — composition homepage",
+      ar: "عالم كاندي — صورة الصفحة الرئيسية",
     },
-    "assets/Homepage hero.png",
-    1672,
-    941,
+    "assets/homepage.jpeg",
+    1344,
+    756,
   ),
   categoryHammam: siteMedia(
     "category-hammam",
     {
-      fr: "Univers Hammam — coffret burgundy et quatre préparations Candy",
-      ar: "عالم الحمام — باك عنابي وأربع تحضيرات كاندي",
+      fr: "Univers Hammam — femme et coffret Candy en riad ensoleillé",
+      ar: "عالم الحمام — امرأة وباك كاندي في رياض مشمس",
     },
-    "assets/Hammam category banner.png",
-    1122,
-    1402,
+    "assets/Candy Hammam Gift Set in Sunlit Riad.png",
+    1600,
+    900,
   ),
   categoryBridal: siteMedia(
     "category-bridal",
@@ -54,12 +54,12 @@ export const siteMediaLibrary = {
   categoryHair: siteMedia(
     "category-hair",
     {
-      fr: "Univers Cheveux — coffret olive, mchat, naffa et sérum Candy",
-      ar: "عالم الشعر — باك زيتوني ومشاط ونفة وسيروم كاندي",
+      fr: "Univers Cheveux — femme et rituel capillaires Candy",
+      ar: "عالم الشعر — امرأة وطقس العناية بالشعر كاندي",
     },
-    "assets/Hair care category banner.png",
-    1122,
-    1402,
+    "assets/Moroccan riad hair care collection.png",
+    1600,
+    900,
   ),
   unboxing: siteMedia(
     "unboxing-lifestyle",

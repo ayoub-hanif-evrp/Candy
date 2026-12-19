@@ -5,7 +5,6 @@ import { ProductImage } from "@/components/storefront/ProductImage";
 import type { CatalogueMedia, PackFixture, ProductFixture } from "@/fixtures/catalogue";
 import type { AppLocale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/cn";
 
 type PackCard = {
   pack: PackFixture;
@@ -29,103 +28,42 @@ type SignatureBoxShowcaseProps = {
   sceneCta?: string;
 };
 
-function PackContents({
-  card,
-}: {
-  card: PackCard;
-}) {
-  return (
-    <ul className="space-y-1.5 text-sm text-muted">
-      <li className="text-xs uppercase tracking-[0.14em] text-espresso/70">
-        {card.contentsLabel}
-      </li>
-      {card.components.map(({ product, label }) => (
-        <li key={product.id}>{label}</li>
-      ))}
-      {card.gifts.map((gift) => (
-        <li key={gift} className="italic">
-          {gift}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
+/** Simple equal pack cards — image on top, short copy, one CTA. */
 export function SignatureBoxShowcase({
-  eyebrow,
   title,
   subtitle,
   featured,
   others,
   detailsCta,
-  sceneCta,
 }: SignatureBoxShowcaseProps) {
+  const cards = [featured, ...others];
+
   return (
-    <section id="packs" className="scroll-mt-28 border-y border-border bg-surface/70 py-12 md:py-20">
-      <Container className="space-y-12 md:space-y-16">
-        <SectionHeading eyebrow={eyebrow} title={title} description={subtitle} />
+    <section id="packs" className="scroll-mt-28 border-y border-border bg-surface/70 py-8 md:py-12">
+      <Container className="space-y-6 md:space-y-8">
+        <SectionHeading title={title} description={subtitle} />
 
-        <article
-          id={`pack-${featured.pack.id}`}
-          className="scroll-mt-28 grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-12"
-        >
-          <ProductImage
-            media={featured.media}
-            alt={featured.title}
-            aspect="square"
-            className="shadow-[var(--shadow-lift)]"
-            sizes="(max-width: 1024px) 100vw, 50vw"
-          />
-          <div className="flex max-w-xl flex-col gap-5">
-            <p className="text-xs uppercase tracking-[0.16em] text-muted">
-              {featured.previewLabel}
-            </p>
-            <h3 className="font-display text-3xl text-espresso md:text-4xl text-balance">
-              {featured.title}
-            </h3>
-            <p className="text-base text-muted text-pretty">{featured.description}</p>
-            <PackContents card={featured} />
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href={`/coffrets/${featured.pack.slug}`}
-                className={buttonClassName("primary", "no-underline")}
-              >
-                {detailsCta}
-              </Link>
-              {featured.pack.id === "bridal-pack" && sceneCta ? (
-                <a
-                  href="#unboxing"
-                  className={buttonClassName("secondary", "no-underline")}
-                >
-                  {sceneCta}
-                </a>
-              ) : null}
-            </div>
-          </div>
-        </article>
-
-        <div className="grid gap-8 md:grid-cols-2">
-          {others.map((card) => (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+          {cards.map((card) => (
             <article
               key={card.pack.id}
               id={`pack-${card.pack.id}`}
-              className={cn(
-                "scroll-mt-28 flex flex-col gap-5 rounded-[var(--radius-lg)] bg-canvas p-4 hairline md:p-5",
-              )}
+              className="scroll-mt-28 flex flex-col gap-4"
             >
               <Link
                 href={`/coffrets/${card.pack.slug}`}
-                className="block no-underline"
+                className="relative block aspect-[4/3] overflow-hidden rounded-2xl border border-border/40 bg-canvas no-underline"
               >
                 <ProductImage
                   media={card.media}
                   alt={card.title}
-                  aspect="square"
-                  preferThumb
-                  sizes="(max-width: 768px) 100vw, 40vw"
+                  aspect="auto"
+                  className="absolute inset-0 h-full w-full rounded-none bg-transparent"
+                  imgClassName="object-contain object-center p-3"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 />
               </Link>
-              <div className="flex flex-1 flex-col gap-3 px-1 pb-1">
+              <div className="flex flex-1 flex-col gap-2">
                 <h3 className="font-display text-2xl text-espresso">
                   <Link
                     href={`/coffrets/${card.pack.slug}`}
@@ -134,11 +72,21 @@ export function SignatureBoxShowcase({
                     {card.title}
                   </Link>
                 </h3>
-                <p className="text-sm text-muted text-pretty">{card.description}</p>
-                <PackContents card={card} />
+                <p className="line-clamp-3 text-sm text-muted text-pretty">
+                  {card.description}
+                </p>
+                <p className="text-xs text-muted/80">
+                  {card.components.map((c) => c.label).join(" · ")}
+                  {card.gifts.length
+                    ? ` · ${card.gifts.map((g) => g.replace(/\s*\(.*\)\s*$/, "")).join(" · ")}`
+                    : ""}
+                </p>
                 <Link
                   href={`/coffrets/${card.pack.slug}`}
-                  className="mt-auto pt-2 text-xs uppercase tracking-[0.14em] text-brand no-underline"
+                  className={buttonClassName(
+                    "primary",
+                    "mt-auto no-underline self-start",
+                  )}
                 >
                   {detailsCta}
                 </Link>

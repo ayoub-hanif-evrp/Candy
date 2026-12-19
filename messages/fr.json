@@ -2,7 +2,7 @@
   "meta": {
     "siteName": "candy.",
     "homeTitle": "candy. — Vos rituels. À votre façon.",
-    "homeDescription": "Rituels de beauté marocains contemporains. Coffrets préparés à Casablanca. Paiement à la livraison.",
+    "homeDescription": "Rituels de beauté marocains traditionnels et naturels. Coffrets à découvrir. Paiement à la livraison.",
     "designLabTitle": "Design lab — candy."
   },
   "announcement": {
@@ -27,10 +27,10 @@
     "cartPreview": "Panier (aperçu)"
   },
   "hero": {
-    "eyebrow": "Casablanca · Beauté rituelle",
+    "eyebrow": "Beauté rituelle · Traditionnelle & naturelle",
     "headline": "Vos rituels. À votre façon.",
     "arabicLine": "طقوس الجمال بطريقتك",
-    "description": "Des rituels de beauté marocains, réunis dans des coffrets à découvrir.",
+    "description": "Des rituels de beauté marocains, traditionnels et naturels — réunis dans des coffrets à découvrir.",
     "cta": "Découvrir les coffrets",
     "secondary": "Explorer nos rituels",
     "imageAlt": "Composition hero — coffret Mariée Candy, pots et gant de hammam"
@@ -56,7 +56,7 @@
   "packs": {
     "eyebrow": "Coffrets signature",
     "title": "Beautés à offrir",
-    "subtitle": "Trois compositions exactes — sans parfum, sans inventaire inventé. Prix à confirmer.",
+    "subtitle": "Trois coffrets prêts à offrir — hammam, mariée et cheveux.",
     "contents": "Contenu",
     "giftIncluded": "offert",
     "previewBadge": "Aperçu catalogue",
@@ -85,7 +85,7 @@
     "eyebrow": "Notre histoire",
     "title": "Rituels anciens, attitude contemporaine",
     "body": "Candy réunit des préparations marocaines et sahariennes dans des coffrets soignés, accessibles et désirables — pour le hammam, la mariée ou le soin des cheveux.",
-    "note": "Préparé à Casablanca. Sans allégation médicale ni certification inventée."
+    "note": "Tout est traditionnel et naturel — des recettes héritées, réunies avec soin."
   },
   "faq": {
     "title": "Questions fréquentes",
@@ -99,13 +99,13 @@
   },
   "trust": {
     "cod": "Paiement à la livraison",
-    "casa": "Casablanca · +212 603-471007",
-    "guest": "Commande invité — sans compte obligatoire"
+    "casa": "Écrivez-nous sur WhatsApp",
+    "guest": "Tout est traditionnel et naturel"
   },
   "footer": {
     "tagline": "Ancient rituals. Modern attitude.",
     "arabicTagline": "طقوس الجمال بطريقتك",
-    "rights": "© candy. Casablanca — catalogue & commandes COD.",
+    "rights": "© candy. — catalogue & commandes COD.",
     "contact": "Coordonnées",
     "legal": "Infos",
     "faq": "FAQ",
@@ -124,7 +124,7 @@
     "from": "À partir de {price}"
   },
   "product": {
-    "unavailable": "Disponibilité à confirmer",
+    "unavailable": "Commande COD",
     "preview": "Aperçu",
     "quantity": "Quantité",
     "increase": "Augmenter la quantité",
@@ -159,7 +159,7 @@
   "shop": {
     "title": "Boutique",
     "eyebrow": "Catalogue Candy",
-    "subtitle": "Sept préparations et trois coffrets — aperçu honnête, sans prix inventés.",
+    "subtitle": "Sept préparations et trois coffrets — prix modifiables depuis l’admin.",
     "metaTitle": "Boutique — candy.",
     "metaDescription": "Parcourir les préparations et coffrets Candy. Aperçu catalogue bilingue.",
     "emptyTitle": "Aucun résultat",

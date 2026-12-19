@@ -123,7 +123,7 @@ export function ProductGallery({
     return (
       <div
         className={cn(
-          "flex aspect-[4/5] items-center justify-center rounded-[var(--radius-md)] bg-blush/40 text-sm text-muted",
+          "flex aspect-[5/4] max-h-[18rem] items-center justify-center rounded-[var(--radius-md)] bg-blush/40 text-sm text-muted md:max-h-[24rem]",
           className,
         )}
       >
@@ -149,14 +149,14 @@ export function ProductGallery({
           <span id={labelId} className="sr-only">
             {t("openLightbox", { title })}
           </span>
-          <div className="relative aspect-[4/5] w-full">
+          <div className="relative aspect-[5/4] max-h-[18rem] w-full md:max-h-[24rem] md:aspect-[4/5]">
             <Image
               src={current.src}
               alt={alt}
               fill
               priority
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover transition duration-500 group-hover:scale-[1.01]"
+              sizes="(max-width: 1024px) 100vw, 42vw"
+              className="object-contain object-center transition duration-500 group-hover:scale-[1.01]"
             />
           </div>
         </button>

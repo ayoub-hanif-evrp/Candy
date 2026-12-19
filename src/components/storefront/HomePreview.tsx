@@ -7,7 +7,6 @@ import { ProductSelection } from "@/components/storefront/ProductSelection";
 import { RitualPath } from "@/components/storefront/RitualPath";
 import { SignatureBoxShowcase } from "@/components/storefront/SignatureBoxShowcase";
 import { TrustStrip } from "@/components/storefront/TrustStrip";
-import { UnboxingEditorial } from "@/components/storefront/UnboxingEditorial";
 import { Container } from "@/components/ui/Container";
 import { getCatalogue } from "@/lib/catalogue";
 import {
@@ -15,6 +14,8 @@ import {
   siteMediaLibrary,
 } from "@/fixtures/site-media";
 import type { AppLocale } from "@/i18n/routing";
+
+/* Homepage order: hero → collections → packs → products → how it works → story → FAQ */
 
 export async function HomePreview() {
   const t = await getTranslations();
@@ -31,14 +32,14 @@ export async function HomePreview() {
   }
 
   const heroMedia = siteMediaLibrary.hero;
-  const unboxingMedia = siteMediaLibrary.unboxing;
 
   const collectionItems = catalogue.listCollections().flatMap((collection) => {
     const pack = catalogue.getPack(collection.packId);
     if (!pack) return [];
     const media =
       categoryBannerByPackId[pack.id] ??
-      catalogue.getPrimaryMedia(pack, ["closed", "open", "editorial"]) ??
+      catalogue.getPrimaryMedia(pack, ["closed", "editorial"]) ??
+      pack.media.find((m) => m.role === "closed") ??
       pack.media[0];
     return [
       {
@@ -53,7 +54,9 @@ export async function HomePreview() {
 
   function toPackCard(pack: NonNullable<typeof bridal>) {
     const media =
-      catalogue.getPrimaryMedia(pack, ["open", "closed"]) ?? pack.media[0];
+      catalogue.getPrimaryMedia(pack, ["closed", "editorial"]) ??
+      pack.media.find((m) => m.role === "closed") ??
+      pack.media[0];
     const components = catalogue.getPackComponents(pack).map((product) => ({
       product,
       label: catalogue.localize(product.title, locale),
@@ -102,9 +105,10 @@ export async function HomePreview() {
         secondaryCta={t("hero.secondary")}
         imageAlt={t("hero.imageAlt")}
         media={heroMedia}
+        hideArabicLine={locale === "ar"}
       />
 
-      <Container className="py-2 md:py-4">
+      <Container className="py-3">
         <TrustStrip
           items={[t("trust.cod"), t("trust.casa"), t("trust.guest")]}
         />
@@ -116,6 +120,36 @@ export async function HomePreview() {
         subtitle={t("collections.subtitle")}
         exploreLabel={t("collections.explore")}
         items={collectionItems}
+      />
+
+      <SignatureBoxShowcase
+        locale={locale}
+        eyebrow={t("packs.eyebrow")}
+        title={t("packs.title")}
+        subtitle={t("packs.subtitle")}
+        featured={toPackCard(bridal)}
+        others={[toPackCard(hammam), toPackCard(hair)]}
+        detailsCta={t("packs.detailsCta")}
+      />
+
+      <ProductSelection
+        title={t("products.title")}
+        subtitle={t("products.subtitle")}
+        previewLabel={t("product.preview")}
+        groups={[
+          {
+            id: "body",
+            title: t("products.bodyTitle"),
+            description: t("products.bodySubtitle"),
+            items: mapProducts(bodyProducts),
+          },
+          {
+            id: "hair",
+            title: t("products.hairTitle"),
+            description: t("products.hairSubtitle"),
+            items: mapProducts(hairProducts),
+          },
+        ]}
       />
 
       <RitualPath
@@ -137,63 +171,6 @@ export async function HomePreview() {
             index: "03",
             title: t("path.step3Title"),
             description: t("path.step3Body"),
-          },
-        ]}
-      />
-
-      <SignatureBoxShowcase
-        locale={locale}
-        eyebrow={t("packs.eyebrow")}
-        title={t("packs.title")}
-        subtitle={t("packs.subtitle")}
-        featured={toPackCard(bridal)}
-        others={[toPackCard(hammam), toPackCard(hair)]}
-        detailsCta={t("packs.detailsCta")}
-      />
-
-      <UnboxingEditorial
-        eyebrow={t("unboxing.eyebrow")}
-        title={t("unboxing.title")}
-        description={t("unboxing.description")}
-        cta={t("unboxing.cta")}
-        ctaHref="/boutique"
-        caption={t("unboxing.caption")}
-        poster={unboxingMedia}
-        alt={t("unboxing.imageAlt")}
-        packHref={`/coffrets/${bridal.slug}`}
-        packDetailLabel={t("unboxing.packDetail")}
-        contentsHeading={t("unboxing.contentsHeading")}
-        giftSuffix={t("unboxing.giftSuffix")}
-        contents={[
-          ...catalogue.getPackComponents(bridal).map((product) => ({
-            id: product.id,
-            label: catalogue.localize(product.title, locale),
-            href: `/produits/${product.slug}`,
-          })),
-          ...catalogue.getPackGifts(bridal).map((gift) => ({
-            id: gift.id,
-            label: catalogue.localize(gift.title, locale),
-            gift: true as const,
-          })),
-        ]}
-      />
-
-      <ProductSelection
-        title={t("products.title")}
-        subtitle={t("products.subtitle")}
-        previewLabel={t("product.preview")}
-        groups={[
-          {
-            id: "body",
-            title: t("products.bodyTitle"),
-            description: t("products.bodySubtitle"),
-            items: mapProducts(bodyProducts),
-          },
-          {
-            id: "hair",
-            title: t("products.hairTitle"),
-            description: t("products.hairSubtitle"),
-            items: mapProducts(hairProducts),
           },
         ]}
       />

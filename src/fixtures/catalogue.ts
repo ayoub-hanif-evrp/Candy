@@ -257,7 +257,7 @@ export const products: ProductFixture[] = [
       ar: "نفة تقليدية — عناية كثيفة للشعر، تُوضع قبل الغسل لإحاطة الشعر بلطف.",
     },
     category: "hair",
-    sourceFolder: "Naffa hair preparation",
+    sourceFolder: "Naff9a hair preparation",
     priceMinor: 8900,
     availability: "preview",
     media: [
@@ -269,7 +269,7 @@ export const products: ProductFixture[] = [
           fr: "Pot ambré scellé — naffa Candy",
           ar: "علبة كهرمانية مغلقة — النفة كاندي",
         },
-        "assets/Naffa hair preparation/Sealed amber jar with Arabic label.png",
+        "assets/Naff9a hair preparation/Sealed amber jar with Arabic label.png",
       ),
     ],
   },
@@ -432,18 +432,6 @@ export const packs: PackFixture[] = [
         1600,
         2000,
       ),
-      media(
-        "open",
-        "hammam-pack",
-        "pack",
-        {
-          fr: "Coffret hammam ouvert — quatre préparations",
-          ar: "باك الحمام مفتوح — أربع تحضيرات",
-        },
-        "assets/باك الحمام المغربي/Burgundy hammam box with four jars-1.png",
-        1600,
-        2000,
-      ),
     ],
   },
   {
@@ -547,18 +535,6 @@ export const packs: PackFixture[] = [
     availability: "preview",
     accent: "sage",
     media: [
-      media(
-        "open",
-        "hair-care-pack",
-        "pack",
-        {
-          fr: "Coffret cheveux ouvert — mchat, naffa et sérum",
-          ar: "باك الشعر مفتوح — مشاط ونفة وسيروم",
-        },
-        "assets/باك تساقط الشعر/Open olive Moroccan hair care gift box-1.png",
-        1600,
-        2000,
-      ),
       media(
         "closed",
         "hair-care-pack",

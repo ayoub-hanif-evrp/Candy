@@ -10,6 +10,7 @@ import { Container } from "@/components/ui/Container";
 import { getCatalogue } from "@/lib/catalogue";
 import type { AppLocale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
+import { getCommercialMap } from "@/lib/commerce/catalogue-commercial";
 import { getOfferability } from "@/lib/commerce/offerability";
 import { getOrderMode } from "@/lib/commerce/order-mode";
 
@@ -83,6 +84,7 @@ export default async function PackDetailPage({
     .filter((p) => p.id !== pack.id)
     .slice(0, 2);
   const offerability = await getOfferability(pack.id);
+  const commercial = await getCommercialMap();
   const orderMode = getOrderMode();
   const tCart = await getTranslations("cart");
 
@@ -98,9 +100,8 @@ export default async function PackDetailPage({
           ]}
         />
 
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
-          <ProductGallery media={pack.media} title={title} locale={locale} />
-          <div className="flex flex-col gap-6">
+        <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12">
+          <div className="flex flex-col gap-6 lg:order-1">
             <p className="text-xs uppercase tracking-[0.16em] text-muted">
               {tProduct("preview")}
             </p>
@@ -139,6 +140,12 @@ export default async function PackDetailPage({
               codLabel={tPurchase("codNote")}
             />
           </div>
+          <ProductGallery
+            media={pack.media}
+            title={title}
+            locale={locale}
+            className="lg:order-2"
+          />
         </div>
 
         <PackContentsList
@@ -166,6 +173,11 @@ export default async function PackDetailPage({
                   )}
                   previewLabel={tProduct("preview")}
                   availabilityLabel={tProduct("unavailable")}
+                  priceMinor={
+                    commercial.get(other.id)?.priceMinor ??
+                    other.priceMinor ??
+                    null
+                  }
                   media={
                     catalogue.getPrimaryMedia(other, ["closed", "open"]) ??
                     other.media[0]

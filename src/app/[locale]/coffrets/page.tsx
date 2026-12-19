@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { AppLocale } from "@/i18n/routing";
 import { getCatalogue } from "@/lib/catalogue";
+import { getCommercialMap } from "@/lib/commerce/catalogue-commercial";
 
 export async function generateMetadata({
   params,
@@ -41,6 +42,7 @@ export default async function CoffretsPage({
   const tBreadcrumbs = await getTranslations("breadcrumbs");
   const tProduct = await getTranslations("product");
   const catalogue = getCatalogue();
+  const commercial = await getCommercialMap();
   const packs = catalogue.listPacks();
 
   return (
@@ -66,6 +68,7 @@ export default async function CoffretsPage({
             const media =
               catalogue.getPrimaryMedia(pack, ["open", "closed", "editorial"]) ??
               pack.media[0];
+            const overlay = commercial.get(pack.id);
             return (
               <ProductCard
                 key={pack.id}
@@ -75,6 +78,7 @@ export default async function CoffretsPage({
                 description={`${catalogue.localize(pack.shortDescription, locale)} · ${packCountLabel(pack.id, t)}`}
                 previewLabel={tProduct("preview")}
                 availabilityLabel={tProduct("unavailable")}
+                priceMinor={overlay?.priceMinor ?? pack.priceMinor ?? null}
                 media={media}
                 hoverMedia={catalogue.getHoverMedia(pack)}
                 href={`/coffrets/${pack.slug}`}

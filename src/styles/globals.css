@@ -242,8 +242,71 @@
   0%,
   100% {
     box-shadow: 0 0 0 0 rgb(120 29 56 / 0.35);
+    transform: translateY(0);
   }
   50% {
-    box-shadow: 0 0 0 8px rgb(120 29 56 / 0);
+    box-shadow: 0 0 0 10px rgb(120 29 56 / 0);
+    transform: translateY(-2px);
   }
+}
+
+@keyframes candy-bag-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.18) rotate(-6deg);
+  }
+  65% {
+    transform: scale(0.94) rotate(4deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes candy-badge-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(201 170 112 / 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgb(201 170 112 / 0);
+  }
+}
+
+@keyframes candy-wa-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  20% {
+    transform: rotate(-8deg) scale(1.05);
+  }
+  40% {
+    transform: rotate(8deg) scale(1.05);
+  }
+  60% {
+    transform: rotate(-4deg) scale(1.02);
+  }
+  80% {
+    transform: rotate(4deg) scale(1.02);
+  }
+}
+
+.candy-bag-live {
+  animation: candy-bag-pop 0.55s ease;
+}
+
+.candy-badge-live {
+  animation: candy-badge-glow 1.6s ease-in-out infinite;
+}
+
+.candy-wa-live {
+  animation: candy-soft-pulse 2.4s ease-in-out infinite;
+}
+
+.candy-wa-live:hover .candy-wa-emoji,
+.candy-wa-live:focus-visible .candy-wa-emoji {
+  animation: candy-wa-wiggle 0.7s ease;
 }

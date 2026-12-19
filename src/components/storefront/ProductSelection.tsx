@@ -64,10 +64,9 @@ export function ProductSelection({
                     <ProductImage
                       media={media}
                       alt={itemTitle}
-                      preferThumb
-                      aspect="square"
+                      aspect="portrait"
                       sizes="(max-width: 768px) 50vw, 25vw"
-                      className="shadow-[var(--shadow-soft)] transition duration-500 group-hover:shadow-[var(--shadow-lift)]"
+                      className="transition duration-500 group-hover:opacity-95"
                     />
                   </Link>
                   <div className="flex flex-1 flex-col gap-2">

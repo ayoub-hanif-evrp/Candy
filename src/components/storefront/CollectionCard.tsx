@@ -38,7 +38,6 @@ export function CollectionCard({
           media={media}
           alt={title}
           aspect="portrait"
-          preferThumb
           sizes="(max-width: 768px) 50vw, 33vw"
         />
       ) : (

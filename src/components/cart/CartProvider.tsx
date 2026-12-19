@@ -76,12 +76,14 @@ function getSnapshot() {
   return memoryCart;
 }
 
+/** Stable empty cart for SSR — must not allocate a new object per call. */
+const SERVER_CART: CartState = emptyCart();
+
 function getServerSnapshot() {
-  return emptyCart();
+  return SERVER_CART;
 }
 
-function subscribeHydration(onStoreChange: () => void) {
-  onStoreChange();
+function subscribeHydration() {
   return () => {};
 }
 

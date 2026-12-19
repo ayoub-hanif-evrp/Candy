@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Image from "next/image";
+import { Menu, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Wordmark } from "@/components/brand/Wordmark";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { Container } from "@/components/ui/Container";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useCart } from "@/components/cart/CartProvider";
+import { cn } from "@/lib/cn";
 
 export function SiteHeader() {
   const t = useTranslations("nav");
@@ -65,14 +68,14 @@ export function SiteHeader() {
   ] as const;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/50 bg-canvas/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-border/40 bg-canvas/90 backdrop-blur-xl">
       <div className="bg-brand text-center text-[0.65rem] font-medium uppercase tracking-[0.2em] text-surface/95">
         <Container className="flex min-h-8 items-center justify-center py-1.5">
           {tAnnounce("cod")}
         </Container>
       </div>
-      <Container className="flex min-h-14 items-center justify-between gap-4 py-2 md:min-h-[4.25rem]">
-        <div className="flex items-center gap-3">
+      <Container className="flex min-h-16 items-center gap-3 py-2.5 md:min-h-[4.5rem] md:gap-6">
+        <div className="flex min-w-0 shrink-0 items-center gap-2">
           <IconButton
             label={open ? t("closeMenu") : t("openMenu")}
             className="md:hidden"
@@ -80,44 +83,68 @@ export function SiteHeader() {
             aria-controls={menuId}
             onClick={() => setOpen((v) => !v)}
           >
-            <span aria-hidden="true" className="text-lg leading-none">
-              {open ? "×" : "☰"}
-            </span>
+            {open ? (
+              <X className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+            ) : (
+              <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+            )}
           </IconButton>
-          <Link href="/" className="no-underline" aria-label="candy. home">
-            <Wordmark size="md" />
+          <Link
+            href="/"
+            className="min-w-0 no-underline"
+            aria-label={locale === "ar" ? "كاندي" : "candy. home"}
+          >
+            <BrandMark logoSize="lg" priority />
           </Link>
         </div>
 
-        <nav className="hidden items-center gap-7 md:flex" aria-label={t("menu")}>
+        <nav
+          className="hidden flex-1 items-center justify-center gap-5 lg:gap-7 md:flex"
+          aria-label={t("menu")}
+        >
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm text-espresso no-underline hover:text-brand"
+              className="text-sm text-espresso no-underline transition hover:text-brand"
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="ms-auto flex shrink-0 items-center gap-2">
           <Link
             href="/panier"
-            className="relative inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-sm font-medium text-espresso no-underline hairline bg-surface hover:bg-blush/40"
+            className="relative inline-flex size-12 items-center justify-center rounded-full bg-brand no-underline shadow-[var(--shadow-soft)] transition hover:bg-brand-deep hover:scale-[1.05]"
             aria-label={tCart("bagAria", { count: hydrated ? count : 0 })}
           >
-            {tCart("bag")}
-            {hydrated && count > 0 ? (
-              <span className="ms-2 inline-flex min-w-5 items-center justify-center rounded-sm bg-brand px-1.5 text-xs text-surface">
-                {count}
-              </span>
-            ) : null}
+            <span
+              key={hydrated ? count : "bag"}
+              className={cn(
+                "relative inline-flex items-center justify-center",
+                hydrated && count > 0 && "candy-bag-live",
+              )}
+            >
+              <Image
+                src="/brand/panier-icon.png"
+                alt=""
+                width={40}
+                height={40}
+                className="size-8 object-contain drop-shadow-sm"
+                aria-hidden
+              />
+              {hydrated && count > 0 ? (
+                <span className="candy-badge-live absolute -end-1.5 -top-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-antique-gold px-1 text-[0.65rem] font-semibold text-espresso">
+                  {count}
+                </span>
+              ) : null}
+            </span>
           </Link>
           <Link
             href={pathname}
             locale={otherLocale}
-            className="inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-sm font-medium text-espresso no-underline hairline bg-surface hover:bg-blush/40"
+            className="inline-flex min-h-12 items-center rounded-[var(--radius-md)] px-3 text-sm font-medium text-espresso no-underline hairline bg-surface hover:bg-blush/40"
             aria-label={t("switchLocale")}
           >
             {otherLocale === "fr" ? t("localeFr") : t("localeAr")}
@@ -144,11 +171,23 @@ export function SiteHeader() {
           ))}
           <Link
             href="/panier"
-            className="min-h-11 px-1 py-3 text-base text-espresso no-underline"
+            className="inline-flex min-h-11 items-center gap-3 px-1 py-3 text-base text-espresso no-underline"
             onClick={() => setOpen(false)}
+            aria-label={tCart("bagAria", { count: hydrated ? count : 0 })}
           >
-            {tCart("bag")}
-            {hydrated && count > 0 ? ` (${count})` : ""}
+            <Image
+              src="/brand/panier-icon.png"
+              alt=""
+              width={32}
+              height={32}
+              className="size-8 object-contain"
+              aria-hidden
+            />
+            {hydrated && count > 0 ? (
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-antique-gold px-1.5 text-[0.7rem] font-semibold text-espresso">
+                {count}
+              </span>
+            ) : null}
           </Link>
           <Button variant="secondary" onClick={() => setOpen(false)}>
             {t("closeMenu")}
