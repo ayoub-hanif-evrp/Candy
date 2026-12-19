@@ -4,7 +4,7 @@ import { CheckoutForm } from "@/components/cart/CheckoutForm";
 import { getCatalogue } from "@/lib/catalogue";
 import type { AppLocale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
-import { Wordmark } from "@/components/brand/Wordmark";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 export default async function CommandePage({
   params,
@@ -30,7 +30,7 @@ export default async function CommandePage({
       <div className="border-b border-border/80 bg-surface">
         <Container className="flex min-h-14 items-center justify-between py-3">
           <Link href="/" className="no-underline" aria-label="candy.">
-            <Wordmark size="sm" />
+            <BrandLogo variant="wordmark" size="md" />
           </Link>
           <Link
             href="/panier"

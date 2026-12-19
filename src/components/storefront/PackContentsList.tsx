@@ -25,27 +25,19 @@ type PackContentsListProps = {
 
 export function PackContentsList({
   heading,
-  countLabel,
   products,
   gifts = [],
   className,
 }: PackContentsListProps) {
   return (
-    <div className={cn("space-y-5", className)}>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display text-2xl text-espresso md:text-3xl">
-          {heading}
-        </h2>
-        <p className="text-xs uppercase tracking-[0.14em] text-muted">
-          {countLabel}
-        </p>
-      </div>
-      <ul className="space-y-3">
-        {products.map(({ product, title, description, media }) => (
+    <div className={cn("space-y-3", className)}>
+      <h2 className="text-sm font-medium text-espresso">{heading}</h2>
+      <ul className="divide-y divide-border border-y border-border">
+        {products.map(({ product, title, media }) => (
           <li key={product.id}>
             <Link
               href={`/produits/${product.slug}`}
-              className="flex gap-4 rounded-[var(--radius-md)] bg-surface p-3 no-underline hairline transition-colors hover:bg-blush/30"
+              className="flex items-center gap-3 py-3 no-underline"
             >
               {media ? (
                 <ProductImage
@@ -53,35 +45,22 @@ export function PackContentsList({
                   alt={title}
                   preferThumb
                   aspect="square"
-                  className="size-16 shrink-0 rounded-[var(--radius-sm)]"
-                  sizes="64px"
+                  className="size-14 shrink-0 bg-ivory"
+                  sizes="56px"
                 />
               ) : (
-                <div className="size-16 shrink-0 rounded-[var(--radius-sm)] bg-blush/40" />
+                <div className="size-14 shrink-0 bg-ivory" />
               )}
-              <div className="min-w-0 flex-1 space-y-1 py-0.5">
-                <p className="font-display text-lg text-espresso">{title}</p>
-                {description ? (
-                  <p className="text-sm text-muted text-pretty">{description}</p>
-                ) : null}
-              </div>
+              <p className="text-sm text-espresso">{title}</p>
             </Link>
           </li>
         ))}
-        {gifts.map(({ gift, title, description, giftLabel }) => (
-          <li
-            key={gift.id}
-            className="flex gap-4 rounded-[var(--radius-md)] bg-canvas/80 p-3 hairline"
-          >
-            <div className="flex size-16 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-blush/50 text-xs uppercase tracking-[0.12em] text-brand">
+        {gifts.map(({ gift, title, giftLabel }) => (
+          <li key={gift.id} className="flex items-center gap-3 py-3">
+            <div className="flex size-14 shrink-0 items-center justify-center bg-ivory text-xs text-brand">
               {giftLabel}
             </div>
-            <div className="min-w-0 flex-1 space-y-1 py-0.5">
-              <p className="font-display text-lg text-espresso">{title}</p>
-              {description ? (
-                <p className="text-sm text-muted text-pretty">{description}</p>
-              ) : null}
-            </div>
+            <p className="text-sm text-espresso">{title}</p>
           </li>
         ))}
       </ul>

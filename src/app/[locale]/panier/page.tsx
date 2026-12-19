@@ -1,4 +1,4 @@
-import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
+import { getLocale, setRequestLocale } from "next-intl/server";
 import { CartPageClient } from "@/components/cart/CartPageClient";
 import { getCatalogue } from "@/lib/catalogue";
 import type { AppLocale } from "@/i18n/routing";
@@ -11,7 +11,6 @@ export default async function PanierPage({
   const { locale: localeParam } = await params;
   setRequestLocale(localeParam);
   const locale = (await getLocale()) as AppLocale;
-  const t = await getTranslations("cart");
   const catalogue = getCatalogue();
 
   const displayLines = [
@@ -39,7 +38,6 @@ export default async function PanierPage({
 
   return (
     <div className="bg-canvas pb-20">
-      <h1 className="sr-only">{t("title")}</h1>
       <CartPageClient displayLines={displayLines} />
     </div>
   );

@@ -13,7 +13,7 @@ type PriceProps = {
 const sizes = {
   sm: "text-sm",
   md: "text-base font-medium",
-  lg: "text-xl font-semibold",
+  lg: "text-[1.65rem] font-medium leading-none",
 } as const;
 
 export function Price({

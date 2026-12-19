@@ -60,7 +60,8 @@ export function UnboxingEditorial({
                 media={poster}
                 alt={alt}
                 aspect="auto"
-                className="absolute inset-0 h-full w-full rounded-none"
+                fillParent
+                className="h-full w-full rounded-none"
                 sizes="(max-width: 768px) 100vw, 56vw"
               />
             </div>

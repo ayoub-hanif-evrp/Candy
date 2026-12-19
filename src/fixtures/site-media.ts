@@ -22,14 +22,14 @@ function siteMedia(
 /** Homepage campaign plates supplied at assets/ root (Dec 2026). */
 export const siteMediaLibrary = {
   hero: siteMedia(
-    "home-hero",
+    "category-hammam",
     {
-      fr: "Univers candy. — composition homepage",
-      ar: "عالم كاندي — صورة الصفحة الرئيسية",
+      fr: "Coffret hammam Candy dans un riad ensoleillé",
+      ar: "باك الحمام كاندي في رياض مشمس",
     },
-    "assets/homepage.jpeg",
-    1344,
-    756,
+    "assets/Candy Hammam Gift Set in Sunlit Riad.png",
+    1600,
+    900,
   ),
   categoryHammam: siteMedia(
     "category-hammam",

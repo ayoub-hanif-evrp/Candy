@@ -6,7 +6,7 @@ test.describe("home preview", () => {
     const cta = page.getByRole("link", { name: /découvrir les coffrets/i });
     await expect(cta).toBeVisible();
     await cta.click();
-    await expect(page.locator("#packs")).toBeInViewport();
+    await expect(page.locator("#coffrets")).toBeInViewport();
   });
 
   test("mobile menu opens and closes with Escape", async ({ page }) => {

@@ -58,7 +58,8 @@ export function SignatureBoxShowcase({
                   media={card.media}
                   alt={card.title}
                   aspect="auto"
-                  className="absolute inset-0 h-full w-full rounded-none bg-transparent"
+                  fillParent
+                  className="h-full w-full rounded-none bg-transparent"
                   imgClassName="object-contain object-center p-3"
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 />

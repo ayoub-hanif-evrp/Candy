@@ -129,6 +129,8 @@ export async function updateCatalogueAction(formData: FormData) {
     },
   });
   revalidatePath(`/${locale}/admin/catalogue`);
+  revalidatePath("/fr", "layout");
+  revalidatePath("/ar", "layout");
 }
 
 export async function updateZoneAction(formData: FormData) {

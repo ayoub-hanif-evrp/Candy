@@ -88,6 +88,7 @@ const SELECTIONS = [
     kind: "pack",
     roles: {
       closed: "باك تساقط الشعر/Candy Hair Care Trio in Olive Box-2.png",
+      open: "باك تساقط الشعر/Candy hair-care set with wooden comb.png",
       editorial: "باك تساقط الشعر/Moroccan Riad Hair Serum Ritual.png",
     },
   },

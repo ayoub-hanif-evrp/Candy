@@ -17,7 +17,8 @@ test.describe("locale routing", () => {
     await page.goto("/ar");
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-    await expect(page.getByText("طقوس الجمال بطريقتك").first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText("الحمام").first()).toBeVisible();
   });
 
   test("locale switch preserves path", async ({ page }) => {

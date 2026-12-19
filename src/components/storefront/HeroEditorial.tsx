@@ -1,89 +1,94 @@
-import { BrandLogo } from "@/components/brand/BrandLogo";
 import type { CatalogueMedia } from "@/fixtures/catalogue";
-import { cn } from "@/lib/cn";
+import type { AppLocale } from "@/i18n/routing";
 import Image from "next/image";
 
 type HeroEditorialProps = {
+  locale: AppLocale;
   eyebrow: string;
   headline: string;
-  arabicLine: string;
   description: string;
   primaryCta: string;
-  secondaryCta: string;
   imageAlt: string;
   media: CatalogueMedia;
-  hideArabicLine?: boolean;
 };
 
-const heroBtn =
-  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-sm)] px-5 text-sm font-medium no-underline transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus";
-
-/**
- * Split hero: solid copy panel + full photo (no letterbox gray voids).
- */
 export function HeroEditorial({
+  locale,
   eyebrow,
   headline,
-  arabicLine,
   description,
   primaryCta,
-  secondaryCta,
   imageAlt,
   media,
-  hideArabicLine = false,
 }: HeroEditorialProps) {
+  const [firstLine, secondLine] = headline.split("\n");
+  const copyDir = locale === "ar" ? "rtl" : "ltr";
+
+  const copy = (
+    <div
+      className={
+        locale === "ar"
+          ? "max-w-sm space-y-5"
+          : "max-w-md space-y-5 lg:max-w-lg"
+      }
+      dir={copyDir}
+    >
+      <p className="text-sm text-muted">{eyebrow}</p>
+      <h1 className="display-fluid text-espresso text-balance">
+        {firstLine}
+        {secondLine ? (
+          <>
+            <br />
+            <span className="italic text-brand">{secondLine}</span>
+          </>
+        ) : null}
+      </h1>
+      <p className="max-w-md text-base text-ink-soft text-pretty md:text-[1.05rem]">
+        {description}
+      </p>
+      <a
+        href="#coffrets"
+        className="inline-flex min-h-12 items-center justify-center rounded-[var(--radius-sm)] bg-brand px-6 text-sm font-medium text-surface no-underline transition-colors duration-200 hover:bg-brand-deep"
+      >
+        {primaryCta}
+      </a>
+    </div>
+  );
+
   return (
-    <section className="relative isolate overflow-hidden border-b border-border/40 bg-espresso">
-      <div className="grid md:grid-cols-2 md:min-h-[24rem] lg:min-h-[26rem]">
-        <div className="relative order-2 min-h-[17rem] sm:min-h-[19rem] md:order-2 md:min-h-full">
+    <section className="relative isolate overflow-hidden bg-ivory">
+      <div className="md:hidden">
+        <div className="relative aspect-[5/4] w-full">
           <Image
             src={media.src}
             alt={imageAlt}
             fill
             priority
-            sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover object-center"
+            sizes="100vw"
+            className="object-cover object-[88%_center]"
           />
         </div>
+        <div className="bg-canvas px-[var(--candy-gutter)] py-8">{copy}</div>
+      </div>
 
-        <div className="order-1 flex flex-col justify-center gap-3 bg-espresso px-5 py-8 text-surface sm:px-8 sm:py-10 md:px-10 lg:px-14">
-          <div className="reveal flex items-center gap-3">
-            <BrandLogo size="sm" priority className="ring-1 ring-surface/30" />
-            <p className="text-[0.65rem] font-medium uppercase tracking-[0.18em] text-surface/85">
-              {eyebrow}
-            </p>
-          </div>
-          <h1 className="font-display text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.08] text-balance break-words reveal reveal-delay-1">
-            {headline}
-          </h1>
-          {!hideArabicLine ? (
-            <p className="font-arabic text-base text-surface/90 md:text-lg reveal reveal-delay-2">
-              {arabicLine}
-            </p>
-          ) : null}
-          <p className="max-w-md text-sm text-surface/85 text-pretty reveal reveal-delay-2">
-            {description}
-          </p>
-          <div className="flex flex-wrap gap-2.5 pt-1 reveal reveal-delay-3">
-            <a
-              href="#packs"
-              className={cn(
-                heroBtn,
-                "bg-brand text-surface shadow-[var(--shadow-soft)] hover:bg-brand-deep",
-              )}
-            >
-              {primaryCta}
-            </a>
-            <a
-              href="#collections"
-              className={cn(
-                heroBtn,
-                "border border-surface/70 bg-surface text-espresso hover:bg-canvas",
-              )}
-            >
-              {secondaryCta}
-            </a>
-          </div>
+      <div className="relative hidden min-h-[32rem] md:block lg:min-h-[36rem]">
+        <Image
+          src={media.src}
+          alt={imageAlt}
+          fill
+          priority
+          sizes="100vw"
+            className="object-cover object-[92%_center]"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-canvas from-0% via-canvas/80 via-40% to-transparent to-70%"
+          aria-hidden
+        />
+        <div
+          className="relative mx-auto flex min-h-[32rem] max-w-[var(--candy-max)] flex-col justify-center px-[var(--candy-gutter)] py-16 lg:min-h-[36rem]"
+          dir="ltr"
+        >
+          {copy}
         </div>
       </div>
     </section>

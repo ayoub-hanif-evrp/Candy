@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
-import { Cormorant_Garamond, Inter, Cairo, Aref_Ruqaa } from "next/font/google";
+import { Cormorant_Garamond, Inter, Cairo } from "next/font/google";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { SiteFooter } from "@/components/storefront/SiteFooter";
 import { SiteHeader } from "@/components/storefront/SiteHeader";
@@ -29,13 +29,6 @@ const inter = Inter({
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
   variable: "--font-cairo",
-  display: "swap",
-});
-
-const ruqaa = Aref_Ruqaa({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "700"],
-  variable: "--font-ruqaa",
   display: "swap",
 });
 
@@ -82,7 +75,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={dir}
-      className={`${cormorant.variable} ${inter.variable} ${cairo.variable} ${ruqaa.variable}`}
+      className={`${cormorant.variable} ${inter.variable} ${cairo.variable}`}
     >
       <body className="min-h-dvh antialiased">
         <NextIntlClientProvider messages={messages}>
@@ -94,7 +87,9 @@ export default async function LocaleLayout({
               {t("skip")}
             </a>
             <SiteHeader />
-            <main id="main">{children}</main>
+            <main id="main" className="pb-16 md:pb-8">
+              {children}
+            </main>
             <StorefrontChrome hideOn={["admin", "checkout"]}>
               <SiteFooter />
             </StorefrontChrome>

@@ -1,4 +1,5 @@
 import { getCatalogue } from "@/lib/catalogue";
+import { cache } from "react";
 import { prisma } from "@/lib/db";
 import type { ItemKind } from "@prisma/client";
 
@@ -15,7 +16,7 @@ export type CommercialOffer = {
   giftIds: string[];
 };
 
-export async function getCommercialMap(): Promise<Map<string, {
+export const getCommercialMap = cache(async function getCommercialMap(): Promise<Map<string, {
   priceMinor: number | null;
   published: boolean;
   orderable: boolean;
@@ -31,7 +32,7 @@ export async function getCommercialMap(): Promise<Map<string, {
       },
     ]),
   );
-}
+});
 
 export async function resolveOffers(
   lines: { id: string; kind: "product" | "pack"; quantity: number }[],

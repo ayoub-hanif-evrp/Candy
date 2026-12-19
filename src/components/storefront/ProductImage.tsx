@@ -11,6 +11,7 @@ type ProductImageProps = {
   className?: string;
   imgClassName?: string;
   aspect?: "square" | "portrait" | "wide" | "auto";
+  fillParent?: boolean;
 };
 
 const aspectClass = {
@@ -29,11 +30,13 @@ export function ProductImage({
   className,
   imgClassName,
   aspect = "square",
+  fillParent = false,
 }: ProductImageProps) {
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl bg-canvas",
+        fillParent ? "absolute inset-0" : "relative",
+        "overflow-hidden bg-canvas",
         aspectClass[aspect],
         className,
       )}

@@ -11,13 +11,14 @@ Record of provisional choices. Founder review may override; update this file whe
 
 | Area | Decision |
 |------|----------|
-| **Palette** | Board 5 — berry `#781D38`, rose `#D58FA3`, blush `#F5D6DD`, canvas `#F8F3E9`, espresso `#35242A`, sand `#D8B89A`, antique-gold `#C9AA70` |
-| **Home IA (post SudBio study)** | Immersive hero plane → quiet trust → large ritual category tiles → 3-step parcours → packs → unboxing slot → products by gamme (corps/cheveux) → story → FAQ. Inspired by SudBio/Aesop/BYOMA organization; **no** fake reviews, ISO badges, or invented prices |
-| **Home layout** | Editorial split hero (refs 13/14) + pack-led commercial sections; real photography |
-| **Primary mark** | Provisional serif lowercase **`candy.`** (`Wordmark`) — not traced logo |
-| **Secondary mark** | Simplified SVG `BrandEmblem` (ref 12), not elaborate (11) |
+| **Palette** | Light boutique refresh — canvas `#FFFDF9`, ivory `#FAF6EF`, sand `#F4E9DB`, brand `#761C38`, brand-deep `#581329`, espresso `#2F201E`, muted `#685752`, border `#E7DED4`, gold `#B18A52` |
+| **Home IA** | Photographic hero → Nos coffrets → Nos soins → brand story → compact reassurance → footer. Duplicate ritual/unboxing/FAQ homepage blocks removed |
+| **Home layout** | Full-bleed campaign photograph with HTML copy on the empty left wall; gift boxes and products lead the shop |
+| **Primary mark** | Official logo asset; header uses extracted wordmark `/brand/wordmark.webp` so the mark appears once |
+| **Secondary mark** | Full emblem+wordmark in the footer |
 | **Typography** | Cormorant Garamond, Inter, Cairo |
-| **Hero image** | Campaign plate `Homepage hero.png` → `/images/site/home-hero.webp` (bridal composition) |
+| **Hero image** | Lifestyle plate `Candy Hammam Gift Set in Sunlit Riad.png` → `/images/site/category-hammam.webp` |
+| **PDP layout** | Desktop gallery physically left, purchase information right, including Arabic pages |
 | **Category tiles** | Matched banners: Hammam / Bridal / Hair care → `/images/site/category-*.webp` |
 | **Unboxing slot** | `#unboxing` — lifestyle photography only (`UnboxingEditorial`); no WebGL |
 | **No 3D** | Three.js / R3F / orbit viewers removed (2026-12-18); photography + static media only |

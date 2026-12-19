@@ -58,6 +58,7 @@ export function CheckoutForm({
   const [address, setAddress] = useState("");
   const [note, setNote] = useState("");
   const [noticeAccepted, setNoticeAccepted] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const lines = useMemo(
     () =>
@@ -109,7 +110,11 @@ export function CheckoutForm({
           setError(null);
         } else {
           setQuote(null);
-          setError(data.message ?? t("errorGeneric"));
+          setError(
+            data.code === "RATE_LIMITED"
+              ? t("errorRateLimited")
+              : (data.message ?? t("errorGeneric")),
+          );
         }
       } catch {
         if (!cancelled) setError(t("errorGeneric"));
@@ -123,7 +128,14 @@ export function CheckoutForm({
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!quote || !noticeAccepted) return;
+    const nextErrors: Record<string, string> = {};
+    if (customerName.trim().length < 2) nextErrors.name = t("errorName");
+    if (phone.trim().length < 8) nextErrors.phone = t("errorPhone");
+    if (!zoneKey) nextErrors.city = t("errorCity");
+    if (address.trim().length < 5) nextErrors.address = t("errorAddress");
+    if (!noticeAccepted) nextErrors.notice = t("errorNotice");
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0 || !quote) return;
     setSubmitting(true);
     setError(null);
     try {
@@ -206,6 +218,9 @@ export function CheckoutForm({
             onChange={(e) => setCustomerName(e.target.value)}
             className="w-full rounded-[var(--radius-sm)] border border-border bg-surface px-3 py-2.5 text-espresso"
           />
+          {fieldErrors.name ? (
+            <span className="text-sm text-error">{fieldErrors.name}</span>
+          ) : null}
         </label>
 
         <label className="block space-y-1.5 text-sm">
@@ -220,6 +235,9 @@ export function CheckoutForm({
             onChange={(e) => setPhone(e.target.value)}
             className="w-full rounded-[var(--radius-sm)] border border-border bg-surface px-3 py-2.5 text-espresso"
           />
+          {fieldErrors.phone ? (
+            <span className="text-sm text-error">{fieldErrors.phone}</span>
+          ) : null}
         </label>
 
         <label className="block space-y-1.5 text-sm">
@@ -237,6 +255,9 @@ export function CheckoutForm({
               </option>
             ))}
           </select>
+          {fieldErrors.city ? (
+            <span className="text-sm text-error">{fieldErrors.city}</span>
+          ) : null}
         </label>
 
         <label className="block space-y-1.5 text-sm">
@@ -249,6 +270,9 @@ export function CheckoutForm({
             onChange={(e) => setAddress(e.target.value)}
             className="w-full rounded-[var(--radius-sm)] border border-border bg-surface px-3 py-2.5 text-espresso"
           />
+          {fieldErrors.address ? (
+            <span className="text-sm text-error">{fieldErrors.address}</span>
+          ) : null}
         </label>
 
         <label className="block space-y-1.5 text-sm">
@@ -271,6 +295,9 @@ export function CheckoutForm({
           />
           <span>{t("notice")}</span>
         </label>
+        {fieldErrors.notice ? (
+          <p className="text-sm text-error">{fieldErrors.notice}</p>
+        ) : null}
       </div>
 
       <aside className="space-y-5 rounded-[var(--radius-md)] bg-surface p-5 hairline lg:sticky lg:top-28 h-fit">
@@ -331,7 +358,7 @@ export function CheckoutForm({
           variant="primary"
           className="w-full"
           loading={submitting}
-          disabled={!quote || !noticeAccepted || submitting}
+          disabled={submitting}
         >
           {t("submit")}
         </Button>

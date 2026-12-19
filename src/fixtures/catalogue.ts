@@ -548,6 +548,18 @@ export const packs: PackFixture[] = [
         2000,
       ),
       media(
+        "open",
+        "hair-care-pack",
+        "pack",
+        {
+          fr: "Coffret cheveux Candy ouvert avec peigne en bois",
+          ar: "باك الشعر كاندي مفتوح مع مشط خشبي",
+        },
+        "assets/باك تساقط الشعر/Candy hair-care set with wooden comb.png",
+        1600,
+        2000,
+      ),
+      media(
         "editorial",
         "hair-care-pack",
         "pack",

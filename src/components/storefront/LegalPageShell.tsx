@@ -10,16 +10,13 @@ export function LegalPageShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="ambient-canvas film-grain pb-20">
-      <Container className="relative space-y-10 py-14 md:py-20">
-        <header className="max-w-2xl space-y-4 reveal">
+    <div className="bg-canvas pb-16">
+      <Container className="space-y-8 py-8 md:py-10">
+        <header className="max-w-2xl space-y-3">
           <p className="eyebrow">{eyebrow}</p>
-          <div className="editorial-rule" />
-          <h1 className="font-display display-fluid text-espresso text-balance">
-            {title}
-          </h1>
+          <h1 className="heading-page text-espresso text-balance">{title}</h1>
         </header>
-        <div className="prose-candy max-w-2xl space-y-5 text-[0.95rem] leading-relaxed text-ink-soft reveal reveal-delay-1">
+        <div className="max-w-2xl space-y-5 text-[0.98rem] leading-relaxed text-ink-soft">
           {children}
         </div>
       </Container>

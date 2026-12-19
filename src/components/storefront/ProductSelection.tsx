@@ -1,93 +1,110 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/Container";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { ProductImage } from "@/components/storefront/ProductImage";
+import { ProductCard } from "@/components/storefront/ProductCard";
 import type { CatalogueMedia, ProductFixture } from "@/fixtures/catalogue";
+import type { AppLocale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/cn";
 
 type ProductItem = {
   product: ProductFixture;
   title: string;
-  description: string;
   media: CatalogueMedia;
+  hoverMedia?: CatalogueMedia;
+  priceMinor: number | null;
+  categoryLabel: string;
+  inHammam?: boolean;
+  featured?: boolean;
 };
 
-type ProductGroup = {
-  id: string;
-  title: string;
-  description: string;
-  items: ProductItem[];
-};
+type FilterId = "all" | "body" | "hair" | "hammam";
 
 type ProductSelectionProps = {
   title: string;
-  subtitle: string;
-  previewLabel: string;
-  groups: ProductGroup[];
+  shopLabel: string;
+  locale: AppLocale;
+  items: ProductItem[];
+  filters: Array<{ id: FilterId; label: string }>;
 };
 
-/**
- * Shop-by-gamme organization (SudBio / BYOMA pattern): body then hair,
- * not a flat undifferentiated SKU wall.
- */
 export function ProductSelection({
   title,
-  subtitle,
-  previewLabel,
-  groups,
+  shopLabel,
+  locale,
+  items,
+  filters,
 }: ProductSelectionProps) {
-  return (
-    <section id="products" className="scroll-mt-28 py-12 md:py-20">
-      <Container className="space-y-14 md:space-y-16">
-        <SectionHeading title={title} description={subtitle} />
+  const tProduct = useTranslations("product");
+  const [filter, setFilter] = useState<FilterId>("all");
 
-        {groups.map((group) => (
-          <div key={group.id} id={`products-${group.id}`} className="space-y-8">
-            <div className="flex flex-col gap-2 border-b border-border pb-4 md:flex-row md:items-end md:justify-between">
-              <h3 className="font-display text-2xl text-espresso md:text-3xl">
-                {group.title}
-              </h3>
-              <p className="max-w-xl text-sm text-muted text-pretty">
-                {group.description}
-              </p>
-            </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {group.items.map(({ product, title: itemTitle, description, media }) => (
-                <article
-                  key={product.id}
-                  id={`product-${product.id}`}
-                  className="group flex flex-col gap-4"
-                >
-                  <Link
-                    href={`/produits/${product.slug}`}
-                    className="block no-underline"
-                  >
-                    <ProductImage
-                      media={media}
-                      alt={itemTitle}
-                      aspect="portrait"
-                      sizes="(max-width: 768px) 50vw, 25vw"
-                      className="transition duration-500 group-hover:opacity-95"
-                    />
-                  </Link>
-                  <div className="flex flex-1 flex-col gap-2">
-                    <h4 className="font-display text-xl text-espresso">
-                      <Link
-                        href={`/produits/${product.slug}`}
-                        className="no-underline hover:text-brand"
-                      >
-                        {itemTitle}
-                      </Link>
-                    </h4>
-                    <p className="text-sm text-muted text-pretty">{description}</p>
-                    <p className="mt-auto pt-1 text-xs uppercase tracking-[0.14em] text-muted">
-                      {previewLabel}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        ))}
+  const visible = useMemo(() => {
+    if (filter === "all") return items.filter((item) => item.featured);
+    if (filter === "hair") {
+      return items.filter((item) => item.product.category === "hair");
+    }
+    if (filter === "hammam") {
+      return items.filter((item) => item.inHammam);
+    }
+    return items.filter((item) => item.product.category === "body");
+  }, [filter, items]);
+
+  const columns =
+    visible.length >= 4
+      ? "sm:grid-cols-2 lg:grid-cols-4"
+      : visible.length === 3
+        ? "sm:grid-cols-2 lg:grid-cols-3"
+        : "sm:grid-cols-2";
+
+  return (
+    <section id="soins" className="scroll-mt-28 py-12 md:py-16">
+      <Container className="space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="heading-section text-espresso">{title}</h2>
+          <Link
+            href="/boutique"
+            className="inline-flex items-center gap-1 text-sm text-brand no-underline hover:underline"
+          >
+            {shopLabel}
+            <ArrowRight className="size-4 rtl:rotate-180" strokeWidth={1.6} aria-hidden />
+          </Link>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {filters.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setFilter(item.id)}
+              className={cn(
+                "min-h-10 px-3 text-sm transition-colors",
+                filter === item.id
+                  ? "text-brand underline underline-offset-4"
+                  : "text-muted hover:text-espresso",
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <div className={cn("grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-6", columns)}>
+          {visible.map((item) => (
+            <ProductCard
+              key={item.product.id}
+              product={item.product}
+              locale={locale}
+              title={item.title}
+              media={item.media}
+              hoverMedia={item.hoverMedia}
+              priceMinor={item.priceMinor}
+              meta={item.categoryLabel}
+              href={`/produits/${item.product.slug}`}
+              ctaLabel={tProduct("view")}
+            />
+          ))}
+        </div>
       </Container>
     </section>
   );

@@ -61,7 +61,7 @@ test.describe("candidate screenshots", () => {
       path: path.join(p02Dir, "home-fr-hero-viewport.png"),
       fullPage: false,
     });
-    await page.locator("#packs").scrollIntoViewIfNeeded();
+    await page.locator("#coffrets").scrollIntoViewIfNeeded();
     await page.screenshot({
       path: path.join(p02Dir, "home-fr-packs-section.png"),
       fullPage: false,

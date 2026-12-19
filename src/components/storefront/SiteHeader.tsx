@@ -1,25 +1,32 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import Image from "next/image";
-import { Menu, X } from "lucide-react";
+import {
+  Banknote,
+  Menu,
+  MessageCircle,
+  ShoppingBag,
+  X,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { BrandMark } from "@/components/brand/BrandMark";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { HeaderSearch } from "@/components/storefront/HeaderSearch";
 import { Container } from "@/components/ui/Container";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useCart } from "@/components/cart/CartProvider";
+import { whatsappHref } from "@/config/site";
 import { cn } from "@/lib/cn";
 
 export function SiteHeader() {
   const t = useTranslations("nav");
   const tCart = useTranslations("cart");
   const tAnnounce = useTranslations("announcement");
+  const tContact = useTranslations("contact");
   const locale = useLocale();
   const pathname = usePathname();
   const { count, hydrated } = useCart();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const menuId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -29,6 +36,15 @@ export function SiteHeader() {
     setLastRoute(routeKey);
     if (open) setOpen(false);
   }
+
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > 12);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -64,134 +80,130 @@ export function SiteHeader() {
     { href: "/coffrets", label: t("boxes") },
     { href: "/collections/hammam", label: t("hammam") },
     { href: "/collections/cheveux", label: t("hair") },
-    { href: "/boutique", label: t("products") },
+    { href: "/boutique", label: t("shop") },
   ] as const;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/40 bg-canvas/90 backdrop-blur-xl">
-      <div className="bg-brand text-center text-[0.65rem] font-medium uppercase tracking-[0.2em] text-surface/95">
-        <Container className="flex min-h-8 items-center justify-center py-1.5">
-          {tAnnounce("cod")}
+    <header className="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md">
+      <div
+        className={cn(
+          "overflow-hidden bg-brand text-surface transition-[max-height,opacity] duration-200",
+          scrolled ? "max-h-0 opacity-0" : "max-h-8 opacity-100",
+        )}
+      >
+        <Container className="flex h-8 items-center justify-center gap-2 text-[0.78rem] font-medium">
+          <Banknote className="size-3.5" strokeWidth={1.6} aria-hidden />
+          <span>{tAnnounce("cod")}</span>
         </Container>
       </div>
-      <Container className="flex min-h-16 items-center gap-3 py-2.5 md:min-h-[4.5rem] md:gap-6">
-        <div className="flex min-w-0 shrink-0 items-center gap-2">
-          <IconButton
-            label={open ? t("closeMenu") : t("openMenu")}
-            className="md:hidden"
-            aria-expanded={open}
-            aria-controls={menuId}
-            onClick={() => setOpen((v) => !v)}
-          >
-            {open ? (
-              <X className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-            ) : (
-              <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-            )}
-          </IconButton>
+
+      <div className="border-b border-border/80">
+        <Container className="grid h-[4.75rem] grid-cols-[1fr_auto_1fr] items-center gap-3">
+          <div className="flex items-center gap-1 md:gap-5">
+            <button
+              type="button"
+              className="inline-flex size-11 items-center justify-center text-espresso md:hidden"
+              aria-label={open ? t("closeMenu") : t("openMenu")}
+              aria-expanded={open}
+              aria-controls={menuId}
+              onClick={() => setOpen((value) => !value)}
+            >
+              {open ? (
+                <X className="size-5" strokeWidth={1.6} aria-hidden />
+              ) : (
+                <Menu className="size-5" strokeWidth={1.6} aria-hidden />
+              )}
+            </button>
+            <div className="md:hidden">
+              <HeaderSearch />
+            </div>
+            <nav
+              className="hidden items-center gap-5 md:flex lg:gap-6"
+              aria-label={t("menu")}
+            >
+              {links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="text-[0.92rem] text-espresso no-underline transition-colors hover:text-brand"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
           <Link
             href="/"
-            className="min-w-0 no-underline"
+            className="justify-self-center no-underline"
             aria-label={locale === "ar" ? "كاندي" : "candy. home"}
           >
-            <BrandMark logoSize="lg" priority />
+            <BrandLogo variant="wordmark" size="lg" priority />
           </Link>
-        </div>
 
-        <nav
-          className="hidden flex-1 items-center justify-center gap-5 lg:gap-7 md:flex"
-          aria-label={t("menu")}
-        >
-          {links.map((link) => (
+          <div className="flex items-center justify-end gap-0.5">
+            <div className="hidden md:block">
+              <HeaderSearch />
+            </div>
+            <a
+              href={whatsappHref()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden size-11 items-center justify-center text-espresso transition-colors hover:text-brand md:inline-flex"
+              aria-label={tContact("whatsappAria")}
+            >
+              <MessageCircle className="size-5" strokeWidth={1.6} aria-hidden />
+            </a>
             <Link
-              key={link.href}
-              href={link.href}
-              className="text-sm text-espresso no-underline transition hover:text-brand"
+              href={pathname}
+              locale={otherLocale}
+              className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-espresso no-underline hover:text-brand"
+              aria-label={t("switchLocale")}
             >
-              {link.label}
+              {otherLocale === "fr" ? t("localeFr") : t("localeAr")}
             </Link>
-          ))}
-        </nav>
-
-        <div className="ms-auto flex shrink-0 items-center gap-2">
-          <Link
-            href="/panier"
-            className="relative inline-flex size-12 items-center justify-center rounded-full bg-brand no-underline shadow-[var(--shadow-soft)] transition hover:bg-brand-deep hover:scale-[1.05]"
-            aria-label={tCart("bagAria", { count: hydrated ? count : 0 })}
-          >
-            <span
-              key={hydrated ? count : "bag"}
-              className={cn(
-                "relative inline-flex items-center justify-center",
-                hydrated && count > 0 && "candy-bag-live",
-              )}
+            <Link
+              href="/panier"
+              className="relative inline-flex size-11 items-center justify-center text-espresso no-underline hover:text-brand"
+              aria-label={tCart("bagAria", { count: hydrated ? count : 0 })}
             >
-              <Image
-                src="/brand/panier-icon.png"
-                alt=""
-                width={40}
-                height={40}
-                className="size-8 object-contain drop-shadow-sm"
-                aria-hidden
-              />
+              <ShoppingBag className="size-5" strokeWidth={1.6} aria-hidden />
               {hydrated && count > 0 ? (
-                <span className="candy-badge-live absolute -end-1.5 -top-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-antique-gold px-1 text-[0.65rem] font-semibold text-espresso">
+                <span className="candy-bag-live absolute end-1 top-1 inline-flex min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[0.62rem] font-semibold text-surface">
                   {count}
                 </span>
               ) : null}
-            </span>
-          </Link>
-          <Link
-            href={pathname}
-            locale={otherLocale}
-            className="inline-flex min-h-12 items-center rounded-[var(--radius-md)] px-3 text-sm font-medium text-espresso no-underline hairline bg-surface hover:bg-blush/40"
-            aria-label={t("switchLocale")}
-          >
-            {otherLocale === "fr" ? t("localeFr") : t("localeAr")}
-          </Link>
-        </div>
-      </Container>
+            </Link>
+          </div>
+        </Container>
+      </div>
 
       <div
         id={menuId}
         ref={panelRef}
         hidden={!open}
-        className="border-t border-border bg-surface md:hidden"
+        className="border-b border-border bg-canvas md:hidden"
       >
-        <Container className="flex flex-col gap-1 py-4">
+        <Container className="flex flex-col py-3">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="min-h-11 px-1 py-3 text-base text-espresso no-underline"
+              className="min-h-12 px-1 py-3 text-base text-espresso no-underline"
               onClick={() => setOpen(false)}
             >
               {link.label}
             </Link>
           ))}
-          <Link
-            href="/panier"
-            className="inline-flex min-h-11 items-center gap-3 px-1 py-3 text-base text-espresso no-underline"
-            onClick={() => setOpen(false)}
-            aria-label={tCart("bagAria", { count: hydrated ? count : 0 })}
+          <a
+            href={whatsappHref()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 items-center gap-2 px-1 py-3 text-base text-espresso no-underline"
           >
-            <Image
-              src="/brand/panier-icon.png"
-              alt=""
-              width={32}
-              height={32}
-              className="size-8 object-contain"
-              aria-hidden
-            />
-            {hydrated && count > 0 ? (
-              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-antique-gold px-1.5 text-[0.7rem] font-semibold text-espresso">
-                {count}
-              </span>
-            ) : null}
-          </Link>
-          <Button variant="secondary" onClick={() => setOpen(false)}>
-            {t("closeMenu")}
-          </Button>
+            <MessageCircle className="size-4" strokeWidth={1.6} aria-hidden />
+            {tContact("whatsappShort")}
+          </a>
         </Container>
       </div>
     </header>

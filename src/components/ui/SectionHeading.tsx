@@ -8,6 +8,7 @@ type SectionHeadingProps = {
   align?: "start" | "center";
   className?: string;
   action?: ReactNode;
+  as?: "h1" | "h2";
 };
 
 export function SectionHeading({
@@ -17,33 +18,37 @@ export function SectionHeading({
   align = "start",
   className,
   action,
+  as: Heading = "h2",
 }: SectionHeadingProps) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-3",
+        "flex flex-col gap-2",
         align === "center" && "items-center text-center",
         className,
       )}
     >
-      {eyebrow ? (
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted">
-          {eyebrow}
-        </p>
-      ) : null}
+      {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
       <div
         className={cn(
           "flex flex-wrap items-end justify-between gap-4",
           align === "center" && "justify-center",
         )}
       >
-        <h2 className="font-display text-3xl text-espresso md:text-4xl text-balance">
+        <Heading
+          className={cn(
+            "text-espresso text-balance",
+            Heading === "h1" ? "heading-page" : "heading-section",
+          )}
+        >
           {title}
-        </h2>
+        </Heading>
         {action}
       </div>
       {description ? (
-        <p className="max-w-2xl text-base text-muted text-pretty">{description}</p>
+        <p className="max-w-2xl text-[0.98rem] text-muted text-pretty">
+          {description}
+        </p>
       ) : null}
     </div>
   );

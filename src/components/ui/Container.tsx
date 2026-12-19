@@ -18,7 +18,7 @@ export function Container({
     <Tag
       className={cn(
         "mx-auto w-full min-w-0 candy-gutter",
-        narrow ? "max-w-4xl" : "max-w-[var(--candy-max)]",
+        narrow ? "max-w-[64rem]" : "max-w-[var(--candy-max)]",
         className,
       )}
     >

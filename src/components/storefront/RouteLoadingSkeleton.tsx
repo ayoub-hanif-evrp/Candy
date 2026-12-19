@@ -23,8 +23,8 @@ export function RouteLoadingSkeleton({
     return (
       <div className="bg-canvas pb-20" role="status" aria-live="polite">
         <span className="sr-only">Loading</span>
-        <Container className="grid gap-10 py-10 md:grid-cols-2 md:py-14">
-          <Block className="aspect-[4/5] w-full" />
+        <Container className="grid gap-10 py-8 lg:grid-cols-2">
+          <Block className="aspect-square w-full" />
           <div className="space-y-4">
             <Block className="h-3 w-24" />
             <Block className="h-10 w-3/4" />
@@ -47,7 +47,7 @@ export function RouteLoadingSkeleton({
             <Block className="h-9 w-64 max-w-full" />
             <Block className="h-4 w-80 max-w-full" />
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="space-y-3">
                 <Block className="aspect-square w-full" />
@@ -69,7 +69,7 @@ export function RouteLoadingSkeleton({
         <Block className="mx-auto h-4 w-64 max-w-full" />
         <div className="grid gap-6 sm:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Block key={i} className="aspect-[3/4] w-full" />
+            <Block key={i} className="aspect-square w-full" />
           ))}
         </div>
       </Container>

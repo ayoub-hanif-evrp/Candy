@@ -7,8 +7,10 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
+  type TouchEvent,
 } from "react";
 import Image from "next/image";
+import { ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { CatalogueMedia } from "@/fixtures/catalogue";
 import type { AppLocale } from "@/i18n/routing";
@@ -35,6 +37,7 @@ export function ProductGallery({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const touchStartX = useRef<number | null>(null);
 
   const items = media.length > 0 ? media : [];
   const current = items[index] ?? items[0];
@@ -104,10 +107,7 @@ export function ProductGallery({
     };
   }, [lightboxOpen, closeLightbox, go, index]);
 
-  function onThumbKey(
-    event: ReactKeyboardEvent<HTMLButtonElement>,
-    i: number,
-  ) {
+  function onThumbKey(event: ReactKeyboardEvent<HTMLButtonElement>, i: number) {
     if (!multi) return;
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
       event.preventDefault();
@@ -119,11 +119,22 @@ export function ProductGallery({
     }
   }
 
+  function onTouchStart(event: TouchEvent) {
+    touchStartX.current = event.changedTouches[0]?.clientX ?? null;
+  }
+
+  function onTouchEnd(event: TouchEvent) {
+    if (touchStartX.current == null || !multi) return;
+    const delta = (event.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+    if (Math.abs(delta) > 40) go(delta < 0 ? index + 1 : index - 1);
+    touchStartX.current = null;
+  }
+
   if (!current) {
     return (
       <div
         className={cn(
-          "flex aspect-[5/4] max-h-[18rem] items-center justify-center rounded-[var(--radius-md)] bg-blush/40 text-sm text-muted md:max-h-[24rem]",
+          "flex aspect-square items-center justify-center bg-ivory text-sm text-muted",
           className,
         )}
       >
@@ -135,12 +146,16 @@ export function ProductGallery({
   const alt = current.alt[locale] || title;
 
   return (
-    <div className={cn("space-y-4", className)}>
-      <div className="relative">
+    <div className={cn("space-y-2 md:space-y-3", className)}>
+      <div
+        className="relative"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
         <button
           ref={triggerRef}
           type="button"
-          className="group relative block w-full overflow-hidden rounded-[var(--radius-md)] bg-blush/30 text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus"
+          className="group relative block w-full overflow-hidden bg-canvas text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus"
           onClick={() => setLightboxOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={lightboxOpen}
@@ -149,32 +164,25 @@ export function ProductGallery({
           <span id={labelId} className="sr-only">
             {t("openLightbox", { title })}
           </span>
-          <div className="relative aspect-[5/4] max-h-[18rem] w-full md:max-h-[24rem] md:aspect-[4/5]">
+          <div className="relative mx-auto aspect-square w-full max-w-[16.5rem] sm:max-w-[18.5rem] lg:max-w-none">
             <Image
               src={current.src}
               alt={alt}
               fill
               priority
-              sizes="(max-width: 1024px) 100vw, 42vw"
-              className="object-contain object-center transition duration-500 group-hover:scale-[1.01]"
+              sizes="(max-width: 1024px) 100vw, 48vw"
+              className="object-contain object-center"
             />
           </div>
         </button>
-
-        {multi ? (
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-2">
-            {items.map((item, i) => (
-              <span
-                key={`${item.src}-${i}`}
-                className={cn(
-                  "size-1.5 rounded-full",
-                  i === index ? "bg-brand" : "bg-surface/80",
-                )}
-                aria-hidden
-              />
-            ))}
-          </div>
-        ) : null}
+        <button
+          type="button"
+          className="absolute bottom-3 end-3 inline-flex size-10 items-center justify-center bg-surface/90 text-espresso"
+          onClick={() => setLightboxOpen(true)}
+          aria-label={t("openLightbox", { title })}
+        >
+          <ZoomIn className="size-4" strokeWidth={1.6} aria-hidden />
+        </button>
       </div>
 
       {multi ? (
@@ -193,9 +201,9 @@ export function ProductGallery({
                 aria-selected={selected}
                 aria-label={t("thumbSelect", { index: i + 1 })}
                 className={cn(
-                  "relative size-16 shrink-0 overflow-hidden rounded-[var(--radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                  "relative size-16 shrink-0 overflow-hidden bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
                   selected
-                    ? "ring-2 ring-brand ring-offset-2 ring-offset-canvas"
+                    ? "ring-1 ring-brand"
                     : "opacity-80 hover:opacity-100",
                 )}
                 onClick={() => setIndex(i)}
@@ -206,7 +214,7 @@ export function ProductGallery({
                   alt=""
                   fill
                   sizes="64px"
-                  className="object-cover"
+                  className="object-contain"
                 />
               </button>
             );
@@ -227,7 +235,7 @@ export function ProductGallery({
             role="dialog"
             aria-modal="true"
             aria-labelledby={dialogTitleId}
-            className="relative flex max-h-[min(92vh,56rem)] w-full max-w-4xl flex-col gap-4 rounded-[var(--radius-lg)] bg-canvas p-4 shadow-[var(--shadow-lift)] md:p-6"
+            className="relative flex max-h-[min(92vh,56rem)] w-full max-w-4xl flex-col gap-4 bg-canvas p-4 md:p-6"
           >
             <div className="flex items-center justify-between gap-3">
               <h2
@@ -239,17 +247,15 @@ export function ProductGallery({
               <button
                 ref={closeRef}
                 type="button"
-                className="inline-flex size-11 items-center justify-center rounded-[var(--radius-sm)] text-espresso hairline hover:bg-blush/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="inline-flex size-11 items-center justify-center text-espresso hover:text-brand"
                 onClick={closeLightbox}
                 aria-label={t("closeLightbox")}
               >
-                <span aria-hidden className="text-xl leading-none">
-                  ×
-                </span>
+                <X className="size-5" strokeWidth={1.6} aria-hidden />
               </button>
             </div>
 
-            <div className="relative mx-auto aspect-[4/5] w-full max-w-xl">
+            <div className="relative mx-auto aspect-square w-full max-w-xl bg-canvas">
               <Image
                 src={current.src}
                 alt={alt}
@@ -263,9 +269,10 @@ export function ProductGallery({
               <div className="flex items-center justify-between gap-3">
                 <button
                   type="button"
-                  className="min-h-11 rounded-[var(--radius-sm)] px-4 text-sm font-medium text-brand hairline hover:bg-blush/40"
+                  className="inline-flex min-h-11 items-center gap-2 px-3 text-sm font-medium text-brand"
                   onClick={() => go(index - 1)}
                 >
+                  <ChevronLeft className="size-4 rtl:rotate-180" strokeWidth={1.6} aria-hidden />
                   {t("previous")}
                 </button>
                 <p className="text-sm text-muted">
@@ -273,10 +280,11 @@ export function ProductGallery({
                 </p>
                 <button
                   type="button"
-                  className="min-h-11 rounded-[var(--radius-sm)] px-4 text-sm font-medium text-brand hairline hover:bg-blush/40"
+                  className="inline-flex min-h-11 items-center gap-2 px-3 text-sm font-medium text-brand"
                   onClick={() => go(index + 1)}
                 >
                   {t("next")}
+                  <ChevronRight className="size-4 rtl:rotate-180" strokeWidth={1.6} aria-hidden />
                 </button>
               </div>
             ) : null}

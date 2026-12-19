@@ -1,17 +1,20 @@
-import { getTranslations } from "next-intl/server";
-import { BrandMark } from "@/components/brand/BrandMark";
+import { getLocale, getTranslations } from "next-intl/server";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Container } from "@/components/ui/Container";
 import { Link } from "@/i18n/navigation";
 import { siteConfig, whatsappHref } from "@/config/site";
+import type { AppLocale } from "@/i18n/routing";
 
 export async function SiteFooter() {
   const t = await getTranslations("footer");
   const tNav = await getTranslations("nav");
   const tContact = await getTranslations("contact");
+  const locale = (await getLocale()) as AppLocale;
+  const otherLocale = locale === "fr" ? "ar" : "fr";
 
   const shop = [
+    { href: "/boutique", label: tNav("shop") },
     { href: "/coffrets", label: tNav("boxes") },
-    { href: "/boutique", label: tNav("products") },
     { href: "/collections/hammam", label: tNav("hammam") },
     { href: "/collections/cheveux", label: tNav("hair") },
   ] as const;
@@ -29,19 +32,18 @@ export async function SiteFooter() {
   ] as const;
 
   return (
-    <footer className="mt-20 border-t border-brand-deep/20 bg-brand text-surface md:mt-28">
-      <Container className="grid gap-12 py-14 md:grid-cols-[1.3fr_1fr_1fr_1fr] md:gap-8 md:py-16">
-        <div className="space-y-5 md:pe-6">
-          <BrandMark logoSize="xl" tone="inverse" />
-          <p className="font-display text-2xl leading-snug text-balance opacity-95 md:text-3xl">
+    <footer className="mt-16 border-t border-border bg-ivory md:mt-20">
+      <Container className="grid gap-10 py-12 md:grid-cols-[1.3fr_1fr_1fr_1fr] md:gap-8 md:py-14">
+        <div className="space-y-4 md:pe-6">
+          <BrandLogo size="xl" />
+          <p className="max-w-xs text-sm leading-relaxed text-muted text-pretty">
             {t("tagline")}
           </p>
-          <p className="font-arabic text-lg opacity-80">{t("arabicTagline")}</p>
           <a
             href={whatsappHref()}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center text-sm text-surface/90 no-underline underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center text-sm text-espresso no-underline hover:text-brand"
           >
             {tContact("whatsappCta")} · {siteConfig.contact.phoneDisplay}
           </a>
@@ -52,7 +54,7 @@ export async function SiteFooter() {
             <Link
               key={link.href}
               href={link.href}
-              className="min-h-10 w-fit text-surface/85 no-underline hover:text-surface"
+              className="min-h-10 w-fit text-muted no-underline hover:text-brand"
             >
               {link.label}
             </Link>
@@ -64,7 +66,7 @@ export async function SiteFooter() {
             <Link
               key={link.href}
               href={link.href}
-              className="min-h-10 w-fit text-surface/85 no-underline hover:text-surface"
+              className="min-h-10 w-fit text-muted no-underline hover:text-brand"
             >
               {link.label}
             </Link>
@@ -76,21 +78,28 @@ export async function SiteFooter() {
             <Link
               key={link.href}
               href={link.href}
-              className="min-h-10 w-fit text-surface/85 no-underline hover:text-surface"
+              className="min-h-10 w-fit text-muted no-underline hover:text-brand"
             >
               {link.label}
             </Link>
           ))}
           <Link
             href="/#story"
-            className="min-h-10 w-fit text-surface/85 no-underline hover:text-surface"
+            className="min-h-10 w-fit text-muted no-underline hover:text-brand"
           >
             {tNav("about")}
           </Link>
+          <Link
+            href="/"
+            locale={otherLocale}
+            className="min-h-10 w-fit text-muted no-underline hover:text-brand"
+          >
+            {otherLocale === "fr" ? tNav("localeFr") : tNav("localeAr")}
+          </Link>
         </FooterCol>
       </Container>
-      <div className="border-t border-surface/15">
-        <Container className="flex flex-col gap-2 py-5 text-xs text-surface/65 sm:flex-row sm:justify-between">
+      <div className="border-t border-border">
+        <Container className="flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:justify-between">
           <p>{t("rights")}</p>
           <p>{t("codBadge")}</p>
         </Container>
@@ -107,11 +116,9 @@ function FooterCol({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-4 text-sm">
-      <p className="text-[0.65rem] font-medium uppercase tracking-[0.2em] text-surface/55">
-        {title}
-      </p>
-      <nav className="flex flex-col gap-1.5">{children}</nav>
+    <div className="space-y-3 text-sm">
+      <p className="text-sm font-medium text-espresso">{title}</p>
+      <nav className="flex flex-col gap-1">{children}</nav>
     </div>
   );
 }

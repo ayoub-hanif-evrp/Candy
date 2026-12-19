@@ -1,4 +1,4 @@
-import { Banknote, Leaf, MessageCircle } from "lucide-react";
+import { Banknote, MessageCircle, Truck } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 type TrustStripProps = {
@@ -6,17 +6,13 @@ type TrustStripProps = {
   className?: string;
 };
 
-const icons = [Banknote, MessageCircle, Leaf] as const;
+const icons = [Banknote, MessageCircle, Truck] as const;
 
-/**
- * Quiet credentials row — icons + Candy honesty only
- * (no fake certifications or invented stats).
- */
 export function TrustStrip({ items, className }: TrustStripProps) {
   return (
     <ul
       className={cn(
-        "grid gap-8 border-y border-border/70 py-9 sm:grid-cols-3 sm:gap-0 sm:py-10",
+        "grid gap-5 border-y border-border py-6 sm:grid-cols-3 sm:gap-0 sm:py-7",
         className,
       )}
     >
@@ -26,18 +22,16 @@ export function TrustStrip({ items, className }: TrustStripProps) {
           <li
             key={item}
             className={cn(
-              "flex flex-col items-center justify-center gap-3 px-4 text-center sm:px-6",
-              index > 0 && "sm:border-s sm:border-border/70",
+              "flex items-center justify-center gap-3 px-4 text-center sm:px-6",
+              index > 0 && "sm:border-s sm:border-border",
             )}
           >
             <Icon
-              className="h-5 w-5 text-brand"
-              strokeWidth={1.5}
+              className="h-4 w-4 shrink-0 text-brand"
+              strokeWidth={1.6}
               aria-hidden
             />
-            <span className="max-w-[16rem] text-sm font-medium tracking-wide text-espresso md:text-[0.95rem]">
-              {item}
-            </span>
+            <span className="text-sm text-espresso">{item}</span>
           </li>
         );
       })}

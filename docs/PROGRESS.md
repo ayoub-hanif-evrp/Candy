@@ -1,12 +1,15 @@
 # Progress — Candy
 
-Last updated: 2026-12-19 — compact collection hero with styled copy.
+Last updated: 2026-12-19 — customer storefront redesign.
 
-## Collection hero
+## Storefront redesign
 
-- [x] Split hero: styled copy panel on the left, category photo on the right
-- [x] Landscape plates keep a 16:9 photo pane so the banner stays compact
-- [x] Arabic copy stays on the photo’s empty left side, with RTL text inside the panel
+- [x] Light design system, typography, spacing
+- [x] Header, footer, WhatsApp control
+- [x] Homepage hierarchy: hero, coffrets, soins, story, reassurance
+- [x] Product and gift-box detail pages with gallery left / information right
+- [x] Collection, boutique, cart, checkout restyle
+- [x] French and Arabic copy for the new structure
 
 ### Verification
 
@@ -14,52 +17,28 @@ Last updated: 2026-12-19 — compact collection hero with styled copy.
 |-------|--------|
 | `npm run typecheck` | pass |
 | `npm run lint` | pass |
-| Browser `/fr/collections/cheveux`, `/hammam`, `/mariee`, `/ar/collections/cheveux`, mobile `/fr/collections/cheveux` | compact split hero, copy readable |
-
-
-
-## Perf + visual rebuild (this pass)
-
-### Phase 1 — performance
-
-- [x] Baseline on `npm run build` + `npm run start` (not `dev`)
-- [x] Route `loading.tsx` skeletons (locale, boutique, coffrets, product/pack detail)
-- [x] `next/image` WebP-first (AVIF removed from preferred formats)
-- [x] Large tiles use full WebP sources (not 480px thumbs)
-- [x] Asset scripts: `Naff9a hair preparation` path fixed
-- [x] ProductCard prices from commercial DB overlay (admin edits match PDP)
-- [x] Cart `getServerSnapshot` stable (no per-call `emptyCart()`)
-- [x] `lucide-react` added (per-icon imports)
-
-**Prod warm TTFB-ish (localhost `start`, after rebuild):** home ~250–450ms, product ~180–260ms, bag ~100–180ms. Boutique slower (~400–670ms) due to commercial map + grid. Dev-mode on-demand compile was the main “slow click” feel earlier.
-
-### Phase 2 — visual identity
-
-- [x] Real logo: `assets/logo.jpeg` → `public/brand/logo.webp` (+ png/sm); `BrandLogo` in header/footer/hero
-- [x] Lucide icons: menu, close, bag, WhatsApp, trust strip
-- [x] Full-bleed hero (photographic plane + left copy field; mobile object-position + gradient tuned)
-- [x] Quieter product cards (portrait photo, less chrome); asymmetric collection grid
-- [x] 3D remains **out of scope** (roadmap only after perf validation)
-
-### Verification
-
-| Check | Result |
-|-------|--------|
-| `npm run typecheck` | pass |
-| `npm run lint` | pass (warning-free after cart fix) |
+| `npm run test:unit` | 14 passed |
+| Playwright home/storefront/routing against production `:3000` | 15 passed |
+| Playwright design-lab + stepper against development `:3001` | 2 passed, 1 skipped (production lab gate) |
+| Playwright catalogue price assertion | fail — fixtures now contain `priceMinor`; test still expects `undefined` |
+| `tests/screenshots.spec.ts` | not re-run — still looks for removed `#unboxing` |
 | `npm run build` | pass |
-| `npm run start` routes FR/AR/boutique/PDP/panier/contact | **200** |
-| Boutique HTML shows MAD prices (e.g. 95 DH … 529 DH) | yes |
-| Logo `/brand/logo.webp` in HTML | yes |
-| Browser screenshot artifact | `artifacts/verify-home-fr.png` (mobile viewport capture) |
-| Playwright E2E | not run |
+| Production `next start` HTML timings | cold `/fr` 731ms then warm home/PDP/pack/collection/cart/checkout ~8–15ms; warm boutique ~40ms |
+| Gallery position FR/AR product + pack | desktop `gallery.right < info.left`; mobile `gallery.bottom <= info.top` |
+| Add to bag → cart totals | quantity 2, unit 95 DH, subtotal 190 DH |
+| Checkout validation | localized field errors shown; order not submitted |
+| Missing product slug | HTTP 404 |
+| Production design-lab | HTTP 404 |
+| Screenshots | `artifacts/redesign/` |
 
-Preview: `npm run build && npm run start` → http://localhost:3000/fr
+## Remaining notes
 
-## Prompt 05–06 commerce
+- Hammam closed-source PNG and some bridal open originals are missing from `assets/`; public WebP derivatives still render.
+- Product photographs are lifestyle plates with zellige backgrounds, not isolated ivory packshots.
+- No social profile URLs exist in site config, so the footer does not invent them.
+- Catalogue Playwright test still expects omitted fixture prices.
+- Lighthouse / real-user LCP, INP, and CLS were not measured. Reported timings are laboratory localhost HTML fetches.
+
+## Commerce
 
 COD cart, durable orders, admin, trust pages remain intact. Backend not rewritten.
-
-## 3D roadmap (deferred)
-
-Optional isolated experience later: lazy-loaded, static photo fallback, never on critical path. **Not implemented.**

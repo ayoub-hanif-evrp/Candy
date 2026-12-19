@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Minus, Plus, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useCart } from "@/components/cart/CartProvider";
 import { Container } from "@/components/ui/Container";
-import { Button, buttonClassName } from "@/components/ui/Button";
+import { buttonClassName } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
 import { formatMad } from "@/lib/money";
 import type { AppLocale } from "@/i18n/routing";
@@ -25,6 +26,7 @@ export function CartPageClient({
   displayLines: DisplayLine[];
 }) {
   const t = useTranslations("cart");
+  const tProduct = useTranslations("product");
   const locale = useLocale() as AppLocale;
   const { cart, setQuantity, removeItem, hydrated } = useCart();
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
@@ -86,7 +88,9 @@ export function CartPageClient({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [hydrated, linesKey, locale, t, activeLines]);
+    // linesKey captures cart identity; activeLines is rebuilt every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, linesKey, locale, t]);
 
   if (!hydrated) {
     return (
@@ -99,7 +103,7 @@ export function CartPageClient({
   if (activeLines.length === 0) {
     return (
       <Container className="space-y-6 py-16">
-        <h1 className="font-display text-4xl text-espresso">{t("emptyTitle")}</h1>
+        <h1 className="heading-page text-espresso">{t("emptyTitle")}</h1>
         <p className="text-muted text-pretty">{t("emptyBody")}</p>
         <Link href="/boutique" className={buttonClassName("primary", "no-underline")}>
           {t("continueShopping")}
@@ -109,99 +113,125 @@ export function CartPageClient({
   }
 
   return (
-    <Container className="space-y-10 py-10 md:py-14">
+    <Container className="space-y-8 py-8 md:py-10">
       <div className="space-y-2">
-        <h1 className="font-display text-4xl text-espresso md:text-5xl">
-          {t("title")}
-        </h1>
+        <h1 className="heading-page text-espresso">{t("title")}</h1>
         <p className="text-sm text-muted">{t("codOnly")}</p>
       </div>
 
-      <ul className="space-y-6">
-        {activeLines.map(({ line, meta }) => {
-          const quoteLine = quote?.lines.find((q) => q.id === line.id);
-          return (
-            <li
-              key={line.id}
-              className="flex flex-col gap-4 border-b border-border/70 pb-6 sm:flex-row sm:items-center"
-            >
-              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-surface">
-                {meta!.thumbSrc ? (
-                  <Image
-                    src={meta!.thumbSrc}
-                    alt=""
-                    fill
-                    className="object-cover"
-                    sizes="96px"
-                  />
-                ) : null}
-              </div>
-              <div className="min-w-0 flex-1 space-y-2">
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
+        <ul className="divide-y divide-border border-y border-border">
+          {activeLines.map(({ line, meta }) => {
+            const quoteLine = quote?.lines.find((q) => q.id === line.id);
+            return (
+              <li
+                key={line.id}
+                className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center"
+              >
                 <Link
                   href={meta!.href}
-                  className="font-medium text-espresso no-underline hover:text-brand"
+                  className="relative h-24 w-24 shrink-0 overflow-hidden bg-canvas no-underline"
                 >
-                  {meta!.title}
-                </Link>
-                <div className="flex flex-wrap items-center gap-3">
-                  <label className="text-sm text-muted">
-                    {t("quantity")}
-                    <input
-                      type="number"
-                      min={1}
-                      max={20}
-                      value={line.quantity}
-                      onChange={(e) =>
-                        setQuantity(line.id, Number(e.target.value))
-                      }
-                      className="ms-2 w-16 rounded-[var(--radius-sm)] border border-border bg-surface px-2 py-1 text-espresso"
+                  {meta!.thumbSrc ? (
+                    <Image
+                      src={meta!.thumbSrc}
+                      alt=""
+                      fill
+                      className="object-contain"
+                      sizes="96px"
                     />
-                  </label>
-                  <Button
-                    type="button"
-                    variant="text"
-                    onClick={() => removeItem(line.id)}
+                  ) : null}
+                </Link>
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Link
+                    href={meta!.href}
+                    className="font-medium text-espresso no-underline hover:text-brand"
                   >
-                    {t("remove")}
-                  </Button>
+                    {meta!.title}
+                  </Link>
+                  <p className="text-sm text-muted">
+                    {quoteLine
+                      ? formatMad(quoteLine.unitPriceMinor, locale)
+                      : "—"}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div
+                      className="inline-flex h-11 items-center border border-border bg-surface"
+                      role="group"
+                      aria-label={t("quantity")}
+                    >
+                      <button
+                        type="button"
+                        className="inline-flex size-11 items-center justify-center text-espresso hover:text-brand disabled:opacity-40"
+                        onClick={() =>
+                          setQuantity(line.id, Math.max(1, line.quantity - 1))
+                        }
+                        disabled={line.quantity <= 1}
+                        aria-label={tProduct("decrease")}
+                      >
+                        <Minus className="size-4" strokeWidth={1.6} aria-hidden />
+                      </button>
+                      <span className="min-w-8 text-center text-sm tabular-nums">
+                        {line.quantity}
+                      </span>
+                      <button
+                        type="button"
+                        className="inline-flex size-11 items-center justify-center text-espresso hover:text-brand disabled:opacity-40"
+                        onClick={() =>
+                          setQuantity(line.id, Math.min(20, line.quantity + 1))
+                        }
+                        disabled={line.quantity >= 20}
+                        aria-label={tProduct("increase")}
+                      >
+                        <Plus className="size-4" strokeWidth={1.6} aria-hidden />
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-brand"
+                      onClick={() => removeItem(line.id)}
+                    >
+                      <Trash2 className="size-4" strokeWidth={1.6} aria-hidden />
+                      {t("remove")}
+                    </button>
+                  </div>
                 </div>
-              </div>
-              <div className="text-sm font-medium text-brand tabular-nums">
-                {quoteLine
-                  ? formatMad(quoteLine.lineTotalMinor, locale)
-                  : "—"}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+                <div className="text-sm font-medium text-brand tabular-nums sm:text-end">
+                  {quoteLine
+                    ? formatMad(quoteLine.lineTotalMinor, locale)
+                    : "—"}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
 
-      <div className="flex flex-col gap-4 rounded-[var(--radius-md)] bg-surface p-5 hairline sm:flex-row sm:items-center sm:justify-between">
-        <div>
+        <aside className="space-y-4 border border-border bg-ivory p-5 lg:sticky lg:top-28">
           <p className="text-sm text-muted">{t("subtotalHint")}</p>
-          <p className="text-xl font-semibold text-espresso tabular-nums">
+          <p className="text-2xl font-medium text-brand tabular-nums">
             {quote
               ? formatMad(quote.money.subtotalMinor, locale)
               : t("subtotalPending")}
           </p>
+          <p className="text-sm text-muted text-pretty">{t("codOnly")}</p>
           {quoteError ? (
-            <p className="mt-2 text-sm text-error">{quoteError}</p>
+            <p className="text-sm text-error">{quoteError}</p>
           ) : null}
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/boutique"
-            className={buttonClassName("secondary", "no-underline")}
-          >
-            {t("continueShopping")}
-          </Link>
-          <Link
-            href="/commande"
-            className={buttonClassName("primary", "no-underline")}
-          >
-            {t("checkout")}
-          </Link>
-        </div>
+          <div className="flex flex-col gap-3">
+            <Link
+              href="/commande"
+              className={buttonClassName("primary", "no-underline w-full")}
+            >
+              {t("checkout")}
+            </Link>
+            <Link
+              href="/boutique"
+              className={buttonClassName("secondary", "no-underline w-full")}
+            >
+              {t("continueShopping")}
+            </Link>
+          </div>
+        </aside>
       </div>
     </Container>
   );

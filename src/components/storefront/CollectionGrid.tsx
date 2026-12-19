@@ -50,7 +50,8 @@ export function CollectionGrid({
                   media={media}
                   alt={itemTitle}
                   aspect="auto"
-                  className="absolute inset-0 h-full w-full rounded-none bg-transparent"
+                  fillParent
+                  className="h-full w-full rounded-none bg-transparent"
                   imgClassName="object-cover object-center transition duration-500 group-hover:scale-[1.03]"
                   sizes="(max-width: 1024px) 50vw, 33vw"
                 />

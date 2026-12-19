@@ -1,25 +1,40 @@
-import { BrandLogo } from "@/components/brand/BrandLogo";
+import Image from "next/image";
 import { Container } from "@/components/ui/Container";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import type { CatalogueMedia } from "@/fixtures/catalogue";
 
 type BrandStoryProps = {
-  eyebrow: string;
   title: string;
   body: string;
   note: string;
+  imageAlt: string;
+  media: CatalogueMedia;
 };
 
-export function BrandStory({ eyebrow, title, body, note }: BrandStoryProps) {
+export function BrandStory({
+  title,
+  body,
+  note,
+  imageAlt,
+  media,
+}: BrandStoryProps) {
   return (
-    <section id="story" className="scroll-mt-28 border-y border-border bg-surface/60 py-12 md:py-16">
+    <section id="story" className="scroll-mt-28 py-12 md:py-16">
       <Container>
-        <div className="grid items-center gap-10 md:grid-cols-[auto_1fr] md:gap-14">
-          <BrandLogo
-            size="2xl"
-            className="mx-auto rounded-md ring-1 ring-border/60 md:mx-0"
-          />
-          <div className="max-w-2xl space-y-4">
-            <SectionHeading eyebrow={eyebrow} title={title} description={body} />
+        <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
+          <div className="relative aspect-[4/3] overflow-hidden bg-ivory">
+            <Image
+              src={media.src}
+              alt={imageAlt}
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="object-cover object-center"
+            />
+          </div>
+          <div className="max-w-xl space-y-4">
+            <h2 className="heading-section text-espresso text-balance">{title}</h2>
+            <p className="text-base leading-relaxed text-ink-soft text-pretty">
+              {body}
+            </p>
             <p className="text-sm text-muted text-pretty">{note}</p>
           </div>
         </div>

@@ -73,6 +73,7 @@ export default async function BoutiquePage({
         />
 
         <SectionHeading
+          as="h1"
           eyebrow={t("eyebrow")}
           title={t("title")}
           description={t("subtitle")}
@@ -98,7 +99,7 @@ export default async function BoutiquePage({
             }
           />
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
             {items.map((item) => {
               const title =
                 item.kind === "pack"
@@ -121,12 +122,11 @@ export default async function BoutiquePage({
                   locale={locale}
                   title={title}
                   description={catalogue.localize(item.shortDescription, locale)}
-                  previewLabel={tProduct("preview")}
-                  availabilityLabel={tProduct("unavailable")}
                   priceMinor={priceMinor}
                   media={media}
                   hoverMedia={catalogue.getHoverMedia(item)}
                   href={catalogue.itemHref(item)}
+                  ctaLabel={tProduct("view")}
                 />
               );
             })}

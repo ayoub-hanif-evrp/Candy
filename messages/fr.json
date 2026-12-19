@@ -16,6 +16,8 @@
     "body": "Corps",
     "hair": "Cheveux",
     "products": "Produits",
+    "shop": "Boutique",
+    "searchSubmit": "Chercher",
     "about": "Notre histoire",
     "menu": "Menu",
     "closeMenu": "Fermer le menu",
@@ -27,13 +29,13 @@
     "cartPreview": "Panier (aperçu)"
   },
   "hero": {
-    "eyebrow": "Beauté rituelle · Traditionnelle & naturelle",
-    "headline": "Vos rituels. À votre façon.",
+    "eyebrow": "Beauté marocaine",
+    "headline": "Le hammam,\nchez vous.",
     "arabicLine": "طقوس الجمال بطريقتك",
-    "description": "Des rituels de beauté marocains, traditionnels et naturels — réunis dans des coffrets à découvrir.",
+    "description": "Trois coffrets de soins marocains à offrir ou à s’offrir.",
     "cta": "Découvrir les coffrets",
     "secondary": "Explorer nos rituels",
-    "imageAlt": "Composition hero — coffret Mariée Candy, pots et gant de hammam"
+    "imageAlt": "Coffret hammam Candy et préparations dans un riad ensoleillé"
   },
   "collections": {
     "eyebrow": "Entrer par le rituel",
@@ -55,8 +57,9 @@
   },
   "packs": {
     "eyebrow": "Coffrets signature",
-    "title": "Beautés à offrir",
+    "title": "Nos coffrets",
     "subtitle": "Trois coffrets prêts à offrir — hammam, mariée et cheveux.",
+    "shopLink": "Voir la boutique",
     "contents": "Contenu",
     "giftIncluded": "offert",
     "previewBadge": "Aperçu catalogue",
@@ -74,8 +77,9 @@
     "giftSuffix": "offert"
   },
   "products": {
-    "title": "Beauté traditionnelle au quotidien",
+    "title": "Nos soins",
     "subtitle": "Sept préparations, rangées par gamme — corps puis cheveux — comme une vraie boutique de rituels.",
+    "shopLink": "Voir tous les produits",
     "bodyTitle": "Corps & hammam",
     "bodySubtitle": "Tabrima, sqala et gommage Aker Fassi.",
     "hairTitle": "Cheveux",
@@ -83,9 +87,9 @@
   },
   "story": {
     "eyebrow": "Notre histoire",
-    "title": "Rituels anciens, attitude contemporaine",
-    "body": "Candy réunit des préparations marocaines et sahariennes dans des coffrets soignés, accessibles et désirables — pour le hammam, la mariée ou le soin des cheveux.",
-    "note": "Tout est traditionnel et naturel — des recettes héritées, réunies avec soin."
+    "title": "Une beauté héritée du Maroc.",
+    "body": "Candy réunit des préparations marocaines et sahariennes dans des coffrets soignés, pour le hammam, la mariée ou le soin des cheveux.",
+    "note": "Des préparations marocaines et sahariennes, réunies avec soin."
   },
   "faq": {
     "title": "Questions fréquentes",
@@ -99,11 +103,12 @@
   },
   "trust": {
     "cod": "Paiement à la livraison",
-    "casa": "Écrivez-nous sur WhatsApp",
-    "guest": "Tout est traditionnel et naturel"
+    "casa": "Assistance WhatsApp",
+    "guest": "Tout est traditionnel et naturel",
+    "delivery": "Livraison au Maroc"
   },
   "footer": {
-    "tagline": "Ancient rituals. Modern attitude.",
+    "tagline": "Soins marocains traditionnels, coffrets à offrir, paiement à la livraison.",
     "arabicTagline": "طقوس الجمال بطريقتك",
     "rights": "© candy. — catalogue & commandes COD.",
     "contact": "Coordonnées",
@@ -128,7 +133,8 @@
     "preview": "Aperçu",
     "quantity": "Quantité",
     "increase": "Augmenter la quantité",
-    "decrease": "Diminuer la quantité"
+    "decrease": "Diminuer la quantité",
+    "view": "Voir"
   },
   "empty": {
     "title": "Rien ici pour le moment",
@@ -159,9 +165,9 @@
   "shop": {
     "title": "Boutique",
     "eyebrow": "Catalogue Candy",
-    "subtitle": "Sept préparations et trois coffrets — prix modifiables depuis l’admin.",
+    "subtitle": "Sept préparations et trois coffrets de soins marocains.",
     "metaTitle": "Boutique — candy.",
-    "metaDescription": "Parcourir les préparations et coffrets Candy. Aperçu catalogue bilingue.",
+    "metaDescription": "Parcourir les préparations et coffrets Candy.",
     "emptyTitle": "Aucun résultat",
     "emptyDescription": "Essayez un autre filtre ou un autre mot-clé — Aker Fassi, Mchat, Sidr…",
     "emptyReset": "Réinitialiser la recherche",
@@ -170,7 +176,7 @@
   "coffrets": {
     "title": "Coffrets",
     "eyebrow": "Compositions exactes",
-    "subtitle": "Trois rituels distincts — hammam, mariée et cheveux — sans parfum inventé.",
+    "subtitle": "Trois rituels distincts — hammam, mariée et cheveux.",
     "metaTitle": "Coffrets — candy.",
     "metaDescription": "Découvrir les trois coffrets Candy : hammam, mariée et rituel cheveux.",
     "countHammam": "4 préparations",
@@ -178,13 +184,18 @@
     "countHair": "3 préparations",
     "unboxingCta": "Voir l’ouverture sur l’accueil",
     "relatedTitle": "Autres coffrets",
-    "contentsHeading": "Contenu du coffret"
+    "contentsHeading": "Dans ce coffret"
   },
   "detail": {
     "categoryBody": "Corps & hammam",
     "categoryHair": "Cheveux",
-    "inPacksTitle": "Présent dans",
-    "relatedTitle": "Dans la même gamme",
+    "inPacksTitle": "Aussi dans ces coffrets",
+    "relatedTitle": "Complétez votre rituel",
+    "whatsappHelp": "Une question sur WhatsApp ?",
+    "accordionAbout": "À propos du produit",
+    "accordionUse": "Conseils d’utilisation",
+    "accordionDelivery": "Livraison et retours",
+    "relatedCollections": "Autres collections",
     "relatedPacksTitle": "Coffrets associés",
     "productMetaTitle": "{title} — candy.",
     "packMetaTitle": "{title} — candy.",
@@ -244,6 +255,7 @@
     "quoteError": "Impossible de calculer le total pour le moment.",
     "codOnly": "Paiement à la livraison uniquement.",
     "add": "Ajouter au panier",
+    "added": "Ajouté",
     "viewBag": "Voir le panier",
     "orderableNote": "Disponible à la commande — paiement à la livraison après confirmation.",
     "notOrderableNote": "Cet article n’est pas encore ouvert à la commande en ligne."
@@ -270,6 +282,12 @@
     "loading": "Chargement…",
     "emptyCart": "Votre panier est vide.",
     "errorGeneric": "La demande n’a pas pu être envoyée.",
+    "errorName": "Indiquez votre nom complet.",
+    "errorPhone": "Indiquez un numéro de téléphone valide.",
+    "errorCity": "Choisissez une ville ou une zone.",
+    "errorAddress": "Indiquez une adresse de livraison.",
+    "errorNotice": "Veuillez accepter les informations de confirmation.",
+    "errorRateLimited": "Trop de demandes pour le moment. Patientez une minute puis réessayez.",
     "errorNetwork": "Réseau indisponible. Réessayez — votre panier est conservé.",
     "requoteRequired": "Le total a changé. Vérifiez le nouveau montant puis renvoyez.",
     "testMode": "Mode test — données synthétiques, pas de commande réelle.",

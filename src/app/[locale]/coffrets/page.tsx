@@ -47,7 +47,7 @@ export default async function CoffretsPage({
 
   return (
     <div className="bg-canvas pb-20">
-      <Container className="space-y-10 py-10 md:space-y-14 md:py-14">
+      <Container className="space-y-8 py-8 md:space-y-10 md:py-10">
         <Breadcrumbs
           label={tBreadcrumbs("label")}
           items={[
@@ -57,6 +57,7 @@ export default async function CoffretsPage({
         />
 
         <SectionHeading
+          as="h1"
           eyebrow={t("eyebrow")}
           title={t("title")}
           description={t("subtitle")}
@@ -75,14 +76,12 @@ export default async function CoffretsPage({
                 product={pack}
                 locale={locale}
                 title={title}
-                description={`${catalogue.localize(pack.shortDescription, locale)} · ${packCountLabel(pack.id, t)}`}
-                previewLabel={tProduct("preview")}
-                availabilityLabel={tProduct("unavailable")}
                 priceMinor={overlay?.priceMinor ?? pack.priceMinor ?? null}
                 media={media}
                 hoverMedia={catalogue.getHoverMedia(pack)}
                 href={`/coffrets/${pack.slug}`}
-                className="bg-surface"
+                meta={packCountLabel(pack.id, t)}
+                ctaLabel={tProduct("view")}
               />
             );
           })}

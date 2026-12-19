@@ -34,7 +34,7 @@ function SearchDraft({
   return (
     <form
       id={formId}
-      className="flex flex-col gap-3 sm:flex-row sm:items-end"
+      className="flex flex-row items-end gap-2"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit(type, draftQuery);
@@ -42,7 +42,7 @@ function SearchDraft({
       role="search"
     >
       <div className="min-w-0 flex-1 space-y-2">
-        <label htmlFor={`${formId}-q`} className="text-sm text-muted">
+        <label htmlFor={`${formId}-q`} className="sr-only">
           {t("searchLabel")}
         </label>
         <input
@@ -100,7 +100,7 @@ export function CatalogueToolbar({
   }
 
   return (
-    <div className={cn("space-y-5", className)}>
+    <div className={cn("space-y-4", className)}>
       <div
         className="flex flex-wrap gap-2"
         role="group"
