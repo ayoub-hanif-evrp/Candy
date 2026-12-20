@@ -8,7 +8,10 @@ import { Container } from "@/components/ui/Container";
 import { Price } from "@/components/ui/Price";
 import type { AppLocale } from "@/i18n/routing";
 import { getCatalogue } from "@/lib/catalogue";
-import { getCommercialMap } from "@/lib/commerce/catalogue-commercial";
+import {
+  displayPrice,
+  getStorefrontOfferMap,
+} from "@/lib/commerce/storefront-offer";
 import { Link } from "@/i18n/navigation";
 
 export function generateStaticParams() {
@@ -52,7 +55,7 @@ export default async function CollectionPage({
   const pack = catalogue.getPack(collection.packId);
   if (!pack) notFound();
 
-  const commercial = await getCommercialMap();
+  const offers = await getStorefrontOfferMap();
   const t = await getTranslations("detail");
   const tBreadcrumbs = await getTranslations("breadcrumbs");
   const tPacks = await getTranslations("packs");
@@ -61,8 +64,7 @@ export default async function CollectionPage({
   const description = catalogue.localize(collection.shortDescription, locale);
   const packMedia =
     catalogue.getPrimaryMedia(pack, ["closed", "open"]) ?? pack.media[0];
-  const packPrice =
-    commercial.get(pack.id)?.priceMinor ?? pack.priceMinor ?? null;
+  const packPrice = displayPrice(offers, pack.id);
 
   const packProducts = catalogue.getPackComponents(pack);
   const relatedProducts =
@@ -84,7 +86,7 @@ export default async function CollectionPage({
 
   return (
     <div className="bg-canvas pb-16">
-      <Container className="space-y-10 py-6 md:py-8">
+      <Container className="space-y-8 py-5 md:space-y-10 md:py-8">
         <Breadcrumbs
           label={tBreadcrumbs("label")}
           items={[
@@ -100,10 +102,10 @@ export default async function CollectionPage({
           <p className="text-base text-muted text-pretty">{description}</p>
         </div>
 
-        <section className="grid items-center gap-8 border-y border-border py-8 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <section className="grid items-center gap-6 border-y border-border py-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-8 md:py-8">
           <Link
             href={`/coffrets/${pack.slug}`}
-            className="relative mx-auto block aspect-square w-full max-w-[13.5rem] overflow-hidden bg-canvas no-underline md:max-w-none"
+            className="relative mx-auto block aspect-square w-full max-w-[20rem] overflow-hidden rounded-[var(--radius-md)] bg-canvas no-underline md:max-w-none"
           >
             {packMedia ? (
               <ProductImage
@@ -125,15 +127,22 @@ export default async function CollectionPage({
             <p className="text-sm text-muted text-pretty">
               {catalogue.localize(pack.shortDescription, locale)}
             </p>
-            {packPrice != null ? (
-              <Price minorUnits={packPrice} locale={locale} size="lg" />
-            ) : null}
-            <Link
-              href={`/coffrets/${pack.slug}`}
-              className="inline-flex min-h-12 items-center bg-brand px-5 text-sm font-medium text-surface no-underline hover:bg-brand-deep"
-            >
-              {tPacks("detailsCta")}
-            </Link>
+            <div className="flex flex-wrap items-center gap-4">
+              {packPrice != null ? (
+                <Price
+                  minorUnits={packPrice}
+                  locale={locale}
+                  size="lg"
+                  block
+                />
+              ) : null}
+              <Link
+                href={`/coffrets/${pack.slug}`}
+                className="inline-flex min-h-12 items-center rounded-[var(--radius-sm)] bg-brand px-5 text-sm font-medium text-surface no-underline hover:bg-brand-deep"
+              >
+                {tPacks("detailsCta")}
+              </Link>
+            </div>
           </div>
         </section>
 
@@ -154,9 +163,7 @@ export default async function CollectionPage({
                 product={item}
                 locale={locale}
                 title={catalogue.localize(item.title, locale)}
-                priceMinor={
-                  commercial.get(item.id)?.priceMinor ?? item.priceMinor ?? null
-                }
+                priceMinor={displayPrice(offers, item.id)}
                 media={
                   catalogue.getPrimaryMedia(item, ["primary", "contents"]) ??
                   item.media[0]

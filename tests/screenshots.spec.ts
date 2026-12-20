@@ -66,9 +66,9 @@ test.describe("candidate screenshots", () => {
       path: path.join(p02Dir, "home-fr-packs-section.png"),
       fullPage: false,
     });
-    await page.locator("#unboxing").scrollIntoViewIfNeeded();
+    await page.locator("#story").scrollIntoViewIfNeeded();
     await page.screenshot({
-      path: path.join(p02Dir, "home-fr-unboxing-section.png"),
+      path: path.join(p02Dir, "home-fr-story-section.png"),
       fullPage: false,
     });
   });

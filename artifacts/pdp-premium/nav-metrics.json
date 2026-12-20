@@ -1,0 +1,110 @@
+{
+  "base": "http://127.0.0.1:3001",
+  "results": [
+    {
+      "journey": "home-to-product",
+      "cacheMode": "cold",
+      "headingMs": 168,
+      "imageMs": 201,
+      "purchaseMs": 211,
+      "transfer": 113808,
+      "cls": 0,
+      "resources": 8
+    },
+    {
+      "journey": "home-to-product",
+      "cacheMode": "warm",
+      "headingMs": 217,
+      "imageMs": 232,
+      "purchaseMs": 235,
+      "transfer": 14415,
+      "cls": 0,
+      "resources": 9
+    },
+    {
+      "journey": "boutique-to-product",
+      "cacheMode": "cold",
+      "headingMs": 141,
+      "imageMs": 159,
+      "purchaseMs": 162,
+      "transfer": 1611,
+      "cls": 0,
+      "resources": 3
+    },
+    {
+      "journey": "boutique-to-product",
+      "cacheMode": "warm",
+      "headingMs": 217,
+      "imageMs": 250,
+      "purchaseMs": 256,
+      "transfer": 1610,
+      "cls": 0,
+      "resources": 3
+    },
+    {
+      "journey": "product-to-related",
+      "cacheMode": "cold",
+      "headingMs": 175,
+      "imageMs": 377,
+      "purchaseMs": 383,
+      "transfer": 89333,
+      "cls": 0,
+      "resources": 9
+    },
+    {
+      "journey": "product-to-related",
+      "cacheMode": "warm",
+      "headingMs": 118,
+      "imageMs": 137,
+      "purchaseMs": 143,
+      "transfer": 14343,
+      "cls": 0,
+      "resources": 7
+    },
+    {
+      "journey": "product-to-pack",
+      "cacheMode": "cold",
+      "headingMs": 204,
+      "imageMs": 231,
+      "purchaseMs": 236,
+      "transfer": 111964,
+      "cls": 0,
+      "resources": 11
+    },
+    {
+      "journey": "product-to-pack",
+      "cacheMode": "warm",
+      "headingMs": 170,
+      "imageMs": 190,
+      "purchaseMs": 193,
+      "transfer": 38791,
+      "cls": 0,
+      "resources": 17
+    },
+    {
+      "journey": "pack-to-included",
+      "cacheMode": "cold",
+      "headingMs": 169,
+      "imageMs": 195,
+      "purchaseMs": 198,
+      "transfer": 0,
+      "cls": 0,
+      "resources": 7
+    },
+    {
+      "journey": "pack-to-included",
+      "cacheMode": "warm",
+      "headingMs": 129,
+      "imageMs": 155,
+      "purchaseMs": 161,
+      "transfer": 0,
+      "cls": 0,
+      "resources": 7
+    },
+    {
+      "journey": "back-navigation",
+      "cacheMode": "warm",
+      "headingMs": 45
+    }
+  ]
+}

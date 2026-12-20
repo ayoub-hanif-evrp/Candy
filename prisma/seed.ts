@@ -9,7 +9,7 @@ const STOCK_IDS = [
   "kessa-glove",
 ] as const;
 
-/** Placeholder MAD prices (centimes) — editable anytime in Admin → Catalogue. */
+/** Test-only placeholder MAD prices (centimes). Never treated as live commercial prices. */
 const PLACEHOLDER_PRICES: Record<string, number> = {
   "aker-fassi-scrub": 9500,
   "hair-serum": 14900,
@@ -26,9 +26,12 @@ const PLACEHOLDER_PRICES: Record<string, number> = {
 async function main() {
   const orderMode = (process.env.CANDY_ORDER_MODE ?? "disabled").toLowerCase();
   const enableCommerce = orderMode === "test" || orderMode === "live";
+  const seedTestPrices = orderMode === "test";
 
   for (const product of products) {
-    const priceMinor = PLACEHOLDER_PRICES[product.id] ?? null;
+    const priceMinor = seedTestPrices
+      ? (PLACEHOLDER_PRICES[product.id] ?? null)
+      : null;
     await prisma.catalogueCommercial.upsert({
       where: { id: product.id },
       create: {
@@ -36,18 +39,22 @@ async function main() {
         kind: "product",
         priceMinor,
         published: true,
-        orderable: enableCommerce && priceMinor != null,
+        orderable: seedTestPrices && priceMinor != null,
       },
-      update: {
-        priceMinor,
-        published: true,
-        orderable: enableCommerce && priceMinor != null,
-      },
+      update: seedTestPrices
+        ? {
+            priceMinor,
+            published: true,
+            orderable: priceMinor != null,
+          }
+        : {},
     });
   }
 
   for (const pack of packs) {
-    const priceMinor = PLACEHOLDER_PRICES[pack.id] ?? null;
+    const priceMinor = seedTestPrices
+      ? (PLACEHOLDER_PRICES[pack.id] ?? null)
+      : null;
     await prisma.catalogueCommercial.upsert({
       where: { id: pack.id },
       create: {
@@ -55,13 +62,15 @@ async function main() {
         kind: "pack",
         priceMinor,
         published: true,
-        orderable: enableCommerce && priceMinor != null,
+        orderable: seedTestPrices && priceMinor != null,
       },
-      update: {
-        priceMinor,
-        published: true,
-        orderable: enableCommerce && priceMinor != null,
-      },
+      update: seedTestPrices
+        ? {
+            priceMinor,
+            published: true,
+            orderable: priceMinor != null,
+          }
+        : {},
     });
   }
 
@@ -153,7 +162,7 @@ async function main() {
   }
 
   console.log(
-    `Seed complete. orderMode=${orderMode} commerce=${enableCommerce} placeholderPrices=true.`,
+    `Seed complete. orderMode=${orderMode} commerce=${enableCommerce} testPrices=${seedTestPrices}.`,
   );
 }
 

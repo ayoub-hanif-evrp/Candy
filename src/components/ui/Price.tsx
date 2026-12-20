@@ -8,12 +8,13 @@ type PriceProps = {
   prefix?: string;
   className?: string;
   size?: "sm" | "md" | "lg";
+  block?: boolean;
 };
 
 const sizes = {
   sm: "text-sm",
   md: "text-base font-medium",
-  lg: "text-[1.65rem] font-medium leading-none",
+  lg: "text-[1.45rem] font-medium leading-none md:text-[1.75rem]",
 } as const;
 
 export function Price({
@@ -22,13 +23,15 @@ export function Price({
   prefix,
   className,
   size = "md",
+  block = false,
 }: PriceProps) {
   const formatted = formatMad(minorUnits, locale);
+  const Tag = block ? "p" : "span";
 
   return (
-    <span className={cn("tabular-nums text-brand", sizes[size], className)}>
+    <Tag className={cn("tabular-nums text-brand", sizes[size], className)}>
       {prefix ? `${prefix} ` : null}
       {formatted}
-    </span>
+    </Tag>
   );
 }

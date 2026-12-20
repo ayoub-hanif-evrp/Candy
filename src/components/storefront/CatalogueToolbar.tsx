@@ -100,7 +100,7 @@ export function CatalogueToolbar({
   }
 
   return (
-    <div className={cn("space-y-4", className)}>
+    <div className={cn("space-y-3", className)}>
       <div
         className="flex flex-wrap gap-2"
         role="group"
@@ -114,7 +114,7 @@ export function CatalogueToolbar({
               type="button"
               aria-pressed={selected}
               className={cn(
-                "min-h-11 rounded-[var(--radius-sm)] px-4 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                "min-h-10 shrink-0 rounded-[var(--radius-sm)] px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:min-h-11 md:px-4",
                 selected
                   ? "bg-brand text-surface"
                   : "bg-surface text-espresso hairline hover:bg-blush/40",
@@ -135,7 +135,7 @@ export function CatalogueToolbar({
         pending={pending}
       />
 
-      <p className="text-sm text-muted" aria-live="polite">
+      <p className="text-xs text-muted md:text-sm" aria-live="polite">
         {t("resultCount", { count: resultCount })}
       </p>
     </div>

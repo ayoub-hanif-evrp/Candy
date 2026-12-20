@@ -39,7 +39,9 @@ export function HeroEditorial({
         {secondLine ? (
           <>
             <br />
-            <span className="italic text-brand">{secondLine}</span>
+            <span className={locale === "ar" ? "text-brand" : "italic text-brand"}>
+              {secondLine}
+            </span>
           </>
         ) : null}
       </h1>
@@ -65,7 +67,7 @@ export function HeroEditorial({
             fill
             priority
             sizes="100vw"
-            className="object-cover object-[88%_center]"
+            className="object-cover object-[80%_22%]"
           />
         </div>
         <div className="bg-canvas px-[var(--candy-gutter)] py-8">{copy}</div>
@@ -78,10 +80,10 @@ export function HeroEditorial({
           fill
           priority
           sizes="100vw"
-            className="object-cover object-[92%_center]"
+            className="object-cover object-[78%_18%]"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-r from-canvas from-0% via-canvas/80 via-40% to-transparent to-70%"
+          className="absolute inset-0 bg-gradient-to-r from-canvas from-0% via-canvas/55 via-32% to-transparent to-58%"
           aria-hidden
         />
         <div

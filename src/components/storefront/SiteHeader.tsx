@@ -1,13 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import {
-  Banknote,
-  Menu,
-  MessageCircle,
-  ShoppingBag,
-  X,
-} from "lucide-react";
+import Image from "next/image";
+import { Banknote, Menu, MessageCircle, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { HeaderSearch } from "@/components/storefront/HeaderSearch";
@@ -88,17 +83,17 @@ export function SiteHeader() {
       <div
         className={cn(
           "overflow-hidden bg-brand text-surface transition-[max-height,opacity] duration-200",
-          scrolled ? "max-h-0 opacity-0" : "max-h-8 opacity-100",
+          scrolled ? "max-h-0 opacity-0" : "max-h-[1.875rem] opacity-100",
         )}
       >
-        <Container className="flex h-8 items-center justify-center gap-2 text-[0.78rem] font-medium">
+        <Container className="flex h-[1.875rem] items-center justify-center gap-2 text-[0.75rem] font-medium">
           <Banknote className="size-3.5" strokeWidth={1.6} aria-hidden />
           <span>{tAnnounce("cod")}</span>
         </Container>
       </div>
 
       <div className="border-b border-border/80">
-        <Container className="grid h-[4.75rem] grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <Container className="grid h-[3.875rem] grid-cols-[1fr_auto_1fr] items-center gap-3 md:h-[4.75rem]">
           <div className="flex items-center gap-1 md:gap-5">
             <button
               type="button"
@@ -145,15 +140,6 @@ export function SiteHeader() {
             <div className="hidden md:block">
               <HeaderSearch />
             </div>
-            <a
-              href={whatsappHref()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden size-11 items-center justify-center text-espresso transition-colors hover:text-brand md:inline-flex"
-              aria-label={tContact("whatsappAria")}
-            >
-              <MessageCircle className="size-5" strokeWidth={1.6} aria-hidden />
-            </a>
             <Link
               href={pathname}
               locale={otherLocale}
@@ -164,15 +150,30 @@ export function SiteHeader() {
             </Link>
             <Link
               href="/panier"
-              className="relative inline-flex size-11 items-center justify-center text-espresso no-underline hover:text-brand"
+              className="relative inline-flex size-11 items-center justify-center rounded-full bg-brand no-underline shadow-[var(--shadow-soft)] transition hover:bg-brand-deep md:size-12"
               aria-label={tCart("bagAria", { count: hydrated ? count : 0 })}
             >
-              <ShoppingBag className="size-5" strokeWidth={1.6} aria-hidden />
-              {hydrated && count > 0 ? (
-                <span className="candy-bag-live absolute end-1 top-1 inline-flex min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[0.62rem] font-semibold text-surface">
-                  {count}
-                </span>
-              ) : null}
+              <span
+                key={hydrated ? count : "bag"}
+                className={cn(
+                  "relative inline-flex items-center justify-center",
+                  hydrated && count > 0 && "candy-bag-live",
+                )}
+              >
+                <Image
+                  src="/brand/panier-icon.png"
+                  alt=""
+                  width={40}
+                  height={40}
+                  className="size-7 object-contain md:size-8"
+                  aria-hidden
+                />
+                {hydrated && count > 0 ? (
+                  <span className="candy-badge-live absolute -end-1.5 -top-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-antique-gold px-1 text-[0.65rem] font-semibold text-espresso">
+                    {count}
+                  </span>
+                ) : null}
+              </span>
             </Link>
           </div>
         </Container>

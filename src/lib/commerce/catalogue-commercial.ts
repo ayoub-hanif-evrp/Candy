@@ -54,7 +54,7 @@ export async function resolveOffers(
       offers.push({
         id: product.id,
         kind: "product",
-        priceMinor: overlay?.priceMinor ?? product.priceMinor ?? null,
+        priceMinor: overlay?.priceMinor ?? null,
         published: overlay?.published ?? true,
         orderable: overlay?.orderable ?? false,
         titleFr: product.title.fr,
@@ -73,7 +73,7 @@ export async function resolveOffers(
       offers.push({
         id: pack.id,
         kind: "pack",
-        priceMinor: overlay?.priceMinor ?? pack.priceMinor ?? null,
+        priceMinor: overlay?.priceMinor ?? null,
         published: overlay?.published ?? true,
         orderable: overlay?.orderable ?? false,
         titleFr: pack.publicTitle.fr,

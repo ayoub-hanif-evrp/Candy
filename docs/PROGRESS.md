@@ -1,6 +1,6 @@
 # Progress — Candy
 
-Last updated: 2026-12-19 — customer storefront redesign.
+Last updated: 2026-12-20 — compact product gallery and restored brand icons.
 
 ## Storefront redesign
 
@@ -11,6 +11,16 @@ Last updated: 2026-12-19 — customer storefront redesign.
 - [x] Collection, boutique, cart, checkout restyle
 - [x] French and Arabic copy for the new structure
 
+## Premium product experience
+
+- [x] Shared `ProductDetailLayout` for products and gift boxes
+- [x] Compact product gallery sized for a standard browser window, zoom inside the photograph, refined thumbnails and lightbox
+- [x] Header panier restored to the woven basket icon; WhatsApp control restored to the illustrated girl mark
+- [x] Purchase row, cart quantity limits, add-to-bag feedback, sticky mobile bar
+- [x] Distinct accordion copy; internal honesty guidelines removed from the storefront
+- [x] Pack contents grid, related coffrets, complementary products
+- [x] Storefront prices from the commercial overlay only
+
 ### Verification
 
 | Check | Result |
@@ -18,27 +28,27 @@ Last updated: 2026-12-19 — customer storefront redesign.
 | `npm run typecheck` | pass |
 | `npm run lint` | pass |
 | `npm run test:unit` | 14 passed |
-| Playwright home/storefront/routing against production `:3000` | 15 passed |
-| Playwright design-lab + stepper against development `:3001` | 2 passed, 1 skipped (production lab gate) |
-| Playwright catalogue price assertion | fail — fixtures now contain `priceMinor`; test still expects `undefined` |
-| `tests/screenshots.spec.ts` | not re-run — still looks for removed `#unboxing` |
-| `npm run build` | pass |
-| Production `next start` HTML timings | cold `/fr` 731ms then warm home/PDP/pack/collection/cart/checkout ~8–15ms; warm boutique ~40ms |
-| Gallery position FR/AR product + pack | desktop `gallery.right < info.left`; mobile `gallery.bottom <= info.top` |
-| Add to bag → cart totals | quantity 2, unit 95 DH, subtotal 190 DH |
-| Checkout validation | localized field errors shown; order not submitted |
-| Missing product slug | HTTP 404 |
+| Playwright against development `:3000` | 23 passed, 1 skipped |
+| Playwright screenshots + stepper | 4 passed |
+| `npx next build` | pass |
+| Playwright against production `:3001` | 18 passed |
+| Missing product / pack slugs | HTTP 404 |
 | Production design-lab | HTTP 404 |
-| Screenshots | `artifacts/redesign/` |
+| 390×844 Aker Fassi purchase button | fully visible on first screen |
+| Gallery position FR/AR product + pack | desktop gallery left, info right |
+| Serum PDP at 1366×768 and 1440×900 | photo, thumbnails, price, and add-to-bag visible together |
+| Header panier / WhatsApp FAB | woven basket and illustrated girl restored |
+| `tests/pdp-premium.spec.ts` against `:3000` | 6 passed |
+| Screenshots | `artifacts/pdp-premium/before/` and `artifacts/pdp-premium/after/` |
+| Navigation metrics | `artifacts/pdp-premium/nav-metrics.json` |
 
 ## Remaining notes
 
-- Hammam closed-source PNG and some bridal open originals are missing from `assets/`; public WebP derivatives still render.
-- Product photographs are lifestyle plates with zellige backgrounds, not isolated ivory packshots.
-- No social profile URLs exist in site config, so the footer does not invent them.
-- Catalogue Playwright test still expects omitted fixture prices.
-- Lighthouse / real-user LCP, INP, and CLS were not measured. Reported timings are laboratory localhost HTML fetches.
+- Naffa still has a single photograph. Hammam has a closed packshot plus the existing riad lifestyle plate.
+- No verified ingredient lists, weights, or detailed application protocols were available, so those sections are omitted.
+- Route-level `loading.tsx` on product/pack slug segments still turns `notFound()` into HTTP 200, so those files remain omitted.
+- Local `.env` uses `CANDY_ORDER_MODE=test`; seed writes placeholder MAD prices only in test mode.
 
 ## Commerce
 
-COD cart, durable orders, admin, trust pages remain intact. Backend not rewritten.
+COD cart, durable orders, admin, trust pages remain intact. Backend checkout validation still requires published, orderable, priced commercial rows.

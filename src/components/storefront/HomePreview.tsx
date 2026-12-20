@@ -6,7 +6,10 @@ import { ProductSelection } from "@/components/storefront/ProductSelection";
 import { TrustStrip } from "@/components/storefront/TrustStrip";
 import { Container } from "@/components/ui/Container";
 import { getCatalogue } from "@/lib/catalogue";
-import { getCommercialMap } from "@/lib/commerce/catalogue-commercial";
+import {
+  displayPrice,
+  getStorefrontOfferMap,
+} from "@/lib/commerce/storefront-offer";
 import { siteMediaLibrary } from "@/fixtures/site-media";
 import type { AppLocale } from "@/i18n/routing";
 
@@ -14,7 +17,7 @@ export async function HomePreview() {
   const t = await getTranslations();
   const locale = (await getLocale()) as AppLocale;
   const catalogue = getCatalogue();
-  const commercial = await getCommercialMap();
+  const offers = await getStorefrontOfferMap();
 
   const packs = catalogue.listPacks();
   const products = catalogue.listProducts();
@@ -31,7 +34,7 @@ export async function HomePreview() {
     media:
       catalogue.getPrimaryMedia(pack, ["closed", "open", "editorial"]) ??
       pack.media[0],
-    priceMinor: commercial.get(pack.id)?.priceMinor ?? pack.priceMinor ?? null,
+    priceMinor: displayPrice(offers, pack.id),
   }));
 
   const hammam = catalogue.getPack("hammam-pack");
@@ -51,8 +54,7 @@ export async function HomePreview() {
       catalogue.getPrimaryMedia(product, ["primary", "contents"]) ??
       product.media[0],
     hoverMedia: catalogue.getHoverMedia(product),
-    priceMinor:
-      commercial.get(product.id)?.priceMinor ?? product.priceMinor ?? null,
+    priceMinor: displayPrice(offers, product.id),
     categoryLabel:
       product.category === "hair"
         ? t("detail.categoryHair")

@@ -38,7 +38,7 @@ export function ProductAccordions({ items }: { items: AccordionItem[] }) {
                 open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
               )}
             >
-              <div className="overflow-hidden">
+              <div className="overflow-hidden" aria-hidden={!open}>
                 <p className="pb-4 text-sm leading-relaxed text-muted text-pretty">
                   {item.body}
                 </p>

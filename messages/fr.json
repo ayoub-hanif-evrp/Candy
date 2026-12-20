@@ -184,16 +184,20 @@
     "countHair": "3 préparations",
     "unboxingCta": "Voir l’ouverture sur l’accueil",
     "relatedTitle": "Autres coffrets",
-    "contentsHeading": "Dans ce coffret"
+    "contentsHeading": "Dans ce coffret",
+    "packAboutBody": "Coffret à composition fixe : {count}. Chaque préparation s’ouvre sur sa fiche produit."
   },
   "detail": {
     "categoryBody": "Corps & hammam",
     "categoryHair": "Cheveux",
-    "inPacksTitle": "Aussi dans ces coffrets",
+    "inPacksTitle": "Retrouvez ce soin dans nos coffrets",
     "relatedTitle": "Complétez votre rituel",
     "whatsappHelp": "Une question sur WhatsApp ?",
+    "availableToOrder": "Disponible à la commande",
     "accordionAbout": "À propos du produit",
+    "accordionTexture": "Texture et préparation",
     "accordionUse": "Conseils d’utilisation",
+    "accordionPackAbout": "À propos du coffret",
     "accordionDelivery": "Livraison et retours",
     "relatedCollections": "Autres collections",
     "relatedPacksTitle": "Coffrets associés",
@@ -212,7 +216,9 @@
     "closeLightbox": "Fermer l’agrandissement",
     "previous": "Précédente",
     "next": "Suivante",
-    "counter": "{current} / {total}"
+    "counter": "{current} / {total}",
+    "zoomIn": "Agrandir",
+    "zoomOut": "Réduire"
   },
   "filters": {
     "groupLabel": "Filtrer le catalogue",
@@ -234,7 +240,7 @@
     "collections": "Collections"
   },
   "purchase": {
-    "availabilityPreview": "Disponibilité et prix à confirmer — aperçu catalogue uniquement.",
+    "availabilityPreview": "La commande en ligne n’est pas encore ouverte pour cet article.",
     "discoverPacks": "Découvrir les coffrets",
     "viewShop": "Voir la boutique",
     "codNote": "Paiement à la livraison (COD) — aucun paiement en ligne."
@@ -258,7 +264,10 @@
     "added": "Ajouté",
     "viewBag": "Voir le panier",
     "orderableNote": "Disponible à la commande — paiement à la livraison après confirmation.",
-    "notOrderableNote": "Cet article n’est pas encore ouvert à la commande en ligne."
+    "notOrderableNote": "Cet article n’est pas encore ouvert à la commande en ligne.",
+    "addedLive": "{count, plural, one {Article ajouté au panier.} other {# articles ajoutés au panier.}}",
+    "maxReached": "Quantité maximale déjà atteinte dans le panier.",
+    "addRejected": "L’article n’a pas pu être ajouté au panier."
   },
   "checkout": {
     "title": "Demande de commande",
@@ -390,7 +399,6 @@
   "ritual": {
     "title": "Dans votre rituel",
     "use": "Usage suggéré",
-    "useBody": "Intégrez la préparation à votre routine hammam ou soin maison. Les indications précises figurent sur l’étiquette du produit.",
-    "honesty": "Pas d’allégations médicales inventées — candy. propose des préparations traditionnelles à découvrir."
+    "useBody": "Intégrez la préparation à votre routine hammam ou soin maison. Les indications précises figurent sur l’étiquette du produit."
   }
 }

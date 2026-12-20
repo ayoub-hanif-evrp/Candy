@@ -18,14 +18,16 @@ Record of provisional choices. Founder review may override; update this file whe
 | **Secondary mark** | Full emblem+wordmark in the footer |
 | **Typography** | Cormorant Garamond, Inter, Cairo |
 | **Hero image** | Lifestyle plate `Candy Hammam Gift Set in Sunlit Riad.png` → `/images/site/category-hammam.webp` |
-| **PDP layout** | Desktop gallery physically left, purchase information right, including Arabic pages |
+| **PDP layout** | Shared detail layout; desktop gallery physically left, purchase information right, including Arabic pages |
+| **PDP gallery size** | Compact photograph so a standard desktop window shows the photo, thumbnails, and purchase controls together; full photo remains uncropped |
+| **Storefront icons** | Header panier uses the woven basket mark; WhatsApp uses the illustrated girl FAB |
 | **Category tiles** | Matched banners: Hammam / Bridal / Hair care → `/images/site/category-*.webp` |
 | **Unboxing slot** | `#unboxing` — lifestyle photography only (`UnboxingEditorial`); no WebGL |
 | **No 3D** | Three.js / R3F / orbit viewers removed (2026-12-18); photography + static media only |
 | **P04 routes** | `/boutique`, `/coffrets`, `/coffrets/[slug]`, `/produits/[slug]`, `/collections/[slug]` |
 | **P05/P06 commerce** | Guest COD cart `/panier` + `/commande`; Prisma/SQLite; Auth.js admin; order mode gated |
 | **Inventory** | Pending does not reserve; confirm reserves atomically; dispatch consumes; inspection restock |
-| **Prices** | DB commercial overlay; no invented live MAD; test seed prices only when `CANDY_ORDER_MODE=test` |
+| **Prices** | DB commercial overlay only on the storefront; fixtures omit `priceMinor`; test seed prices only when `CANDY_ORDER_MODE=test` |
 | **Catalogue** | 7 products + 3 packs per Prompt 02 §5.2; no fragrance; no invented prices |
 | **Hair pack public name** | `Coffret Rituel cheveux` / `باك العناية بالشعر` (neutral) — internal folder remains `باك تساقط الشعر` |
 | **Sqala spelling** | Catalogue uses **السقلة البيضاء** pending founder confirmation vs الصقلة |

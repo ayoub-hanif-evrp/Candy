@@ -1,6 +1,6 @@
 import { cache } from "react";
-import { prisma } from "@/lib/db";
 import { getCatalogue } from "@/lib/catalogue";
+import { getCommercialMap } from "./catalogue-commercial";
 import { isOrderingEnabled } from "./order-mode";
 
 export type Offerability = {
@@ -12,27 +12,30 @@ export type Offerability = {
 export const getOfferability = cache(async function getOfferability(
   itemId: string,
 ): Promise<Offerability> {
+  const catalogue = getCatalogue();
+  const known =
+    Boolean(catalogue.getProduct(itemId)) || Boolean(catalogue.getPack(itemId));
+  if (!known) {
+    return { orderable: false, priceMinor: null, reason: "not_orderable" };
+  }
+
+  const commercial = await getCommercialMap();
+  const row = commercial.get(itemId);
+  const published = row?.published ?? true;
+  const priceMinor = published ? (row?.priceMinor ?? null) : null;
+
   if (!isOrderingEnabled()) {
     return {
       orderable: false,
-      priceMinor: null,
+      priceMinor,
       reason: "mode_disabled",
     };
   }
 
-  const commercial = await prisma.catalogueCommercial.findUnique({
-    where: { id: itemId },
-  });
-  const catalogue = getCatalogue();
-  const product = catalogue.getProduct(itemId);
-  const pack = catalogue.getPack(itemId);
-  const fixturePrice = product?.priceMinor ?? pack?.priceMinor ?? null;
-  const priceMinor = commercial?.priceMinor ?? fixturePrice;
-
-  if (commercial && !commercial.published) {
-    return { orderable: false, priceMinor, reason: "unpublished" };
+  if (row && !row.published) {
+    return { orderable: false, priceMinor: null, reason: "unpublished" };
   }
-  if (!commercial?.orderable) {
+  if (!row?.orderable) {
     return { orderable: false, priceMinor, reason: "not_orderable" };
   }
   if (priceMinor == null) {

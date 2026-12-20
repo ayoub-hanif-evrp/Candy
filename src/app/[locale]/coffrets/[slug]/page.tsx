@@ -5,17 +5,20 @@ import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumbs } from "@/components/storefront/Breadcrumbs";
 import { PackContentsList } from "@/components/storefront/PackContentsList";
 import { ProductAccordions } from "@/components/storefront/ProductAccordions";
-import { ProductCard } from "@/components/storefront/ProductCard";
+import { ProductDetailLayout } from "@/components/storefront/ProductDetailLayout";
 import { ProductGallery } from "@/components/storefront/ProductGallery";
 import { PurchaseArea } from "@/components/storefront/PurchaseArea";
-import { Container } from "@/components/ui/Container";
+import { RelatedPacks } from "@/components/storefront/RelatedPacks";
 import { Price } from "@/components/ui/Price";
-import { getCatalogue } from "@/lib/catalogue";
-import type { AppLocale } from "@/i18n/routing";
-import { getCommercialMap } from "@/lib/commerce/catalogue-commercial";
-import { getOfferability } from "@/lib/commerce/offerability";
-import { getOrderMode } from "@/lib/commerce/order-mode";
 import { whatsappHref } from "@/config/site";
+import type { AppLocale } from "@/i18n/routing";
+import { getCatalogue } from "@/lib/catalogue";
+import {
+  displayPrice,
+  getStorefrontOffer,
+  getStorefrontOfferMap,
+} from "@/lib/commerce/storefront-offer";
+import { getOrderMode } from "@/lib/commerce/order-mode";
 
 export function generateStaticParams() {
   return getCatalogue()
@@ -58,12 +61,17 @@ export default async function PackDetailPage({
   const tPurchase = await getTranslations("purchase");
   const tPacks = await getTranslations("packs");
   const tLegal = await getTranslations("legal");
+  const tCart = await getTranslations("cart");
 
   const title = catalogue.localize(pack.publicTitle, locale);
   const description = catalogue.localize(pack.shortDescription, locale);
   const components = catalogue.getPackComponents(pack).map((product) => ({
     product,
     title: catalogue.localize(product.title, locale),
+    typeLabel:
+      product.category === "hair"
+        ? tDetail("categoryHair")
+        : tDetail("categoryBody"),
     media:
       catalogue.getPrimaryMedia(product, ["primary", "contents"]) ??
       product.media[0],
@@ -82,10 +90,23 @@ export default async function PackDetailPage({
         : t("countHair");
 
   const related = catalogue.listPacks().filter((p) => p.id !== pack.id);
-  const offerability = await getOfferability(pack.id);
-  const commercial = await getCommercialMap();
+  const offers = await getStorefrontOfferMap();
+  const offer = await getStorefrontOffer(pack.id);
   const orderMode = getOrderMode();
-  const tCart = await getTranslations("cart");
+  const priceMinor = offer.priceMinor;
+
+  const accordionItems = [
+    {
+      id: "contents",
+      title: tDetail("accordionPackAbout"),
+      body: t("packAboutBody", { count: countLabel }),
+    },
+    {
+      id: "delivery",
+      title: tDetail("accordionDelivery"),
+      body: `${tLegal("deliveryCod")} ${tLegal("returnsWindow")}`,
+    },
+  ];
 
   const waPrefill =
     locale === "ar"
@@ -93,8 +114,9 @@ export default async function PackDetailPage({
       : `Bonjour candy., j’ai une question sur ${title}.`;
 
   return (
-    <div className="bg-canvas pb-16">
-      <Container className="space-y-8 py-4 md:space-y-12 md:py-8">
+    <ProductDetailLayout
+      locale={locale}
+      breadcrumbs={
         <Breadcrumbs
           label={tBread("label")}
           items={[
@@ -103,37 +125,33 @@ export default async function PackDetailPage({
             { label: title },
           ]}
         />
-
-        <div
-          className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14"
-          dir="ltr"
-        >
-          <ProductGallery media={pack.media} title={title} locale={locale} />
-
-          <div className="space-y-5" dir={locale === "ar" ? "rtl" : "ltr"}>
-            <p className="text-sm text-muted">{countLabel}</p>
-            <h1 className="heading-page text-espresso text-balance">{title}</h1>
-            {(commercial.get(pack.id)?.priceMinor ??
-              offerability.priceMinor ??
-              pack.priceMinor) != null ? (
-              <Price
-                minorUnits={
-                  (commercial.get(pack.id)?.priceMinor ??
-                    offerability.priceMinor ??
-                    pack.priceMinor)!
-                }
-                locale={locale}
-                size="lg"
-              />
-            ) : null}
-            <p className="max-w-md text-base text-ink-soft text-pretty">
-              {description}
-            </p>
-
+      }
+      gallery={<ProductGallery media={pack.media} title={title} locale={locale} />}
+      info={
+        <div data-testid="product-info">
+          <p className="text-[0.78rem] tracking-[0.04em] text-muted">
+            {countLabel}
+          </p>
+          <h1 className="heading-product mt-2 text-espresso text-balance">
+            {title}
+          </h1>
+          {priceMinor != null ? (
+            <Price
+              minorUnits={priceMinor}
+              locale={locale}
+              size="lg"
+              block
+              className="mt-3.5"
+            />
+          ) : null}
+          <p className="mt-3 max-w-md text-[0.98rem] leading-relaxed text-ink-soft text-pretty md:mt-3.5">
+            {description}
+          </p>
+          <div className="mt-4 md:mt-5">
             <PurchaseArea
               availabilityNote={
-                offerability.orderable
-                  ? tCart("orderableNote")
+                offer.orderable
+                  ? tDetail("availableToOrder")
                   : orderMode === "disabled"
                     ? tPurchase("availabilityPreview")
                     : tCart("notOrderableNote")
@@ -143,71 +161,53 @@ export default async function PackDetailPage({
               offer={{
                 itemId: pack.id,
                 kind: "pack",
-                orderable: offerability.orderable,
-                priceMinor: offerability.priceMinor,
+                orderable: offer.orderable,
+                priceMinor: offer.priceMinor,
               }}
             />
-
-            <a
-              href={whatsappHref(waPrefill)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 text-sm text-muted no-underline hover:text-brand"
-            >
-              <MessageCircle className="size-4" strokeWidth={1.6} aria-hidden />
-              {tDetail("whatsappHelp")}
-            </a>
-
+          </div>
+          <a
+            href={whatsappHref(waPrefill)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm text-muted no-underline hover:text-brand"
+          >
+            <MessageCircle className="size-4" strokeWidth={1.6} aria-hidden />
+            {tDetail("whatsappHelp")}
+          </a>
+          <div className="mt-6">
             <PackContentsList
               heading={t("contentsHeading")}
               countLabel={countLabel}
               products={components}
               gifts={gifts}
             />
-
-            <ProductAccordions
-              items={[
-                {
-                  id: "about",
-                  title: tDetail("accordionAbout"),
-                  body: description,
-                },
-                {
-                  id: "delivery",
-                  title: tDetail("accordionDelivery"),
-                  body: `${tLegal("deliveryCod")} ${tLegal("returnsWindow")}`,
-                },
-              ]}
-            />
+          </div>
+          <div className="mt-6">
+            <ProductAccordions items={accordionItems} />
           </div>
         </div>
-
-        {related.length > 0 ? (
-          <section className="space-y-6">
-            <h2 className="heading-section text-espresso">{t("relatedTitle")}</h2>
-            <div className="grid grid-cols-2 gap-4 md:gap-6">
-              {related.map((other) => (
-                <ProductCard
-                  key={other.id}
-                  product={other}
-                  locale={locale}
-                  title={catalogue.localize(other.publicTitle, locale)}
-                  priceMinor={
-                    commercial.get(other.id)?.priceMinor ??
-                    other.priceMinor ??
-                    null
-                  }
-                  media={
-                    catalogue.getPrimaryMedia(other, ["closed", "open"]) ??
-                    other.media[0]
-                  }
-                  href={`/coffrets/${other.slug}`}
-                />
-              ))}
-            </div>
-          </section>
-        ) : null}
-      </Container>
-    </div>
+      }
+      after={
+        <RelatedPacks
+          heading={t("relatedTitle")}
+          locale={locale}
+          items={related.map((other) => ({
+            pack: other,
+            title: catalogue.localize(other.publicTitle, locale),
+            summary:
+              other.id === "bridal-pack"
+                ? t("countBridal")
+                : other.id === "hammam-pack"
+                  ? t("countHammam")
+                  : t("countHair"),
+            priceMinor: displayPrice(offers, other.id),
+            media:
+              catalogue.getPrimaryMedia(other, ["closed", "open"]) ??
+              other.media[0],
+          }))}
+        />
+      }
+    />
   );
 }

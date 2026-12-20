@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { buttonClassName } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
@@ -31,12 +32,23 @@ export function PurchaseArea({
   const canAdd = Boolean(offer?.orderable && offer.priceMinor != null);
 
   return (
-    <div className={cn("space-y-3", className)}>
-      {canAdd && offer ? (
-        <AddToBagButton itemId={offer.itemId} kind={offer.kind} />
+    <div className={cn("w-full space-y-3", className)}>
+      {canAdd && offer?.priceMinor != null ? (
+        <>
+          <p className="inline-flex items-center gap-1.5 text-sm text-success">
+            <Check className="size-4" strokeWidth={1.8} aria-hidden />
+            {availabilityNote}
+          </p>
+          <AddToBagButton
+            key={offer.itemId}
+            itemId={offer.itemId}
+            kind={offer.kind}
+            priceMinor={offer.priceMinor}
+          />
+        </>
       ) : (
-        <div className="space-y-3">
-          <p className="text-sm text-muted text-pretty">{availabilityNote}</p>
+        <div className="space-y-3 rounded-[var(--radius-md)] border border-border bg-ivory/60 px-4 py-4">
+          <p className="text-sm text-espresso text-pretty">{availabilityNote}</p>
           <div className="flex flex-wrap gap-3">
             <Link
               href={primaryHref}

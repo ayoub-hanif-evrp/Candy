@@ -8,11 +8,13 @@ import {
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { getCatalogue } from "@/lib/catalogue";
-import { getCommercialMap } from "@/lib/commerce/catalogue-commercial";
+import {
+  displayPrice,
+  getStorefrontOfferMap,
+} from "@/lib/commerce/storefront-offer";
 import {
   filterFromType,
   parseCatalogueQuery,
@@ -51,7 +53,7 @@ export default async function BoutiquePage({
   const tBreadcrumbs = await getTranslations("breadcrumbs");
   const tProduct = await getTranslations("product");
   const catalogue = getCatalogue();
-  const commercial = await getCommercialMap();
+  const offers = await getStorefrontOfferMap();
 
   let items = catalogue.filterCatalogue(filterFromType(type));
   if (query) {
@@ -63,7 +65,7 @@ export default async function BoutiquePage({
 
   return (
     <div className="bg-canvas pb-16">
-      <Container className="space-y-8 py-8 md:space-y-10 md:py-10">
+      <Container className="space-y-4 py-4 md:space-y-6 md:py-8">
         <Breadcrumbs
           label={tBreadcrumbs("label")}
           items={[
@@ -72,12 +74,13 @@ export default async function BoutiquePage({
           ]}
         />
 
-        <SectionHeading
-          as="h1"
-          eyebrow={t("eyebrow")}
-          title={t("title")}
-          description={t("subtitle")}
-        />
+        <div className="space-y-1">
+          <p className="eyebrow hidden md:block">{t("eyebrow")}</p>
+          <h1 className="heading-page text-espresso">{t("title")}</h1>
+          <p className="hidden max-w-2xl text-sm text-muted text-pretty md:block">
+            {t("subtitle")}
+          </p>
+        </div>
 
         <CatalogueToolbar
           type={type as CatalogueFilterType}
@@ -112,9 +115,6 @@ export default async function BoutiquePage({
                     ? ["closed", "open", "editorial"]
                     : ["primary", "contents"],
                 ) ?? item.media[0];
-              const overlay = commercial.get(item.id);
-              const priceMinor =
-                overlay?.priceMinor ?? item.priceMinor ?? null;
               return (
                 <ProductCard
                   key={item.id}
@@ -122,7 +122,7 @@ export default async function BoutiquePage({
                   locale={locale}
                   title={title}
                   description={catalogue.localize(item.shortDescription, locale)}
-                  priceMinor={priceMinor}
+                  priceMinor={displayPrice(offers, item.id)}
                   media={media}
                   hoverMedia={catalogue.getHoverMedia(item)}
                   href={catalogue.itemHref(item)}

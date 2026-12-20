@@ -15,9 +15,9 @@ type ProductImageProps = {
 };
 
 const aspectClass = {
-  square: "aspect-square max-h-[18rem] sm:max-h-[20rem]",
-  portrait: "aspect-[4/5] max-h-[18rem] md:max-h-[22rem]",
-  wide: "aspect-[5/4] max-h-[16rem] sm:max-h-[18rem]",
+  square: "aspect-square",
+  portrait: "aspect-[4/5]",
+  wide: "aspect-[5/4]",
   auto: "",
 } as const;
 

@@ -143,6 +143,7 @@
   }
 
   .display-fluid {
+    font-family: var(--font-display);
     font-size: clamp(2.5rem, 1.2rem + 3.4vw, 4.75rem);
     line-height: 1.02;
     letter-spacing: -0.03em;
@@ -151,9 +152,23 @@
 
   [lang="ar"] .display-fluid,
   [dir="rtl"] .display-fluid {
+    font-family: var(--font-arabic);
     letter-spacing: 0;
     line-height: 1.18;
     font-size: clamp(2.15rem, 1.1rem + 2.6vw, 3.75rem);
+  }
+
+  .heading-product {
+    font-family: var(--font-display);
+    font-size: clamp(1.85rem, 1.35rem + 1.5vw, 2.875rem);
+    line-height: 1.12;
+    font-weight: 500;
+  }
+
+  [lang="ar"] .heading-product,
+  [dir="rtl"] .heading-product {
+    font-family: var(--font-arabic);
+    line-height: 1.32;
   }
 
   .heading-page {
@@ -227,4 +242,22 @@
 
 .candy-bag-live {
   animation: candy-bag-pop 0.22s ease;
+}
+
+@keyframes candy-badge-glow {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.candy-badge-live {
+  animation: candy-badge-glow 1.6s ease-in-out infinite;
+}
+
+.candy-wa-live {
+  animation: none;
 }

@@ -1,6 +1,6 @@
 /**
  * Authoritative launch catalogue fixtures.
- * Prices are provisional placeholders — override anytime in Admin → Catalogue.
+ * Prices live in the commercial overlay (Admin → Catalogue), not in fixtures.
  * No fragrance SKUs.
  */
 
@@ -136,12 +136,11 @@ export const products: ProductFixture[] = [
       ar: "كوماج بالعكر الفاسي",
     },
     shortDescription: {
-      fr: "Gommage rouge au pigment d’aker fassi — peaux mates après le hammam, grain fin, parfum d’épice douce.",
-      ar: "كوماج أحمر بصبغة العكر الفاسي — لبشرة ناعمة بعد الحمام، حبيبات دقيقة ونفحة بهارات خفيفة.",
+      fr: "Gommage rouge au pigment d’aker fassi, grain fin, pour le rituel hammam à la maison.",
+      ar: "كوماج أحمر بصبغة العكر الفاسي، حبيبات دقيقة، لطقس الحمام في البيت.",
     },
     category: "body",
     sourceFolder: "Aker Fassi scrub",
-    priceMinor: 9500,
     availability: "preview",
     media: [
       media(
@@ -175,12 +174,11 @@ export const products: ProductFixture[] = [
       ar: "سيروم الزيوت الطبيعية",
     },
     shortDescription: {
-      fr: "Sérum compte-gouttes aux huiles végétales — brillance, souplesse, quelques gouttes sur longueurs et pointes.",
-      ar: "سيروم بقطّارة من زيوت نباتية — لمعان ومرونة، قطرات قليلة على الأطوال والأطراف.",
+      fr: "Sérum compte-gouttes aux huiles végétales, quelques gouttes sur longueurs et pointes.",
+      ar: "سيروم بقطّارة من زيوت نباتية، قطرات قليلة على الأطوال والأطراف.",
     },
     category: "hair",
     sourceFolder: "Hair Serum",
-    priceMinor: 14900,
     availability: "preview",
     media: [
       media(
@@ -214,12 +212,11 @@ export const products: ProductFixture[] = [
       ar: "المشاط الهندي",
     },
     shortDescription: {
-      fr: "Mashat aux herbes — pâte rituel pour nourrir le cuir chevelu et densifier le geste du soin.",
-      ar: "مشاط بالأعشاب — عجينة طقسية لتغذية فروة الرأس وإثراء روتين العناية.",
+      fr: "Mashat aux herbes — pâte de rituel capillaire, présentée en pot.",
+      ar: "مشاط بالأعشاب — عجينة لطقس الشعر، تُقدَّم في علبة.",
     },
     category: "hair",
     sourceFolder: "Mchat hair preparation",
-    priceMinor: 11500,
     availability: "preview",
     media: [
       media(
@@ -253,12 +250,11 @@ export const products: ProductFixture[] = [
       ar: "النفة للشعر",
     },
     shortDescription: {
-      fr: "Naffa traditionnelle — soin capillaire dense, à appliquer avant lavage pour un effet enveloppant.",
-      ar: "نفة تقليدية — عناية كثيفة للشعر، تُوضع قبل الغسل لإحاطة الشعر بلطف.",
+      fr: "Naffa traditionnelle — soin capillaire dense, à appliquer avant le lavage.",
+      ar: "نفة تقليدية — عناية كثيفة للشعر، تُوضع قبل الغسل.",
     },
     category: "hair",
     sourceFolder: "Naff9a hair preparation",
-    priceMinor: 8900,
     availability: "preview",
     media: [
       media(
@@ -282,12 +278,11 @@ export const products: ProductFixture[] = [
       ar: "التبريمة الصحراوية",
     },
     shortDescription: {
-      fr: "Tabrima saharienne — poudre dorée pour le rituel corps, texture fine et teinte chaude du désert.",
-      ar: "التبريمة الصحراوية — مسحوق ذهبي لطقس الجسم، قوام ناعم ولون دافئ من الصحراء.",
+      fr: "Tabrima saharienne — poudre dorée pour le rituel corps, grain fin.",
+      ar: "التبريمة الصحراوية — مسحوق ذهبي لطقس الجسم، قوام ناعم.",
     },
     category: "body",
     sourceFolder: "Saharan Tabrima",
-    priceMinor: 12500,
     availability: "preview",
     media: [
       media(
@@ -326,7 +321,6 @@ export const products: ProductFixture[] = [
     },
     category: "hair",
     sourceFolder: "Sidr powder",
-    priceMinor: 7900,
     availability: "preview",
     media: [
       media(
@@ -360,12 +354,11 @@ export const products: ProductFixture[] = [
       ar: "السقلة البيضاء",
     },
     shortDescription: {
-      fr: "Sqala blanche — poudre ivoire pour clarifier et lisser la peau dans le geste hammam.",
-      ar: "السقلة البيضاء — مسحوق عاجي لتنقية ونعومة البشرة ضمن طقس الحمام.",
+      fr: "Sqala blanche — poudre ivoire pour le geste hammam.",
+      ar: "السقلة البيضاء — مسحوق عاجي لطقس الحمام.",
     },
     category: "body",
     sourceFolder: "White Sqala",
-    priceMinor: 9900,
     availability: "preview",
     media: [
       media(
@@ -406,8 +399,8 @@ export const packs: PackFixture[] = [
       ar: "باك الحمام المغربي",
     },
     shortDescription: {
-      fr: "Le hammam en une boîte : Tabrima, Naffa, Sqala blanche et gommage Aker Fassi — corps, texture, rituel.",
-      ar: "الحمام في علبة واحدة: التبريمة والنفة والسقلة البيضاء وكوماج العكر الفاسي — جسم وقوام وطقس.",
+      fr: "Quatre préparations hammam : Tabrima, Naffa, Sqala blanche et gommage Aker Fassi.",
+      ar: "أربع تحضيرات للحمام: التبريمة والنفة والسقلة البيضاء وكوماج العكر الفاسي.",
     },
     sourceFolder: "باك الحمام المغربي",
     componentIds: [
@@ -416,7 +409,6 @@ export const packs: PackFixture[] = [
       "white-sqala",
       "aker-fassi-scrub",
     ],
-    priceMinor: 38900,
     availability: "preview",
     accent: "berry",
     media: [
@@ -432,6 +424,18 @@ export const packs: PackFixture[] = [
         1600,
         2000,
       ),
+      {
+        role: "editorial",
+        src: "/images/site/category-hammam.webp",
+        thumbSrc: "/images/site/category-hammam-thumb.webp",
+        width: 1600,
+        height: 900,
+        alt: {
+          fr: "Coffret hammam Candy et préparations dans un riad ensoleillé",
+          ar: "باك الحمام كاندي وتحضيرات في رياض مشمس",
+        },
+        sourcePath: "assets/Candy Hammam Gift Set in Sunlit Riad.png",
+      },
     ],
   },
   {
@@ -447,8 +451,8 @@ export const packs: PackFixture[] = [
       ar: "باك العروس",
     },
     shortDescription: {
-      fr: "Cinq soins corps et cheveux, plus un gant kessa offert — le rituel mariée complet, prêt à offrir.",
-      ar: "خمس عناية للجسم والشعر مع كيس حمام هدية — طقس العروس كاملاً وجاهزاً للإهداء.",
+      fr: "Cinq soins corps et cheveux, plus un gant kessa offert.",
+      ar: "خمس عناية للجسم والشعر، مع كيس حمام هدية.",
     },
     sourceFolder: "باك العروس",
     componentIds: [
@@ -459,7 +463,6 @@ export const packs: PackFixture[] = [
       "mchat",
     ],
     giftIds: ["kessa-glove"],
-    priceMinor: 52900,
     availability: "preview",
     accent: "blush",
     media: [
@@ -526,12 +529,11 @@ export const packs: PackFixture[] = [
       ar: "باك العناية بالشعر",
     },
     shortDescription: {
-      fr: "Trio cheveux : Mchat, sérum aux huiles et Naffa — nourrir, envelopper, finir en brillance.",
-      ar: "ثلاثي الشعر: المشاط وسيروم الزيوت والنفة — تغذية وإحاطة ولمسة لمعان.",
+      fr: "Trois préparations cheveux : Mchat, sérum aux huiles et Naffa.",
+      ar: "ثلاث تحضيرات للشعر: المشاط وسيروم الزيوت والنفة.",
     },
     sourceFolder: "باك تساقط الشعر",
     componentIds: ["mchat", "hair-serum", "naffa"],
-    priceMinor: 32900,
     availability: "preview",
     accent: "sage",
     media: [

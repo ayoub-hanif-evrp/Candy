@@ -43,7 +43,7 @@ test.describe("authoritative catalogue", () => {
     expect(accessories[0]?.saleable).toBe(false);
   });
 
-  test("omits invented prices and fragrance packs", () => {
+  test("omits invented fixture prices and fragrance packs", () => {
     for (const item of [...products, ...packs]) {
       expect(item.priceMinor).toBeUndefined();
     }

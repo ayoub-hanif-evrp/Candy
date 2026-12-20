@@ -5,18 +5,22 @@ import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumbs } from "@/components/storefront/Breadcrumbs";
 import { ProductAccordions } from "@/components/storefront/ProductAccordions";
 import { ProductCard } from "@/components/storefront/ProductCard";
+import { ProductDetailLayout } from "@/components/storefront/ProductDetailLayout";
 import { ProductGallery } from "@/components/storefront/ProductGallery";
-import { ProductImage } from "@/components/storefront/ProductImage";
+import { ProductStory } from "@/components/storefront/ProductStory";
 import { PurchaseArea } from "@/components/storefront/PurchaseArea";
-import { Container } from "@/components/ui/Container";
+import { RelatedPacks } from "@/components/storefront/RelatedPacks";
 import { Price } from "@/components/ui/Price";
-import { Link } from "@/i18n/navigation";
+import { whatsappHref } from "@/config/site";
+import { getProductDetailCopy } from "@/fixtures/product-detail";
 import type { AppLocale } from "@/i18n/routing";
 import { getCatalogue } from "@/lib/catalogue";
-import { getCommercialMap } from "@/lib/commerce/catalogue-commercial";
-import { getOfferability } from "@/lib/commerce/offerability";
+import {
+  displayPrice,
+  getStorefrontOffer,
+  getStorefrontOfferMap,
+} from "@/lib/commerce/storefront-offer";
 import { getOrderMode } from "@/lib/commerce/order-mode";
-import { whatsappHref } from "@/config/site";
 
 export function generateStaticParams() {
   return getCatalogue()
@@ -59,28 +63,60 @@ export default async function ProductDetailPage({
   const t = await getTranslations("detail");
   const tBreadcrumbs = await getTranslations("breadcrumbs");
   const tPurchase = await getTranslations("purchase");
-  const tProduct = await getTranslations("product");
-  const tRitual = await getTranslations("ritual");
   const tLegal = await getTranslations("legal");
+  const tCoffrets = await getTranslations("coffrets");
 
   const title = catalogue.localize(product.title, locale);
   const description = catalogue.localize(product.shortDescription, locale);
   const categoryLabel =
     product.category === "body" ? t("categoryBody") : t("categoryHair");
+  const copy = getProductDetailCopy(product);
   const containingPacks = catalogue.packsContaining(product.id);
-  const related = catalogue
-    .listProducts()
-    .filter((p) => p.category === product.category && p.id !== product.id)
-    .slice(0, 4);
-  const offerability = await getOfferability(product.id);
-  const commercial = await getCommercialMap();
+  const offers = await getStorefrontOfferMap();
+  const offer = await getStorefrontOffer(product.id);
   const orderMode = getOrderMode();
   const tCart = await getTranslations("cart");
-  const priceMinor =
-    commercial.get(product.id)?.priceMinor ??
-    offerability.priceMinor ??
-    product.priceMinor ??
-    null;
+  const priceMinor = offer.priceMinor;
+
+  const complements = copy.complements
+    .map((id) => catalogue.getProduct(id))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item))
+    .slice(0, 3);
+
+  const storyMedia = copy.story
+    ? product.media.find((item) => item.role === copy.story?.mediaRole)
+    : undefined;
+
+  const accordionItems = [
+    copy.about
+      ? {
+          id: "about",
+          title: t("accordionAbout"),
+          body: catalogue.localize(copy.about, locale),
+        }
+      : null,
+    copy.texture
+      ? {
+          id: "texture",
+          title: t("accordionTexture"),
+          body: catalogue.localize(copy.texture, locale),
+        }
+      : null,
+    copy.usage
+      ? {
+          id: "use",
+          title: t("accordionUse"),
+          body: catalogue.localize(copy.usage, locale),
+        }
+      : null,
+    {
+      id: "delivery",
+      title: t("accordionDelivery"),
+      body: `${tLegal("deliveryCod")} ${tLegal("returnsWindow")}`,
+    },
+  ].filter((item): item is { id: string; title: string; body: string } =>
+    Boolean(item),
+  );
 
   const waPrefill =
     locale === "ar"
@@ -88,8 +124,9 @@ export default async function ProductDetailPage({
       : `Bonjour candy., j’ai une question sur ${title}.`;
 
   return (
-    <div className="bg-canvas pb-16">
-      <Container className="space-y-8 py-4 md:space-y-12 md:py-8">
+    <ProductDetailLayout
+      locale={locale}
+      breadcrumbs={
         <Breadcrumbs
           label={tBreadcrumbs("label")}
           items={[
@@ -98,30 +135,35 @@ export default async function ProductDetailPage({
             { label: title },
           ]}
         />
-
-        <div
-          className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14"
-          dir="ltr"
-        >
-          <ProductGallery media={product.media} title={title} locale={locale} />
-
-          <div
-            className="space-y-5"
-            dir={locale === "ar" ? "rtl" : "ltr"}
-          >
-            <p className="text-sm text-muted">{categoryLabel}</p>
-            <h1 className="heading-page text-espresso text-balance">{title}</h1>
-            {priceMinor != null ? (
-              <Price minorUnits={priceMinor} locale={locale} size="lg" />
-            ) : null}
-            <p className="max-w-md text-base text-ink-soft text-pretty">
-              {description}
-            </p>
-
+      }
+      gallery={
+        <ProductGallery media={product.media} title={title} locale={locale} />
+      }
+      info={
+        <div data-testid="product-info">
+          <p className="text-[0.78rem] tracking-[0.04em] text-muted">
+            {categoryLabel}
+          </p>
+          <h1 className="heading-product mt-2 text-espresso text-balance">
+            {title}
+          </h1>
+          {priceMinor != null ? (
+            <Price
+              minorUnits={priceMinor}
+              locale={locale}
+              size="lg"
+              block
+              className="mt-3.5"
+            />
+          ) : null}
+          <p className="mt-3 max-w-md text-[0.98rem] leading-relaxed text-ink-soft text-pretty md:mt-3.5">
+            {description}
+          </p>
+          <div className="mt-4 md:mt-5">
             <PurchaseArea
               availabilityNote={
-                offerability.orderable
-                  ? tCart("orderableNote")
+                offer.orderable
+                  ? t("availableToOrder")
                   : orderMode === "disabled"
                     ? tPurchase("availabilityPreview")
                     : tCart("notOrderableNote")
@@ -133,111 +175,85 @@ export default async function ProductDetailPage({
               offer={{
                 itemId: product.id,
                 kind: "product",
-                orderable: offerability.orderable,
-                priceMinor: offerability.priceMinor,
+                orderable: offer.orderable,
+                priceMinor: offer.priceMinor,
               }}
             />
-
-            <a
-              href={whatsappHref(waPrefill)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 text-sm text-muted no-underline hover:text-brand"
-            >
-              <MessageCircle className="size-4" strokeWidth={1.6} aria-hidden />
-              {t("whatsappHelp")}
-            </a>
-
-            <ProductAccordions
-              items={[
-                {
-                  id: "about",
-                  title: t("accordionAbout"),
-                  body: description,
-                },
-                {
-                  id: "use",
-                  title: t("accordionUse"),
-                  body: `${tRitual("useBody")} ${tRitual("honesty")}`,
-                },
-                {
-                  id: "delivery",
-                  title: t("accordionDelivery"),
-                  body: `${tLegal("deliveryCod")} ${tLegal("returnsWindow")}`,
-                },
-              ]}
-            />
+          </div>
+          <a
+            href={whatsappHref(waPrefill)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm text-muted no-underline hover:text-brand"
+          >
+            <MessageCircle className="size-4" strokeWidth={1.6} aria-hidden />
+            {t("whatsappHelp")}
+          </a>
+          <div className="mt-6">
+            <ProductAccordions items={accordionItems} />
           </div>
         </div>
-
-        {containingPacks.length > 0 ? (
-          <section className="space-y-4">
-            <h2 className="heading-section text-espresso">{t("inPacksTitle")}</h2>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {containingPacks.map((pack) => {
-                const media =
-                  catalogue.getPrimaryMedia(pack, ["closed", "open"]) ??
-                  pack.media[0];
-                const title = catalogue.localize(pack.publicTitle, locale);
-                return (
-                  <li key={pack.id}>
-                    <Link
-                      href={`/coffrets/${pack.slug}`}
-                      className="flex min-h-16 items-center gap-3 no-underline"
-                    >
-                      {media ? (
-                        <ProductImage
-                          media={media}
-                          alt={title}
-                          preferThumb
-                          aspect="square"
-                          className="size-16 shrink-0 bg-canvas"
-                          sizes="64px"
-                        />
-                      ) : null}
-                      <span className="text-sm text-espresso">{title}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ) : null}
-
-        {related.length > 0 ? (
-          <section className="space-y-6">
-            <h2 className="heading-section text-espresso">{t("relatedTitle")}</h2>
-            <div
-              className={
-                related.length >= 4
-                  ? "grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4"
-                  : related.length === 3
-                    ? "grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-3"
+      }
+      after={
+        <>
+          {storyMedia && copy.story ? (
+            <ProductStory
+              heading={catalogue.localize(copy.story.heading, locale)}
+              body={catalogue.localize(copy.story.body, locale)}
+              media={storyMedia}
+              alt={catalogue.localize(storyMedia.alt, locale)}
+            />
+          ) : null}
+          <RelatedPacks
+            heading={t("inPacksTitle")}
+            locale={locale}
+            items={containingPacks.map((pack) => ({
+              pack,
+              title: catalogue.localize(pack.publicTitle, locale),
+              summary:
+                pack.id === "bridal-pack"
+                  ? tCoffrets("countBridal")
+                  : pack.id === "hammam-pack"
+                    ? tCoffrets("countHammam")
+                    : tCoffrets("countHair"),
+              priceMinor: displayPrice(offers, pack.id),
+              media:
+                catalogue.getPrimaryMedia(pack, ["closed", "open"]) ??
+                pack.media[0],
+            }))}
+          />
+          {complements.length > 0 ? (
+            <section className="space-y-6">
+              <h2 className="heading-section text-espresso">
+                {t("relatedTitle")}
+              </h2>
+              <div
+                className={
+                  complements.length === 1
+                    ? "grid max-w-sm grid-cols-1 gap-4"
                     : "grid grid-cols-2 gap-4 md:gap-6"
-              }
-            >
-              {related.map((item) => (
-                <ProductCard
-                  key={item.id}
-                  product={item}
-                  locale={locale}
-                  title={catalogue.localize(item.title, locale)}
-                  previewLabel={tProduct("preview")}
-                  priceMinor={
-                    commercial.get(item.id)?.priceMinor ?? item.priceMinor ?? null
-                  }
-                  media={
-                    catalogue.getPrimaryMedia(item, ["primary", "contents"]) ??
-                    item.media[0]
-                  }
-                  hoverMedia={catalogue.getHoverMedia(item)}
-                  href={`/produits/${item.slug}`}
-                />
-              ))}
-            </div>
-          </section>
-        ) : null}
-      </Container>
-    </div>
+                }
+              >
+                {complements.map((item) => (
+                  <ProductCard
+                    key={item.id}
+                    product={item}
+                    locale={locale}
+                    title={catalogue.localize(item.title, locale)}
+                    priceMinor={displayPrice(offers, item.id)}
+                    media={
+                      catalogue.getPrimaryMedia(item, ["primary", "contents"]) ??
+                      item.media[0]
+                    }
+                    hoverMedia={catalogue.getHoverMedia(item)}
+                    href={`/produits/${item.slug}`}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </>
+      }
+    />
   );
 }

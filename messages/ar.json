@@ -184,19 +184,24 @@
     "countHair": "٣ تحضيرات",
     "unboxingCta": "شاهدوا الفتح على الرئيسية",
     "relatedTitle": "باكات أخرى",
-    "contentsHeading": "في هذه الباقة"
+    "contentsHeading": "في هذه الباقة",
+    "packAboutBody": "باك بتركيبة ثابتة: {count}. كل تحضير يفتح على صفحته."
   },
   "detail": {
     "categoryBody": "الجسم والحمام",
     "categoryHair": "الشعر",
-    "inPacksTitle": "متوفر أيضاً في هذه الباكات",
+    "inPacksTitle": "اعثروا على هذه العناية في باكاتنا",
     "relatedTitle": "أكملوا طقسكم",
     "whatsappHelp": "سؤال عبر واتساب؟",
+    "availableToOrder": "متاح للطلب",
     "accordionAbout": "عن المنتج",
+    "accordionTexture": "القوام والتحضير",
     "accordionUse": "نصائح الاستخدام",
+    "accordionPackAbout": "عن الباك",
     "accordionDelivery": "التوصيل والإرجاع",
     "relatedCollections": "مجموعات أخرى",
     "relatedPacksTitle": "باكات مرتبطة",
+    "giftLabel": "هدية",
     "productMetaTitle": "{title} — كاندي",
     "packMetaTitle": "{title} — كاندي",
     "collectionMetaTitle": "{title} — كاندي",
@@ -211,7 +216,9 @@
     "closeLightbox": "إغلاق التكبير",
     "previous": "السابقة",
     "next": "التالية",
-    "counter": "{current} / {total}"
+    "counter": "{current} / {total}",
+    "zoomIn": "تكبير",
+    "zoomOut": "تصغير"
   },
   "filters": {
     "groupLabel": "تصفية الكتالوج",
@@ -233,7 +240,7 @@
     "collections": "المجموعات"
   },
   "purchase": {
-    "availabilityPreview": "التوفر والأسعار قيد التأكيد — معاينة الكتالوج فقط.",
+    "availabilityPreview": "الطلب عبر الإنترنت غير مفتوح بعد لهذا المنتج.",
     "discoverPacks": "اكتشفوا الباكات",
     "viewShop": "عرض المتجر",
     "codNote": "الدفع عند الاستلام فقط — بلا دفع عبر الإنترنت."
@@ -257,7 +264,10 @@
     "added": "أُضيف",
     "viewBag": "عرض السلة",
     "orderableNote": "متاح للطلب — الدفع عند الاستلام بعد التأكيد.",
-    "notOrderableNote": "هذا المنتج غير مفتوح للطلب عبر الإنترنت بعد."
+    "notOrderableNote": "هذا المنتج غير مفتوح للطلب عبر الإنترنت بعد.",
+    "addedLive": "{count, plural, one {أُضيف المنتج إلى السلة.} other {أُضيف # منتجات إلى السلة.}}",
+    "maxReached": "بلغت الكمية القصوى في السلة.",
+    "addRejected": "تعذّرت إضافة المنتج إلى السلة."
   },
   "checkout": {
     "title": "طلب شراء",
@@ -389,7 +399,6 @@
   "ritual": {
     "title": "في طقسكم",
     "use": "استخدام مقترح",
-    "useBody": "أدخلوا التحضير في روتين الحمام أو العناية المنزلية. التفاصيل الدقيقة على ملصق المنتج.",
-    "honesty": "بلا ادعاءات طبية مخترعة — كاندي يقترح تحضيرات تقليدية للاكتشاف."
+    "useBody": "أدخلوا التحضير في روتين الحمام أو العناية المنزلية. التفاصيل الدقيقة على ملصق المنتج."
   }
 }
