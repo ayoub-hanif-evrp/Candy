@@ -28,8 +28,8 @@ export function WhatsAppFab() {
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        "candy-wa-live fixed end-4 z-50 inline-flex size-[4.5rem] items-center justify-center overflow-hidden rounded-full bg-canvas shadow-[var(--shadow-lift)] ring-2 ring-brand/80 transition hover:scale-105 hover:ring-brand sm:size-[4.75rem]",
-        onDetail ? "bottom-[7.5rem] md:bottom-5" : "bottom-5",
+        "candy-wa-live fixed end-4 z-50 size-[4.5rem] items-center justify-center overflow-hidden rounded-full bg-canvas shadow-[var(--shadow-lift)] ring-2 ring-brand/80 transition hover:scale-105 hover:ring-brand sm:size-[4.75rem]",
+        onDetail ? "hidden md:inline-flex md:bottom-5" : "inline-flex bottom-5",
       )}
       aria-label={t("whatsappAria")}
       title={t("whatsappCta")}

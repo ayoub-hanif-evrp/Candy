@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { MessageCircle } from "lucide-react";
+import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumbs } from "@/components/storefront/Breadcrumbs";
 import { PackContentsList } from "@/components/storefront/PackContentsList";
@@ -10,7 +9,8 @@ import { ProductGallery } from "@/components/storefront/ProductGallery";
 import { PurchaseArea } from "@/components/storefront/PurchaseArea";
 import { RelatedPacks } from "@/components/storefront/RelatedPacks";
 import { Price } from "@/components/ui/Price";
-import { whatsappHref } from "@/config/site";
+import { WhatsAppHelp } from "@/components/storefront/WhatsAppHelp";
+import { resolveCatalogSlug } from "@/lib/catalog/repository";
 import type { AppLocale } from "@/i18n/routing";
 import { getCatalogue } from "@/lib/catalogue";
 import {
@@ -20,10 +20,12 @@ import {
 } from "@/lib/commerce/storefront-offer";
 import { getOrderMode } from "@/lib/commerce/order-mode";
 
-export function generateStaticParams() {
-  return getCatalogue()
-    .listPacks()
-    .map((pack) => ({ slug: pack.slug }));
+export const dynamic = "force-dynamic";
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  const catalogue = await getCatalogue();
+  return catalogue.listPacks().map((pack) => ({ slug: pack.slug }));
 }
 
 export async function generateMetadata({
@@ -32,14 +34,23 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const catalogue = getCatalogue();
-  const pack = catalogue.getPackBySlug(slug);
+  const resolved = await resolveCatalogSlug("pack", slug);
+  const catalogue = await getCatalogue();
+  const pack = catalogue.getPackBySlug(resolved ?? slug);
   if (!pack) return {};
   const t = await getTranslations({ locale, namespace: "detail" });
   const title = catalogue.localize(pack.publicTitle, locale as AppLocale);
+  const seoTitle = pack.seoTitle
+    ? catalogue.localize(pack.seoTitle, locale as AppLocale)
+    : "";
+  const seoDescription = pack.seoDescription
+    ? catalogue.localize(pack.seoDescription, locale as AppLocale)
+    : "";
   return {
-    title: t("packMetaTitle", { title }),
-    description: catalogue.localize(pack.shortDescription, locale as AppLocale),
+    title: seoTitle || t("packMetaTitle", { title }),
+    description:
+      seoDescription ||
+      catalogue.localize(pack.shortDescription, locale as AppLocale),
   };
 }
 
@@ -51,8 +62,12 @@ export default async function PackDetailPage({
   const { locale: localeRaw, slug } = await params;
   setRequestLocale(localeRaw);
   const locale = (await getLocale()) as AppLocale;
-  const catalogue = getCatalogue();
-  const pack = catalogue.getPackBySlug(slug);
+  const resolved = await resolveCatalogSlug("pack", slug);
+  if (resolved && resolved !== slug) {
+    redirect(`/${localeRaw}/coffrets/${resolved}`);
+  }
+  const catalogue = await getCatalogue();
+  const pack = catalogue.getPackBySlug(resolved ?? slug);
   if (!pack) notFound();
 
   const t = await getTranslations("coffrets");
@@ -82,12 +97,14 @@ export default async function PackDetailPage({
     giftLabel: tPacks("giftIncluded"),
   }));
 
+  const pieceCount = pack.componentIds.reduce(
+    (sum, id) => sum + (pack.componentQuantities?.[id] ?? 1),
+    0,
+  );
   const countLabel =
-    pack.id === "bridal-pack"
-      ? t("countBridal")
-      : pack.id === "hammam-pack"
-        ? t("countHammam")
-        : t("countHair");
+    (pack.giftIds?.length ?? 0) > 0
+      ? t("pieceCountGift", { count: pieceCount })
+      : t("pieceCount", { count: pieceCount });
 
   const related = catalogue.listPacks().filter((p) => p.id !== pack.id);
   const offers = await getStorefrontOfferMap();
@@ -166,15 +183,7 @@ export default async function PackDetailPage({
               }}
             />
           </div>
-          <a
-            href={whatsappHref(waPrefill)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm text-muted no-underline hover:text-brand"
-          >
-            <MessageCircle className="size-4" strokeWidth={1.6} aria-hidden />
-            {tDetail("whatsappHelp")}
-          </a>
+          <WhatsAppHelp label={tDetail("whatsappHelp")} prefill={waPrefill} />
           <div className="mt-6">
             <PackContentsList
               heading={t("contentsHeading")}
@@ -196,11 +205,19 @@ export default async function PackDetailPage({
             pack: other,
             title: catalogue.localize(other.publicTitle, locale),
             summary:
-              other.id === "bridal-pack"
-                ? t("countBridal")
-                : other.id === "hammam-pack"
-                  ? t("countHammam")
-                  : t("countHair"),
+              (other.giftIds?.length ?? 0) > 0
+                ? t("pieceCountGift", {
+                    count: other.componentIds.reduce(
+                      (sum, id) => sum + (other.componentQuantities?.[id] ?? 1),
+                      0,
+                    ),
+                  })
+                : t("pieceCount", {
+                    count: other.componentIds.reduce(
+                      (sum, id) => sum + (other.componentQuantities?.[id] ?? 1),
+                      0,
+                    ),
+                  }),
             priceMinor: displayPrice(offers, other.id),
             media:
               catalogue.getPrimaryMedia(other, ["closed", "open"]) ??

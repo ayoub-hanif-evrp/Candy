@@ -5,8 +5,13 @@ test.describe("home preview", () => {
     await page.goto("/fr");
     const cta = page.getByRole("link", { name: /découvrir les coffrets/i });
     await expect(cta).toBeVisible();
+    const href = await cta.getAttribute("href");
     await cta.click();
-    await expect(page.locator("#coffrets")).toBeInViewport();
+    if (!href || href.includes("#coffrets")) {
+      await expect(page.locator("#coffrets")).toBeInViewport();
+    } else {
+      await expect(page).toHaveURL(/\/fr\/boutique/);
+    }
   });
 
   test("mobile menu opens and closes with Escape", async ({ page }) => {

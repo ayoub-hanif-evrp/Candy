@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/Container";
 import { Link } from "@/i18n/navigation";
 import { siteConfig, whatsappHref } from "@/config/site";
 import type { AppLocale } from "@/i18n/routing";
+import { getCatalogue } from "@/lib/catalogue";
 
 export async function SiteFooter() {
   const t = await getTranslations("footer");
@@ -11,13 +12,19 @@ export async function SiteFooter() {
   const tContact = await getTranslations("contact");
   const locale = (await getLocale()) as AppLocale;
   const otherLocale = locale === "fr" ? "ar" : "fr";
+  const catalogue = await getCatalogue();
 
   const shop = [
     { href: "/boutique", label: tNav("shop") },
     { href: "/coffrets", label: tNav("boxes") },
-    { href: "/collections/hammam", label: tNav("hammam") },
-    { href: "/collections/cheveux", label: tNav("hair") },
-  ] as const;
+    ...catalogue
+      .listCollections()
+      .filter((collection) => collection.navVisible !== false)
+      .map((collection) => ({
+        href: collection.href,
+        label: catalogue.localize(collection.title, locale),
+      })),
+  ];
 
   const help = [
     { href: "/suivi", label: t("track") },

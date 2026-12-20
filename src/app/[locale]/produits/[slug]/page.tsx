@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { MessageCircle } from "lucide-react";
+import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumbs } from "@/components/storefront/Breadcrumbs";
 import { ProductAccordions } from "@/components/storefront/ProductAccordions";
@@ -11,8 +10,8 @@ import { ProductStory } from "@/components/storefront/ProductStory";
 import { PurchaseArea } from "@/components/storefront/PurchaseArea";
 import { RelatedPacks } from "@/components/storefront/RelatedPacks";
 import { Price } from "@/components/ui/Price";
-import { whatsappHref } from "@/config/site";
-import { getProductDetailCopy } from "@/fixtures/product-detail";
+import { WhatsAppHelp } from "@/components/storefront/WhatsAppHelp";
+import { resolveCatalogSlug } from "@/lib/catalog/repository";
 import type { AppLocale } from "@/i18n/routing";
 import { getCatalogue } from "@/lib/catalogue";
 import {
@@ -22,10 +21,12 @@ import {
 } from "@/lib/commerce/storefront-offer";
 import { getOrderMode } from "@/lib/commerce/order-mode";
 
-export function generateStaticParams() {
-  return getCatalogue()
-    .listProducts()
-    .map((product) => ({ slug: product.slug }));
+export const dynamic = "force-dynamic";
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  const catalogue = await getCatalogue();
+  return catalogue.listProducts().map((product) => ({ slug: product.slug }));
 }
 
 export async function generateMetadata({
@@ -34,17 +35,23 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const catalogue = getCatalogue();
-  const product = catalogue.getProductBySlug(slug);
+  const resolved = await resolveCatalogSlug("product", slug);
+  const catalogue = await getCatalogue();
+  const product = catalogue.getProductBySlug(resolved ?? slug);
   if (!product) return {};
   const t = await getTranslations({ locale, namespace: "detail" });
   const title = catalogue.localize(product.title, locale as AppLocale);
+  const seoTitle = product.seoTitle
+    ? catalogue.localize(product.seoTitle, locale as AppLocale)
+    : "";
+  const seoDescription = product.seoDescription
+    ? catalogue.localize(product.seoDescription, locale as AppLocale)
+    : "";
   return {
-    title: t("productMetaTitle", { title }),
-    description: catalogue.localize(
-      product.shortDescription,
-      locale as AppLocale,
-    ),
+    title: seoTitle || t("productMetaTitle", { title }),
+    description:
+      seoDescription ||
+      catalogue.localize(product.shortDescription, locale as AppLocale),
   };
 }
 
@@ -56,8 +63,12 @@ export default async function ProductDetailPage({
   const { locale: localeParam, slug } = await params;
   setRequestLocale(localeParam);
   const locale = (await getLocale()) as AppLocale;
-  const catalogue = getCatalogue();
-  const product = catalogue.getProductBySlug(slug);
+  const resolved = await resolveCatalogSlug("product", slug);
+  if (resolved && resolved !== slug) {
+    redirect(`/${localeParam}/produits/${resolved}`);
+  }
+  const catalogue = await getCatalogue();
+  const product = catalogue.getProductBySlug(resolved ?? slug);
   if (!product) notFound();
 
   const t = await getTranslations("detail");
@@ -69,8 +80,18 @@ export default async function ProductDetailPage({
   const title = catalogue.localize(product.title, locale);
   const description = catalogue.localize(product.shortDescription, locale);
   const categoryLabel =
-    product.category === "body" ? t("categoryBody") : t("categoryHair");
-  const copy = getProductDetailCopy(product);
+    catalogue.listCategories().find((category) => category.slug === product.category)
+      ?.name[locale] ?? product.category;
+  const detail = catalogue.detailFor(product.id);
+  const copy = {
+    about: detail?.about,
+    texture: detail?.texture,
+    usage: detail?.usage,
+    story: detail?.story
+      ? { ...detail.story, mediaRole: "contents" as const }
+      : undefined,
+    complements: catalogue.complementsFor(product.id),
+  };
   const containingPacks = catalogue.packsContaining(product.id);
   const offers = await getStorefrontOfferMap();
   const offer = await getStorefrontOffer(product.id);
@@ -180,15 +201,7 @@ export default async function ProductDetailPage({
               }}
             />
           </div>
-          <a
-            href={whatsappHref(waPrefill)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm text-muted no-underline hover:text-brand"
-          >
-            <MessageCircle className="size-4" strokeWidth={1.6} aria-hidden />
-            {t("whatsappHelp")}
-          </a>
+          <WhatsAppHelp label={t("whatsappHelp")} prefill={waPrefill} />
           <div className="mt-6">
             <ProductAccordions items={accordionItems} />
           </div>
@@ -211,11 +224,19 @@ export default async function ProductDetailPage({
               pack,
               title: catalogue.localize(pack.publicTitle, locale),
               summary:
-                pack.id === "bridal-pack"
-                  ? tCoffrets("countBridal")
-                  : pack.id === "hammam-pack"
-                    ? tCoffrets("countHammam")
-                    : tCoffrets("countHair"),
+                (pack.giftIds?.length ?? 0) > 0
+                  ? tCoffrets("pieceCountGift", {
+                      count: pack.componentIds.reduce(
+                        (sum, id) => sum + (pack.componentQuantities?.[id] ?? 1),
+                        0,
+                      ),
+                    })
+                  : tCoffrets("pieceCount", {
+                      count: pack.componentIds.reduce(
+                        (sum, id) => sum + (pack.componentQuantities?.[id] ?? 1),
+                        0,
+                      ),
+                    }),
               priceMinor: displayPrice(offers, pack.id),
               media:
                 catalogue.getPrimaryMedia(pack, ["closed", "open"]) ??

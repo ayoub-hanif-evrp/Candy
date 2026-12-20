@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumbs } from "@/components/storefront/Breadcrumbs";
-import {
-  CatalogueToolbar,
-  type CatalogueFilterType,
-} from "@/components/storefront/CatalogueToolbar";
+import { CatalogueToolbar } from "@/components/storefront/CatalogueToolbar";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -21,6 +18,8 @@ import {
   parseCatalogueType,
 } from "@/lib/catalogue-query";
 import { buttonClassName } from "@/components/ui/Button";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -52,7 +51,8 @@ export default async function BoutiquePage({
   const t = await getTranslations("shop");
   const tBreadcrumbs = await getTranslations("breadcrumbs");
   const tProduct = await getTranslations("product");
-  const catalogue = getCatalogue();
+  const tFilters = await getTranslations("filters");
+  const catalogue = await getCatalogue();
   const offers = await getStorefrontOfferMap();
 
   let items = catalogue.filterCatalogue(filterFromType(type));
@@ -83,9 +83,17 @@ export default async function BoutiquePage({
         </div>
 
         <CatalogueToolbar
-          type={type as CatalogueFilterType}
+          type={type}
           query={query}
           resultCount={items.length}
+          filters={[
+            { id: "all", label: tFilters("all") },
+            { id: "packs", label: tFilters("packs") },
+            ...catalogue.listCategories().map((category) => ({
+              id: category.slug,
+              label: category.name[locale],
+            })),
+          ]}
         />
 
         {items.length === 0 ? (

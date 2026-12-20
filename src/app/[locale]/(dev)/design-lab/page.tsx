@@ -43,7 +43,7 @@ export default async function DesignLabPage({
   setRequestLocale(localeParam);
   const locale = (await getLocale()) as AppLocale;
   const t = await getTranslations();
-  const catalogue = getCatalogue();
+  const catalogue = await getCatalogue();
   const collection = catalogue.listCollections()[0];
   const pack = catalogue.listPacks()[0];
   const product = catalogue.listProducts()[0];

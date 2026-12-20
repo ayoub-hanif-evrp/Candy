@@ -38,7 +38,7 @@ export async function buildQuote(
 
   const stock = await getStockMap();
   const quoteLines = [];
-  const paired = [];
+  const paired: { quantity: number; offer: (typeof offers)[number] }[] = [];
 
   for (let i = 0; i < input.lines.length; i++) {
     const line = input.lines[i];
@@ -124,10 +124,11 @@ export async function buildQuote(
   }
   const totalMinor = subtotalMinor + shippingMinor;
   const fingerprint = hashFingerprint({
-    lines: quoteLines.map((l) => ({
+    lines: quoteLines.map((l, index) => ({
       id: l.id,
       qty: l.quantity,
       unit: l.unitPriceMinor,
+      recipe: paired[index]?.offer.recipeKey ?? "",
     })),
     shippingMinor,
     zoneKey,

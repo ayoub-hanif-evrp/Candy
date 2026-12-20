@@ -48,6 +48,9 @@ export function ProductImage({
         priority={priority}
         sizes={sizes}
         className={cn("object-contain object-center", imgClassName)}
+        style={{
+          objectPosition: `${Math.round((media.focalX ?? 0.5) * 100)}% ${Math.round((media.focalY ?? 0.5) * 100)}%`,
+        }}
       />
     </div>
   );

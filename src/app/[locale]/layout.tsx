@@ -65,10 +65,22 @@ export default async function LocaleLayout({
   const messages = await getMessages();
   const dir = getDirection(locale as AppLocale);
   const t = await getTranslations({ locale, namespace: "a11y" });
-  const catalogue = getCatalogue();
+  const catalogue = await getCatalogue();
   const knownIds = [
     ...catalogue.listProducts().map((p) => p.id),
     ...catalogue.listPacks().map((p) => p.id),
+  ];
+  const navT = await getTranslations({ locale, namespace: "nav" });
+  const navLinks = [
+    { href: "/coffrets", label: navT("boxes") },
+    ...catalogue
+      .listCollections()
+      .filter((collection) => collection.navVisible !== false)
+      .map((collection) => ({
+        href: collection.href,
+        label: catalogue.localize(collection.title, locale as AppLocale),
+      })),
+    { href: "/boutique", label: navT("shop") },
   ];
 
   return (
@@ -86,7 +98,7 @@ export default async function LocaleLayout({
             >
               {t("skip")}
             </a>
-            <SiteHeader />
+            <SiteHeader navLinks={navLinks} />
             <main id="main" className="pb-16 md:pb-8">
               {children}
             </main>

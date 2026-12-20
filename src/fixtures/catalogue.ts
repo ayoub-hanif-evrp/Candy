@@ -11,7 +11,8 @@ export type LocalizedString = {
   ar: string;
 };
 
-export type ProductCategory = "body" | "hair";
+/** Category slug. Existing values remain `body` and `hair`; new slugs are allowed. */
+export type ProductCategory = string;
 
 export type MediaRole =
   | "primary"
@@ -34,6 +35,8 @@ export type CatalogueMedia = {
   height: number;
   alt: LocalizedString;
   sourcePath: string;
+  focalX?: number;
+  focalY?: number;
 };
 
 export type ProductFixture = {
@@ -43,11 +46,15 @@ export type ProductFixture = {
   title: LocalizedString;
   shortDescription: LocalizedString;
   category: ProductCategory;
+  /** All assigned category slugs. Primary remains `category`. */
+  categorySlugs?: string[];
   sourceFolder: string;
   /** Integer centimes MAD — omit when unconfirmed. */
   priceMinor?: number;
   availability: FixtureAvailability;
   media: CatalogueMedia[];
+  seoTitle?: LocalizedString;
+  seoDescription?: LocalizedString;
 };
 
 export type PackFixture = {
@@ -61,16 +68,21 @@ export type PackFixture = {
   sourceFolder: string;
   /** Canonical product IDs in founder recipe order. */
   componentIds: string[];
+  /** Units required per component. Missing entries count as 1. */
+  componentQuantities?: Record<string, number>;
   /** Non-saleable gift accessories (e.g. kessa-glove). */
   giftIds?: string[];
+  giftQuantities?: Record<string, number>;
   priceMinor?: number;
   availability: FixtureAvailability;
   accent: "berry" | "blush" | "sage";
   media: CatalogueMedia[];
+  seoTitle?: LocalizedString;
+  seoDescription?: LocalizedString;
 };
 
 export type AccessoryFixture = {
-  id: "kessa-glove";
+  id: string;
   kind: "accessory";
   title: LocalizedString;
   shortDescription: LocalizedString;
@@ -83,9 +95,11 @@ export type CollectionFixture = {
   title: LocalizedString;
   shortDescription: LocalizedString;
   accent: "berry" | "terracotta" | "sage" | "blush";
-  /** Pack id this collection tile represents. */
+  /** Optional featured pack. A collection can exist without a pack. */
   packId: string;
   href: string;
+  itemIds?: string[];
+  navVisible?: boolean;
 };
 
 function media(
@@ -110,7 +124,7 @@ function media(
   };
 }
 
-export const accessories: AccessoryFixture[] = [
+export const accessories: Array<AccessoryFixture & { id: "kessa-glove" }> = [
   {
     id: "kessa-glove",
     kind: "accessory",

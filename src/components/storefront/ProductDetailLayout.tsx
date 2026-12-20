@@ -24,7 +24,7 @@ export function ProductDetailLayout({
       <Container className="pb-12 pt-3 md:pb-16 md:pt-6">
         <div className="mb-4 md:mb-8">{breadcrumbs}</div>
         <div
-          className="grid items-start gap-5 lg:grid-cols-[minmax(0,24.5rem)_minmax(0,1fr)] lg:gap-12 xl:gap-14"
+          className="grid items-start gap-5 lg:grid-cols-[minmax(0,32.5rem)_minmax(0,35rem)] lg:justify-center lg:gap-12 xl:gap-16"
           dir="ltr"
         >
           <div className="min-w-0">{gallery}</div>

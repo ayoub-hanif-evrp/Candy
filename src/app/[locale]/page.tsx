@@ -1,6 +1,8 @@
 import { setRequestLocale } from "next-intl/server";
 import { HomePreview } from "@/components/storefront/HomePreview";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage({
   params,
 }: {

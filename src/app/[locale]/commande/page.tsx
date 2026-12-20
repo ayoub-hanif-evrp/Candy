@@ -15,7 +15,7 @@ export default async function CommandePage({
   setRequestLocale(localeParam);
   const locale = (await getLocale()) as AppLocale;
   const t = await getTranslations("checkout");
-  const catalogue = getCatalogue();
+  const catalogue = await getCatalogue();
 
   const lineTitles: Record<string, string> = {};
   for (const product of catalogue.listProducts()) {

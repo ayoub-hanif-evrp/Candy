@@ -5,16 +5,17 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 
-export type CatalogueFilterType = "all" | "packs" | "hair" | "body";
+export type CatalogueFilterType = string;
 
 type CatalogueToolbarProps = {
   type: CatalogueFilterType;
   query: string;
   resultCount: number;
+  filters?: { id: string; label: string }[];
   className?: string;
 };
 
-const FILTERS: CatalogueFilterType[] = ["all", "packs", "hair", "body"];
+const DEFAULT_FILTERS = ["all", "packs"];
 
 function SearchDraft({
   query,
@@ -81,8 +82,17 @@ export function CatalogueToolbar({
   type,
   query,
   resultCount,
+  filters,
   className,
 }: CatalogueToolbarProps) {
+  const filterOptions =
+    filters ??
+    DEFAULT_FILTERS.map((id) => ({
+      id,
+      label: id,
+    }));
+  const visibleFilters = filterOptions.slice(0, 6);
+  const overflowFilters = filterOptions.slice(6);
   const t = useTranslations("filters");
   const router = useRouter();
   const pathname = usePathname();
@@ -106,11 +116,11 @@ export function CatalogueToolbar({
         role="group"
         aria-label={t("groupLabel")}
       >
-        {FILTERS.map((value) => {
-          const selected = type === value;
+        {visibleFilters.map((filter) => {
+          const selected = type === filter.id;
           return (
             <button
-              key={value}
+              key={filter.id}
               type="button"
               aria-pressed={selected}
               className={cn(
@@ -119,12 +129,32 @@ export function CatalogueToolbar({
                   ? "bg-brand text-surface"
                   : "bg-surface text-espresso hairline hover:bg-blush/40",
               )}
-              onClick={() => pushParams(value, query)}
+              onClick={() => pushParams(filter.id, query)}
             >
-              {t(value)}
+              {filters ? filter.label : t(filter.id)}
             </button>
           );
         })}
+        {overflowFilters.length > 0 ? (
+          <details className="relative">
+            <summary className="min-h-10 cursor-pointer list-none rounded-[var(--radius-sm)] bg-surface px-3 text-sm font-medium hairline md:min-h-11 md:px-4">
+              {t("more")}
+            </summary>
+            <div className="absolute z-20 mt-2 flex min-w-48 flex-col gap-1 rounded-[var(--radius-md)] bg-surface p-2 shadow-[var(--shadow-soft)]">
+              {overflowFilters.map((filter) => (
+                <button
+                  key={filter.id}
+                  type="button"
+                  aria-pressed={type === filter.id}
+                  className="min-h-10 rounded-[var(--radius-sm)] px-3 text-start text-sm hover:bg-blush/40"
+                  onClick={() => pushParams(filter.id, query)}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+          </details>
+        ) : null}
       </div>
 
       <SearchDraft

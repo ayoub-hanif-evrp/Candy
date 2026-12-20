@@ -12,6 +12,24 @@ enum ItemKind {
   pack
 }
 
+enum CatalogKind {
+  product
+  pack
+  accessory
+}
+
+enum CatalogLifecycle {
+  draft
+  published
+  archived
+}
+
+enum RevisionStatus {
+  draft
+  published
+  superseded
+}
+
 enum OrderStatus {
   PENDING_CONFIRMATION
   CONFIRMED
@@ -176,4 +194,249 @@ model AdminUser {
   role         AdminRole @default(operator)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+}
+
+/// Stable catalogue identity. Prices stay on CatalogueCommercial.
+model CatalogItem {
+  id                   String           @id
+  kind                 CatalogKind
+  sku                  String           @unique
+  slug                 String
+  lifecycle            CatalogLifecycle @default(draft)
+  version              Int              @default(1)
+  sortOrder            Int              @default(0)
+  featured             Boolean          @default(false)
+  publishedRevisionId  String?
+  draftRevisionId      String?
+  draftPriceMinor      Int?
+  draftOrderable       Boolean?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  revisions            CatalogRevision[]
+  categories           ItemCategory[]
+  complementsFrom      ItemComplement[] @relation("ComplementSource")
+  complementsTo        ItemComplement[] @relation("ComplementTarget")
+  aliases              SlugAlias[]
+  collectionEntries    CollectionEntry[]
+
+  @@unique([kind, slug])
+  @@index([kind, lifecycle, sortOrder])
+  @@index([slug])
+}
+
+model CatalogRevision {
+  id             String        @id @default(cuid())
+  itemId         String
+  item           CatalogItem   @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  revisionNumber Int
+  status         RevisionStatus @default(draft)
+  slug           String
+  accent         String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  publishedAt    DateTime?
+  translations   CatalogTranslation[]
+  media          CatalogMediaLink[]
+  components     PackComponent[]
+
+  @@unique([itemId, revisionNumber])
+  @@index([itemId, status])
+}
+
+model CatalogTranslation {
+  id                String             @id @default(cuid())
+  revisionId        String
+  revision          CatalogRevision    @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  locale            String
+  name              String
+  publicName        String?
+  shortDescription  String             @default("")
+  details           String             @default("")
+  texture           String             @default("")
+  composition       String             @default("")
+  usage             String             @default("")
+  storyHeading      String             @default("")
+  storyBody         String             @default("")
+  seoTitle          String             @default("")
+  seoDescription    String             @default("")
+
+  @@unique([revisionId, locale])
+}
+
+model Category {
+  id           String           @id
+  slug         String           @unique
+  lifecycle    CatalogLifecycle @default(published)
+  sortOrder    Int              @default(0)
+  navVisible   Boolean          @default(true)
+  coverAssetId String?
+  coverAsset   MediaAsset?      @relation(fields: [coverAssetId], references: [id], onDelete: SetNull)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  translations CategoryTranslation[]
+  items        ItemCategory[]
+
+  @@index([lifecycle, sortOrder])
+}
+
+model CategoryTranslation {
+  id               String   @id @default(cuid())
+  categoryId       String
+  category         Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  locale           String
+  name             String
+  description      String   @default("")
+
+  @@unique([categoryId, locale])
+}
+
+model ItemCategory {
+  itemId     String
+  categoryId String
+  isPrimary  Boolean @default(false)
+  sortOrder  Int     @default(0)
+  item       CatalogItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  category   Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@id([itemId, categoryId])
+  @@index([categoryId, sortOrder])
+}
+
+model Collection {
+  id             String           @id
+  slug           String           @unique
+  lifecycle      CatalogLifecycle @default(published)
+  sortOrder      Int              @default(0)
+  navVisible     Boolean          @default(true)
+  featuredPackId String?
+  coverAssetId   String?
+  accent         String?
+  coverAsset     MediaAsset?      @relation(fields: [coverAssetId], references: [id], onDelete: SetNull)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  translations   CollectionTranslation[]
+  entries        CollectionEntry[]
+
+  @@index([lifecycle, sortOrder])
+}
+
+model CollectionTranslation {
+  id           String     @id @default(cuid())
+  collectionId String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  locale       String
+  name         String
+  description  String     @default("")
+
+  @@unique([collectionId, locale])
+}
+
+model CollectionEntry {
+  collectionId String
+  itemId       String
+  sortOrder    Int        @default(0)
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  item         CatalogItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@id([collectionId, itemId])
+  @@index([collectionId, sortOrder])
+}
+
+model ItemComplement {
+  itemId       String
+  complementId String
+  sortOrder    Int         @default(0)
+  item         CatalogItem @relation("ComplementSource", fields: [itemId], references: [id], onDelete: Cascade)
+  complement   CatalogItem @relation("ComplementTarget", fields: [complementId], references: [id], onDelete: Restrict)
+
+  @@id([itemId, complementId])
+}
+
+model MediaAsset {
+  id           String   @id @default(cuid())
+  storage      String
+  originalKey  String   @unique
+  publicPath   String
+  thumbPath    String
+  width        Int
+  height       Int
+  format       String
+  byteSize     Int
+  variantsJson String   @default("[]")
+  createdAt    DateTime @default(now())
+  links        CatalogMediaLink[]
+  categories   Category[]
+  collections  Collection[]
+
+  @@index([createdAt])
+}
+
+model CatalogMediaLink {
+  id         String            @id @default(cuid())
+  revisionId String
+  assetId    String
+  role       String
+  position   Int               @default(0)
+  isCover    Boolean           @default(false)
+  isHover    Boolean           @default(false)
+  focalX     Float             @default(0.5)
+  focalY     Float             @default(0.5)
+  altFr      String            @default("")
+  altAr      String            @default("")
+  revision   CatalogRevision   @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  asset      MediaAsset        @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  @@index([revisionId, position])
+  @@index([assetId])
+}
+
+model PackComponent {
+  id          String           @id @default(cuid())
+  revisionId  String
+  stockUnitId String
+  quantity    Int
+  position    Int              @default(0)
+  isGift      Boolean          @default(false)
+  revision    CatalogRevision  @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+
+  @@unique([revisionId, stockUnitId])
+  @@index([stockUnitId])
+}
+
+model SlugAlias {
+  id     String      @id @default(cuid())
+  kind   CatalogKind
+  slug   String
+  itemId String
+  item   CatalogItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([kind, slug])
+  @@index([itemId])
+}
+
+model HomepageConfig {
+  id                      Int      @id @default(1)
+  heroPublicPath          String?
+  headingFr               String   @default("")
+  headingAr               String   @default("")
+  ctaHref                 String   @default("/boutique")
+  sectionOrderJson        String   @default("[\"hero\",\"packs\",\"products\",\"story\"]")
+  featuredProductIdsJson  String   @default("[]")
+  featuredPackIdsJson     String   @default("[]")
+  featuredCategoryIdsJson String   @default("[]")
+  updatedAt               DateTime @updatedAt
+}
+
+model AuditLog {
+  id            String   @id @default(cuid())
+  actorId       String?
+  action        String
+  entityType    String
+  entityId      String
+  summary       String
+  changedFields String   @default("{}")
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
 }

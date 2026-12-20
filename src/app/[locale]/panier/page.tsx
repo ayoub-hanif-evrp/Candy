@@ -11,7 +11,7 @@ export default async function PanierPage({
   const { locale: localeParam } = await params;
   setRequestLocale(localeParam);
   const locale = (await getLocale()) as AppLocale;
-  const catalogue = getCatalogue();
+  const catalogue = await getCatalogue();
 
   const displayLines = [
     ...catalogue.listProducts().map((product) => {

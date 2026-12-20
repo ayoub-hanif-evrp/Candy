@@ -14,8 +14,12 @@ import {
 } from "@/lib/commerce/storefront-offer";
 import { Link } from "@/i18n/navigation";
 
-export function generateStaticParams() {
-  return getCatalogue()
+export const dynamic = "force-dynamic";
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  const catalogue = await getCatalogue();
+  return catalogue
     .listCollections()
     .map((collection) => ({ slug: collection.slug }));
 }
@@ -26,7 +30,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const catalogue = getCatalogue();
+  const catalogue = await getCatalogue();
   const collection = catalogue.getCollectionBySlug(slug);
   if (!collection) return {};
   const t = await getTranslations({ locale, namespace: "detail" });
@@ -48,12 +52,11 @@ export default async function CollectionPage({
   const { locale: localeParam, slug } = await params;
   setRequestLocale(localeParam);
   const locale = (await getLocale()) as AppLocale;
-  const catalogue = getCatalogue();
+  const catalogue = await getCatalogue();
   const collection = catalogue.getCollectionBySlug(slug);
   if (!collection) notFound();
 
-  const pack = catalogue.getPack(collection.packId);
-  if (!pack) notFound();
+  const pack = collection.packId ? catalogue.getPack(collection.packId) : undefined;
 
   const offers = await getStorefrontOfferMap();
   const t = await getTranslations("detail");
@@ -62,23 +65,16 @@ export default async function CollectionPage({
 
   const title = catalogue.localize(collection.title, locale);
   const description = catalogue.localize(collection.shortDescription, locale);
-  const packMedia =
-    catalogue.getPrimaryMedia(pack, ["closed", "open"]) ?? pack.media[0];
-  const packPrice = displayPrice(offers, pack.id);
+  const packMedia = pack
+    ? catalogue.getPrimaryMedia(pack, ["closed", "open"]) ?? pack.media[0]
+    : undefined;
+  const packPrice = pack ? displayPrice(offers, pack.id) : null;
 
-  const packProducts = catalogue.getPackComponents(pack);
-  const relatedProducts =
-    slug === "cheveux"
-      ? catalogue.listProducts().filter((p) => p.category === "hair")
-      : slug === "hammam"
-        ? catalogue.listProducts().filter((p) => p.category === "body")
-        : packProducts;
-
-  const seen = new Set(packProducts.map((p) => p.id));
-  const products = [
-    ...packProducts,
-    ...relatedProducts.filter((p) => !seen.has(p.id)),
-  ];
+  const entryProducts = (collection.itemIds ?? [])
+    .map((id) => catalogue.getProduct(id))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const packProducts = pack ? catalogue.getPackComponents(pack) : [];
+  const products = entryProducts.length > 0 ? entryProducts : packProducts;
 
   const otherCollections = catalogue
     .listCollections()
@@ -102,6 +98,7 @@ export default async function CollectionPage({
           <p className="text-base text-muted text-pretty">{description}</p>
         </div>
 
+        {pack ? (
         <section className="grid items-center gap-6 border-y border-border py-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-8 md:py-8">
           <Link
             href={`/coffrets/${pack.slug}`}
@@ -145,6 +142,7 @@ export default async function CollectionPage({
             </div>
           </div>
         </section>
+        ) : null}
 
         <section className="space-y-6">
           <h2 className="heading-section text-espresso">

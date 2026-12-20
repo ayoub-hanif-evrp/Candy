@@ -40,6 +40,7 @@ export function CartPageClient({
   const activeLines = cart.lines
     .map((line) => ({ line, meta: byId.get(line.id) }))
     .filter((entry) => entry.meta);
+  const staleLines = cart.lines.filter((line) => !byId.has(line.id));
 
   const linesKey = cart.lines
     .map((line) => `${line.id}:${line.quantity}`)
@@ -100,7 +101,7 @@ export function CartPageClient({
     );
   }
 
-  if (activeLines.length === 0) {
+  if (activeLines.length === 0 && staleLines.length === 0) {
     return (
       <Container className="space-y-6 py-16">
         <h1 className="heading-page text-espresso">{t("emptyTitle")}</h1>
@@ -118,6 +119,27 @@ export function CartPageClient({
         <h1 className="heading-page text-espresso">{t("title")}</h1>
         <p className="text-sm text-muted">{t("codOnly")}</p>
       </div>
+
+      {staleLines.length > 0 ? (
+        <div className="rounded-[var(--radius-md)] border border-border bg-ivory p-4">
+          <p className="font-medium text-espresso">{t("staleTitle")}</p>
+          <p className="mt-1 text-sm text-muted">{t("staleBody")}</p>
+          <ul className="mt-3 space-y-2">
+            {staleLines.map((line) => (
+              <li key={line.id} className="flex items-center justify-between gap-3 text-sm">
+                <span>{line.id}</span>
+                <button
+                  type="button"
+                  className="text-brand"
+                  onClick={() => removeItem(line.id)}
+                >
+                  {t("remove")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
         <ul className="divide-y divide-border border-y border-border">
@@ -218,12 +240,16 @@ export function CartPageClient({
             <p className="text-sm text-error">{quoteError}</p>
           ) : null}
           <div className="flex flex-col gap-3">
-            <Link
-              href="/commande"
-              className={buttonClassName("primary", "no-underline w-full")}
-            >
-              {t("checkout")}
-            </Link>
+            {staleLines.length > 0 ? (
+              <p className="text-sm text-error">{t("staleBody")}</p>
+            ) : (
+              <Link
+                href="/commande"
+                className={buttonClassName("primary", "no-underline w-full")}
+              >
+                {t("checkout")}
+              </Link>
+            )}
             <Link
               href="/boutique"
               className={buttonClassName("secondary", "no-underline w-full")}

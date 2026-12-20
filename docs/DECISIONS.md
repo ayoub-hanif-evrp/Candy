@@ -28,7 +28,9 @@ Record of provisional choices. Founder review may override; update this file whe
 | **P05/P06 commerce** | Guest COD cart `/panier` + `/commande`; Prisma/SQLite; Auth.js admin; order mode gated |
 | **Inventory** | Pending does not reserve; confirm reserves atomically; dispatch consumes; inspection restock |
 | **Prices** | DB commercial overlay only on the storefront; fixtures omit `priceMinor`; test seed prices only when `CANDY_ORDER_MODE=test` |
-| **Catalogue** | 7 products + 3 packs per Prompt 02 §5.2; no fragrance; no invented prices |
+| **Catalogue** | Runtime catalogue is database-driven after import; fixtures remain migration/test input only |
+| **Admin** | Scoped workspace at `/admin` with catalogue, media, orders, stock and COD screens |
+| **Media** | Bundled photographs stay readable; new uploads live in `storage/media` outside the build |
 | **Hair pack public name** | `Coffret Rituel cheveux` / `باك العناية بالشعر` (neutral) — internal folder remains `باك تساقط الشعر` |
 | **Sqala spelling** | Catalogue uses **السقلة البيضاء** pending founder confirmation vs الصقلة |
 

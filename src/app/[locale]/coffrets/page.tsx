@@ -5,7 +5,8 @@ import { ProductCard } from "@/components/storefront/ProductCard";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { AppLocale } from "@/i18n/routing";
-import { getCatalogue } from "@/lib/catalogue";
+import { getCatalogue, packPieceCount } from "@/lib/catalogue";
+import type { PackFixture } from "@/fixtures/catalogue";
 import {
   displayPrice,
   getStorefrontOfferMap,
@@ -25,12 +26,13 @@ export async function generateMetadata({
 }
 
 function packCountLabel(
-  packId: string,
+  pack: PackFixture,
   t: Awaited<ReturnType<typeof getTranslations>>,
 ) {
-  if (packId === "hammam-pack") return t("countHammam");
-  if (packId === "bridal-pack") return t("countBridal");
-  return t("countHair");
+  const count = packPieceCount(pack);
+  return (pack.giftIds?.length ?? 0) > 0
+    ? t("pieceCountGift", { count })
+    : t("pieceCount", { count });
 }
 
 export default async function CoffretsPage({
@@ -44,7 +46,7 @@ export default async function CoffretsPage({
   const t = await getTranslations("coffrets");
   const tBreadcrumbs = await getTranslations("breadcrumbs");
   const tProduct = await getTranslations("product");
-  const catalogue = getCatalogue();
+  const catalogue = await getCatalogue();
   const offers = await getStorefrontOfferMap();
   const packs = catalogue.listPacks();
 
@@ -82,7 +84,7 @@ export default async function CoffretsPage({
                 media={media}
                 hoverMedia={catalogue.getHoverMedia(pack)}
                 href={`/coffrets/${pack.slug}`}
-                meta={packCountLabel(pack.id, t)}
+                meta={packCountLabel(pack, t)}
                 ctaLabel={tProduct("view")}
               />
             );

@@ -17,6 +17,9 @@
     "assets:validate": "node scripts/validate-assets.mjs",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
+    "db:seed:demo": "tsx prisma/seed-demo.ts",
+    "db:import-catalog": "tsx scripts/import-catalog.ts",
+    "db:import-catalog:dry": "tsx scripts/import-catalog.ts --dry-run",
     "db:reset": "prisma migrate reset --force"
   },
   "prisma": {
@@ -32,6 +35,7 @@
     "next-intl": "^4.6.1",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -83,18 +83,20 @@ export function clearCart(): CartState {
   return emptyCart();
 }
 
-/** Drop lines whose ids are not in the known catalogue set. */
+/** Keep unavailable lines so the cart can explain them instead of dropping silently. */
 export function purgeStaleLines(
   cart: CartState,
   knownIds: ReadonlySet<string>,
 ): CartState {
-  const lines = cart.lines.filter((line) => knownIds.has(line.id));
-  if (lines.length === cart.lines.length) return cart;
-  return {
-    version: CART_SCHEMA_VERSION,
-    lines,
-    updatedAt: new Date().toISOString(),
-  };
+  void knownIds;
+  return cart;
+}
+
+export function staleLineIds(
+  cart: CartState,
+  knownIds: ReadonlySet<string>,
+): string[] {
+  return cart.lines.filter((line) => !knownIds.has(line.id)).map((line) => line.id);
 }
 
 export function parseCart(raw: unknown): CartState | null {

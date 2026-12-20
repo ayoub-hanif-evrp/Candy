@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { setRequestLocale, getTranslations } from "next-intl/server";
 import { requireAdmin } from "@/lib/admin/authz";
 import { prisma } from "@/lib/db";
 import { formatMad } from "@/lib/money";
@@ -7,9 +7,14 @@ import type { AppLocale } from "@/i18n/routing";
 import {
   transitionOrderAction,
   updateCodAction,
+  updateCourierAction,
 } from "@/app/[locale]/admin/actions";
 import { canTransition } from "@/lib/commerce/order-transitions";
 import type { OrderStatus } from "@prisma/client";
+import { Link } from "@/i18n/navigation";
+import { formatAdminDate } from "@/lib/admin/time";
+import { auth } from "@/auth";
+import { whatsappHref } from "@/config/site";
 
 const NEXT_ACTIONS: Partial<Record<OrderStatus, OrderStatus[]>> = {
   PENDING_CONFIRMATION: ["CONFIRMED", "CANCELLED"],
@@ -30,6 +35,8 @@ export default async function AdminOrderDetailPage({
   setRequestLocale(localeParam);
   await requireAdmin(localeParam);
   const locale = localeParam as AppLocale;
+  const t = await getTranslations("admin");
+  const session = await auth();
 
   const order = await prisma.order.findUnique({
     where: { id },
@@ -47,103 +54,127 @@ export default async function AdminOrderDetailPage({
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <p className="text-xs uppercase tracking-[0.14em] text-muted">
-          {order.status}
-        </p>
+        <p className="text-sm text-muted">{t(`orderStatus.${order.status}`)}</p>
         <h1 className="font-display text-3xl">{order.publicRef}</h1>
         <p className="text-sm text-muted">
-          {order.createdAt.toISOString()} · mode {order.orderMode}
+          {formatAdminDate(order.createdAt, locale)} · {order.orderMode}
         </p>
+        <div className="flex flex-wrap gap-3 text-sm">
+          <Link href={`/admin/orders/${order.id}/print`}>{t("printSlip")}</Link>
+          <a href={`tel:${order.phoneE164}`}>{t("contactCustomer")}</a>
+          <a
+            href={whatsappHref(`${order.publicRef}`)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            WhatsApp
+          </a>
+        </div>
       </div>
 
       <section className="grid gap-6 md:grid-cols-2">
-        <div className="space-y-2 rounded-[var(--radius-md)] bg-surface p-4 hairline">
-          <h2 className="font-display text-xl">Customer</h2>
+        <div className="space-y-2 rounded-[0.75rem] bg-surface p-4 hairline">
+          <h2 className="text-lg font-medium">{t("customer")}</h2>
           <p>{order.customerName}</p>
           <p className="tabular-nums">{order.phoneE164}</p>
-          <p>
-            {locale === "ar" ? order.zoneLabelAr : order.zoneLabelFr}
-          </p>
+          <p>{locale === "ar" ? order.zoneLabelAr : order.zoneLabelFr}</p>
           <p className="text-sm text-pretty">{order.address}</p>
           {order.note ? <p className="text-sm text-muted">{order.note}</p> : null}
-        </div>
-        <div className="space-y-2 rounded-[var(--radius-md)] bg-surface p-4 hairline">
-          <h2 className="font-display text-xl">COD</h2>
-          <p className="text-2xl font-semibold text-brand tabular-nums">
-            {formatMad(order.totalMinor, locale)}
-          </p>
-          <p className="text-sm">
-            Subtotal {formatMad(order.subtotalMinor, locale)} · Shipping{" "}
-            {formatMad(order.shippingMinor, locale)}
-          </p>
-          <p className="text-sm">Settlement: {order.codStatus}</p>
-          <form action={updateCodAction} className="mt-3 space-y-2 text-sm">
+          <form action={updateCourierAction} className="mt-3 flex gap-2">
             <input type="hidden" name="orderId" value={order.id} />
             <input type="hidden" name="locale" value={localeParam} />
-            <select
-              name="codStatus"
-              defaultValue={order.codStatus}
-              className="w-full rounded border border-border bg-canvas px-2 py-2"
-            >
-              <option value="NOT_COLLECTED">Not collected</option>
-              <option value="REPORTED_COLLECTED">Reported collected</option>
-              <option value="REMITTED">Remitted</option>
-              <option value="DISCREPANCY">Discrepancy</option>
-            </select>
             <input
-              name="collectedMinor"
-              type="number"
-              placeholder="Collected centimes"
-              defaultValue={order.codCollectedMinor ?? ""}
-              className="w-full rounded border border-border bg-canvas px-2 py-2"
+              name="courierRef"
+              defaultValue={order.courierRef ?? ""}
+              placeholder={t("courierRef")}
+              className="flex-1 rounded border border-border px-2 py-2 text-sm"
             />
-            <input
-              name="codNote"
-              placeholder="Note"
-              defaultValue={order.codNote ?? ""}
-              className="w-full rounded border border-border bg-canvas px-2 py-2"
-            />
-            <button
-              type="submit"
-              className="rounded bg-brand px-3 py-2 text-surface"
-            >
-              Update COD
-            </button>
+            <button className="rounded bg-brand px-3 py-2 text-sm text-surface">{t("save")}</button>
           </form>
+        </div>
+        <div className="space-y-2 rounded-[0.75rem] bg-surface p-4 hairline">
+          <h2 className="text-lg font-medium">{t("codStatus")}</h2>
+          <p className="text-2xl font-semibold tabular-nums text-brand">
+            {formatMad(order.totalMinor, locale)}
+          </p>
+          <p className="text-sm">{t(`codStatuses.${order.codStatus}`)}</p>
+          {session?.user.role === "owner" ? (
+            <form action={updateCodAction} className="mt-3 space-y-2 text-sm">
+              <input type="hidden" name="orderId" value={order.id} />
+              <input type="hidden" name="locale" value={localeParam} />
+              <select
+                name="codStatus"
+                defaultValue={order.codStatus}
+                className="w-full rounded border border-border bg-ivory px-2 py-2"
+              >
+                <option value="NOT_COLLECTED">{t("codStatuses.NOT_COLLECTED")}</option>
+                <option value="REPORTED_COLLECTED">{t("codStatuses.REPORTED_COLLECTED")}</option>
+                <option value="REMITTED">{t("codStatuses.REMITTED")}</option>
+                <option value="DISCREPANCY">{t("codStatuses.DISCREPANCY")}</option>
+              </select>
+              <input
+                name="collectedDh"
+                placeholder={t("collected")}
+                defaultValue={
+                  order.codCollectedMinor != null ? String(order.codCollectedMinor / 100) : ""
+                }
+                className="w-full rounded border border-border bg-ivory px-2 py-2"
+              />
+              <input
+                name="remittedDh"
+                placeholder={t("remitted")}
+                defaultValue={
+                  order.codRemittedMinor != null ? String(order.codRemittedMinor / 100) : ""
+                }
+                className="w-full rounded border border-border bg-ivory px-2 py-2"
+              />
+              <input
+                name="feeDh"
+                placeholder={t("fees")}
+                defaultValue={order.codFeeMinor != null ? String(order.codFeeMinor / 100) : ""}
+                className="w-full rounded border border-border bg-ivory px-2 py-2"
+              />
+              <input
+                name="codNote"
+                placeholder={t("note")}
+                defaultValue={order.codNote ?? ""}
+                className="w-full rounded border border-border bg-ivory px-2 py-2"
+              />
+              <button className="rounded bg-brand px-3 py-2 text-surface">{t("save")}</button>
+            </form>
+          ) : (
+            <p className="text-sm text-muted">{t("ownerOnly")}</p>
+          )}
         </div>
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl">Lines & packing checklist</h2>
+        <h2 className="text-lg font-medium">{t("packing")}</h2>
         <ul className="space-y-3">
           {order.lines.map((line) => {
             const components = JSON.parse(line.componentsJson) as {
               componentIds: string[];
               giftIds: string[];
+              componentQuantities?: Record<string, number>;
+              giftQuantities?: Record<string, number>;
             };
             return (
-              <li
-                key={line.id}
-                className="rounded-[var(--radius-md)] bg-surface p-4 hairline"
-              >
+              <li key={line.id} className="rounded-[0.75rem] bg-surface p-4 hairline">
                 <div className="flex justify-between gap-3">
                   <span className="font-medium">
-                    {locale === "ar" ? line.titleAr : line.titleFr} ×{" "}
-                    {line.quantity}
+                    {locale === "ar" ? line.titleAr : line.titleFr} × {line.quantity}
                   </span>
-                  <span className="tabular-nums">
-                    {formatMad(line.lineTotalMinor, locale)}
-                  </span>
+                  <span className="tabular-nums">{formatMad(line.lineTotalMinor, locale)}</span>
                 </div>
                 <ul className="mt-2 list-disc ps-5 text-sm text-muted">
                   {components.componentIds.map((cid) => (
                     <li key={cid}>
-                      {cid} × {line.quantity}
+                      {cid} × {(components.componentQuantities?.[cid] ?? 1) * line.quantity}
                     </li>
                   ))}
                   {components.giftIds.map((gid) => (
                     <li key={gid}>
-                      {gid} × {line.quantity} (gift)
+                      {gid} × {(components.giftQuantities?.[gid] ?? 1) * line.quantity} ({t("gift")})
                     </li>
                   ))}
                 </ul>
@@ -155,31 +186,29 @@ export default async function AdminOrderDetailPage({
 
       {next.length > 0 ? (
         <section className="space-y-3">
-          <h2 className="font-display text-xl">Actions</h2>
+          <h2 className="text-lg font-medium">{t("action")}</h2>
           <div className="flex flex-wrap gap-3">
             {next.map((toStatus) => (
-              <form key={toStatus} action={transitionOrderAction}>
+              <form key={toStatus} action={transitionOrderAction} className="space-y-2">
                 <input type="hidden" name="orderId" value={order.id} />
                 <input type="hidden" name="toStatus" value={toStatus} />
                 <input type="hidden" name="locale" value={localeParam} />
-                {(toStatus === "CANCELLED" ||
-                  toStatus === "RETURN_RECEIVED") && (
+                {toStatus === "CANCELLED" || toStatus === "RETURN_RECEIVED" ? (
                   <input
                     name="reason"
                     required
-                    placeholder={
-                      toStatus === "RETURN_RECEIVED"
-                        ? "reason + restock:yes|no"
-                        : "reason"
-                    }
-                    className="me-2 rounded border border-border px-2 py-1 text-sm"
+                    placeholder={t("reason")}
+                    className="rounded border border-border px-2 py-1 text-sm"
                   />
-                )}
-                <button
-                  type="submit"
-                  className="rounded-[var(--radius-sm)] bg-brand px-4 py-2 text-sm text-surface"
-                >
-                  → {toStatus}
+                ) : null}
+                {toStatus === "RETURN_RECEIVED" ? (
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="restock" />
+                    {t("restockYes")}
+                  </label>
+                ) : null}
+                <button className="rounded-[0.5rem] bg-brand px-4 py-2 text-sm text-surface">
+                  {t(`nextAction.${toStatus}`)}
                 </button>
               </form>
             ))}
@@ -188,12 +217,13 @@ export default async function AdminOrderDetailPage({
       ) : null}
 
       <section className="space-y-2">
-        <h2 className="font-display text-xl">History</h2>
+        <h2 className="text-lg font-medium">{t("history")}</h2>
         <ul className="text-sm text-muted">
           {order.history.map((entry) => (
             <li key={entry.id}>
-              {entry.createdAt.toISOString()} · {entry.fromStatus ?? "—"} →{" "}
-              {entry.toStatus}
+              {formatAdminDate(entry.createdAt, locale)} ·{" "}
+              {entry.fromStatus ? t(`orderStatus.${entry.fromStatus}`) : "—"} →{" "}
+              {t(`orderStatus.${entry.toStatus}`)}
               {entry.reason ? ` (${entry.reason})` : ""}
             </li>
           ))}

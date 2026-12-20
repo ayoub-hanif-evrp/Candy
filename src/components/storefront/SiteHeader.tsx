@@ -12,7 +12,11 @@ import { useCart } from "@/components/cart/CartProvider";
 import { whatsappHref } from "@/config/site";
 import { cn } from "@/lib/cn";
 
-export function SiteHeader() {
+export function SiteHeader({
+  navLinks,
+}: {
+  navLinks?: { href: string; label: string }[];
+}) {
   const t = useTranslations("nav");
   const tCart = useTranslations("cart");
   const tAnnounce = useTranslations("announcement");
@@ -71,12 +75,13 @@ export function SiteHeader() {
     return null;
   }
 
-  const links = [
-    { href: "/coffrets", label: t("boxes") },
-    { href: "/collections/hammam", label: t("hammam") },
-    { href: "/collections/cheveux", label: t("hair") },
-    { href: "/boutique", label: t("shop") },
-  ] as const;
+  const links =
+    navLinks && navLinks.length > 0
+      ? navLinks
+      : [
+          { href: "/coffrets", label: t("boxes") },
+          { href: "/boutique", label: t("shop") },
+        ];
 
   return (
     <header className="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md">

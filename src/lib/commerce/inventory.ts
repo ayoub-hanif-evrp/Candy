@@ -24,7 +24,21 @@ export async function getStockMap(): Promise<
   );
 }
 
-/** Pack availability from component floors including gifts. */
+function recipeDemand(offer: CommercialOffer): Map<string, number> {
+  const demand = new Map<string, number>();
+  const add = (id: string, quantity: number) => {
+    demand.set(id, (demand.get(id) ?? 0) + quantity);
+  };
+  for (const unitId of offer.componentIds) {
+    add(unitId, offer.componentQuantities?.[unitId] ?? 1);
+  }
+  for (const unitId of offer.giftIds) {
+    add(unitId, offer.giftQuantities?.[unitId] ?? 1);
+  }
+  return demand;
+}
+
+/** Complete boxes from the scarcest required component, including gifts. */
 export function packAvailability(
   offer: CommercialOffer,
   stock: Map<string, { available: number }>,
@@ -32,12 +46,13 @@ export function packAvailability(
   if (offer.kind !== "pack") {
     return stock.get(offer.id)?.available ?? 0;
   }
+  const demand = recipeDemand(offer);
+  if (demand.size === 0) return 0;
   let min = Number.POSITIVE_INFINITY;
-  const units = [...offer.componentIds, ...offer.giftIds];
-  if (units.length === 0) return 0;
-  for (const unitId of units) {
-    const avail = stock.get(unitId)?.available ?? 0;
-    min = Math.min(min, avail);
+  for (const [unitId, quantity] of demand) {
+    if (quantity < 1) return 0;
+    const available = stock.get(unitId)?.available ?? 0;
+    min = Math.min(min, Math.floor(available / quantity));
   }
   return Number.isFinite(min) ? min : 0;
 }
@@ -123,8 +138,9 @@ export async function reserveForOrder(
   orderId: string,
   demand: Map<string, number>,
   actorId?: string,
+  txClient?: Prisma.TransactionClient,
 ) {
-  return prisma.$transaction(async (tx) => {
+  const run = async (tx: Prisma.TransactionClient) => {
     const ids = [...demand.keys()];
     const units = await tx.stockUnit.findMany({
       where: { id: { in: ids } },
@@ -140,10 +156,15 @@ export async function reserveForOrder(
 
     for (const [id, need] of demand) {
       const unit = byId.get(id)!;
-      await tx.stockUnit.update({
-        where: { id },
-        data: { reserved: unit.reserved + need },
+      const updated = await tx.stockUnit.updateMany({
+        where: {
+          id,
+          reserved: unit.reserved,
+          onHand: { gte: unit.reserved + need },
+        },
+        data: { reserved: { increment: need } },
       });
+      if (updated.count !== 1) throw new Error(`INSUFFICIENT:${id}`);
       await writeMovement(tx, {
         stockUnitId: id,
         deltaOnHand: 0,
@@ -153,23 +174,26 @@ export async function reserveForOrder(
         actorId,
       });
     }
-  });
+  };
+  return txClient ? run(txClient) : prisma.$transaction(run);
 }
 
 export async function releaseReservation(
   orderId: string,
   demand: Map<string, number>,
   actorId?: string,
+  txClient?: Prisma.TransactionClient,
 ) {
-  return prisma.$transaction(async (tx) => {
+  const run = async (tx: Prisma.TransactionClient) => {
     for (const [id, qty] of demand) {
       const unit = await tx.stockUnit.findUnique({ where: { id } });
       if (!unit) continue;
       const nextReserved = Math.max(0, unit.reserved - qty);
-      await tx.stockUnit.update({
-        where: { id },
+      const updated = await tx.stockUnit.updateMany({
+        where: { id, reserved: unit.reserved },
         data: { reserved: nextReserved },
       });
+      if (updated.count !== 1) throw new Error(`RELEASE_FAIL:${id}`);
       await writeMovement(tx, {
         stockUnitId: id,
         deltaOnHand: 0,
@@ -179,7 +203,8 @@ export async function releaseReservation(
         actorId,
       });
     }
-  });
+  };
+  return txClient ? run(txClient) : prisma.$transaction(run);
 }
 
 /** Dispatch: consume reserved + on-hand once. */
@@ -187,21 +212,27 @@ export async function consumeReservation(
   orderId: string,
   demand: Map<string, number>,
   actorId?: string,
+  txClient?: Prisma.TransactionClient,
 ) {
-  return prisma.$transaction(async (tx) => {
+  const run = async (tx: Prisma.TransactionClient) => {
     for (const [id, qty] of demand) {
       const unit = await tx.stockUnit.findUnique({ where: { id } });
       if (!unit) throw new Error(`STOCK_UNIT_MISSING:${id}`);
       if (unit.reserved < qty || unit.onHand < qty) {
         throw new Error(`CONSUME_FAIL:${id}`);
       }
-      await tx.stockUnit.update({
-        where: { id },
+      const updated = await tx.stockUnit.updateMany({
+        where: {
+          id,
+          reserved: { gte: qty },
+          onHand: { gte: qty },
+        },
         data: {
-          reserved: unit.reserved - qty,
-          onHand: unit.onHand - qty,
+          reserved: { decrement: qty },
+          onHand: { decrement: qty },
         },
       });
+      if (updated.count !== 1) throw new Error(`CONSUME_FAIL:${id}`);
       await writeMovement(tx, {
         stockUnitId: id,
         deltaOnHand: -qty,
@@ -211,7 +242,8 @@ export async function consumeReservation(
         actorId,
       });
     }
-  });
+  };
+  return txClient ? run(txClient) : prisma.$transaction(run);
 }
 
 export async function restockAfterInspection(
@@ -219,8 +251,9 @@ export async function restockAfterInspection(
   demand: Map<string, number>,
   actorId?: string,
   note?: string,
+  txClient?: Prisma.TransactionClient,
 ) {
-  return prisma.$transaction(async (tx) => {
+  const run = async (tx: Prisma.TransactionClient) => {
     for (const [id, qty] of demand) {
       const unit = await tx.stockUnit.findUnique({ where: { id } });
       if (!unit) throw new Error(`STOCK_UNIT_MISSING:${id}`);
@@ -238,7 +271,8 @@ export async function restockAfterInspection(
         note,
       });
     }
-  });
+  };
+  return txClient ? run(txClient) : prisma.$transaction(run);
 }
 
 export function demandFromOrderLines(
@@ -254,21 +288,25 @@ export function demandFromOrderLines(
     const snapshot = JSON.parse(line.componentsJson) as {
       componentIds: string[];
       giftIds: string[];
+      componentQuantities?: Record<string, number>;
+      giftQuantities?: Record<string, number>;
     };
     for (const id of snapshot.componentIds) {
-      demand.set(id, (demand.get(id) ?? 0) + line.quantity);
+      const perBox = snapshot.componentQuantities?.[id] ?? 1;
+      demand.set(id, (demand.get(id) ?? 0) + perBox * line.quantity);
     }
     for (const id of snapshot.giftIds) {
-      demand.set(id, (demand.get(id) ?? 0) + line.quantity);
+      const perBox = snapshot.giftQuantities?.[id] ?? 1;
+      demand.set(id, (demand.get(id) ?? 0) + perBox * line.quantity);
     }
   }
   return demand;
 }
 
-export function listStockUnitIds(): string[] {
-  const catalogue = getCatalogue();
+export async function listStockUnitIds(): Promise<string[]> {
+  const catalogue = await getCatalogue();
   return [
-    ...catalogue.listProducts().map((p) => p.id),
-    "kessa-glove",
+    ...catalogue.listProducts().map((product) => product.id),
+    ...catalogue.listAccessories().map((accessory) => accessory.id),
   ];
 }

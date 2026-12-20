@@ -40,7 +40,7 @@ export const getStorefrontOffer = cache(async function getStorefrontOffer(
 
 export const getStorefrontOfferMap = cache(
   async function getStorefrontOfferMap(): Promise<Map<string, StorefrontOffer>> {
-    const catalogue = getCatalogue();
+    const catalogue = await getCatalogue();
     const commercial = await getCommercialMap();
     const map = new Map<string, StorefrontOffer>();
     const ids = [

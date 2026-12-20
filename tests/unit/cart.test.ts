@@ -6,6 +6,7 @@ import {
   removeLine,
   parseCart,
   purgeStaleLines,
+  staleLineIds,
   cartItemCount,
   clampQty,
 } from "@/lib/cart/cart";
@@ -46,9 +47,10 @@ describe("cart", () => {
     expect(ok?.lines[0].quantity).toBe(2);
   });
 
-  it("purges stale catalogue ids", () => {
+  it("keeps stale catalogue ids so the cart can explain them", () => {
     const cart = mergeLine(emptyCart(), "ghost", "product", 1);
     const cleaned = purgeStaleLines(cart, new Set(["naffa"]));
-    expect(cleaned.lines).toHaveLength(0);
+    expect(cleaned.lines).toHaveLength(1);
+    expect(staleLineIds(cleaned, new Set(["naffa"]))).toEqual(["ghost"]);
   });
 });

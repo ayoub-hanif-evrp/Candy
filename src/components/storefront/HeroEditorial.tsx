@@ -8,6 +8,7 @@ type HeroEditorialProps = {
   headline: string;
   description: string;
   primaryCta: string;
+  ctaHref?: string;
   imageAlt: string;
   media: CatalogueMedia;
 };
@@ -18,6 +19,7 @@ export function HeroEditorial({
   headline,
   description,
   primaryCta,
+  ctaHref = "#coffrets",
   imageAlt,
   media,
 }: HeroEditorialProps) {
@@ -49,7 +51,7 @@ export function HeroEditorial({
         {description}
       </p>
       <a
-        href="#coffrets"
+        href={ctaHref}
         className="inline-flex min-h-12 items-center justify-center rounded-[var(--radius-sm)] bg-brand px-6 text-sm font-medium text-surface no-underline transition-colors duration-200 hover:bg-brand-deep"
       >
         {primaryCta}

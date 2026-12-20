@@ -12,7 +12,7 @@ export type Offerability = {
 export const getOfferability = cache(async function getOfferability(
   itemId: string,
 ): Promise<Offerability> {
-  const catalogue = getCatalogue();
+  const catalogue = await getCatalogue();
   const known =
     Boolean(catalogue.getProduct(itemId)) || Boolean(catalogue.getPack(itemId));
   if (!known) {

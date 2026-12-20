@@ -156,8 +156,10 @@ export async function submitOrder(
               unitPriceMinor: line.unitPriceMinor,
               lineTotalMinor: line.lineTotalMinor,
               componentsJson: JSON.stringify({
-                componentIds: offer.componentIds,
-                giftIds: offer.giftIds,
+                componentIds: [...new Set(offer.componentIds)],
+                giftIds: [...new Set(offer.giftIds)],
+                componentQuantities: offer.componentQuantities ?? {},
+                giftQuantities: offer.giftQuantities ?? {},
               }),
               sortOrder: index,
             };

@@ -54,3 +54,10 @@ desktop.ini
 
 # temp scaffold
 /candy-scaffold
+
+# local backups, disposable databases, uploaded media
+/backups/
+/storage/
+/storage/media-test/
+/prisma/test.db
+/prisma/demo.db

@@ -14,6 +14,9 @@ export type CommercialOffer = {
   thumbSrc?: string;
   componentIds: string[];
   giftIds: string[];
+  componentQuantities?: Record<string, number>;
+  giftQuantities?: Record<string, number>;
+  recipeKey?: string;
 };
 
 export const getCommercialMap = cache(async function getCommercialMap(): Promise<Map<string, {
@@ -37,7 +40,7 @@ export const getCommercialMap = cache(async function getCommercialMap(): Promise
 export async function resolveOffers(
   lines: { id: string; kind: "product" | "pack"; quantity: number }[],
 ): Promise<{ offers: CommercialOffer[]; errors: string[] }> {
-  const catalogue = getCatalogue();
+  const catalogue = await getCatalogue();
   const commercial = await getCommercialMap();
   const offers: CommercialOffer[] = [];
   const errors: string[] = [];
@@ -62,6 +65,7 @@ export async function resolveOffers(
         thumbSrc: media?.thumbSrc ?? media?.src,
         componentIds: [product.id],
         giftIds: [],
+        componentQuantities: { [product.id]: 1 },
       });
     } else {
       const pack = catalogue.getPack(line.id);
@@ -81,6 +85,12 @@ export async function resolveOffers(
         thumbSrc: media?.thumbSrc ?? media?.src,
         componentIds: [...pack.componentIds],
         giftIds: [...(pack.giftIds ?? [])],
+        componentQuantities: pack.componentQuantities,
+        giftQuantities: pack.giftQuantities,
+        recipeKey: JSON.stringify({
+          components: pack.componentQuantities ?? pack.componentIds,
+          gifts: pack.giftQuantities ?? pack.giftIds ?? [],
+        }),
       });
     }
   }
@@ -98,14 +108,13 @@ export function aggregateComponentDemand(
 ): Map<string, number> {
   const demand = new Map<string, number>();
   for (const { quantity, offer } of lines) {
-    for (const componentId of offer.componentIds) {
-      demand.set(
-        componentId,
-        (demand.get(componentId) ?? 0) + quantity,
-      );
+    for (const componentId of new Set(offer.componentIds)) {
+      const perBox = offer.componentQuantities?.[componentId] ?? 1;
+      demand.set(componentId, (demand.get(componentId) ?? 0) + perBox * quantity);
     }
-    for (const giftId of offer.giftIds) {
-      demand.set(giftId, (demand.get(giftId) ?? 0) + quantity);
+    for (const giftId of new Set(offer.giftIds)) {
+      const perBox = offer.giftQuantities?.[giftId] ?? 1;
+      demand.set(giftId, (demand.get(giftId) ?? 0) + perBox * quantity);
     }
   }
   return demand;

@@ -15,7 +15,7 @@ export default async function AdminLoginPage({
   const t = await getTranslations("admin");
 
   return (
-    <div className="mx-auto max-w-md space-y-6 py-10">
+    <div className="mx-auto max-w-md space-y-6 px-4 py-16">
       <h1 className="font-display text-3xl text-espresso">{t("loginTitle")}</h1>
       <AdminLoginForm locale={locale} />
     </div>

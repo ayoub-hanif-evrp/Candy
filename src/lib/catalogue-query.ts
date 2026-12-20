@@ -5,8 +5,8 @@ export function parseCatalogueType(
   value: string | string[] | undefined,
 ): CatalogueFilterType {
   const raw = Array.isArray(value) ? value[0] : value;
-  if (raw === "packs" || raw === "hair" || raw === "body") return raw;
-  return "all";
+  if (!raw || raw === "all") return "all";
+  return raw;
 }
 
 export function parseCatalogueQuery(
@@ -18,7 +18,6 @@ export function parseCatalogueQuery(
 
 export function filterFromType(type: CatalogueFilterType): CatalogueFilter {
   if (type === "packs") return { kind: "pack", category: "packs" };
-  if (type === "hair") return { kind: "product", category: "hair" };
-  if (type === "body") return { kind: "product", category: "body" };
+  if (type !== "all") return { kind: "product", category: type };
   return {};
 }

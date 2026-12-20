@@ -1,12 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { auth, signIn, signOut } from "@/auth";
+import { signIn, signOut } from "@/auth";
 import { prisma } from "@/lib/db";
 import { transitionOrder } from "@/lib/commerce/order-transitions";
 import { adjustStock } from "@/lib/commerce/inventory";
 import type { OrderStatus, StockReason } from "@prisma/client";
 import { AuthError } from "next-auth";
+import { requirePermission } from "@/lib/admin/permissions";
+import { parseDhToMinor } from "@/lib/money-parse";
+import { writeAudit } from "@/lib/admin/audit";
 
 export async function adminLoginAction(
   _prev: { error?: string } | undefined,
@@ -36,19 +39,19 @@ export async function adminLogoutAction(formData: FormData) {
 }
 
 export async function transitionOrderAction(formData: FormData) {
-  const session = await auth();
-  if (!session?.user?.id) throw new Error("UNAUTHORIZED");
-
+  const session = await requirePermission("orders.manage");
   const orderId = String(formData.get("orderId") ?? "");
   const toStatus = String(formData.get("toStatus") ?? "") as OrderStatus;
   const reason = String(formData.get("reason") ?? "") || undefined;
   const locale = String(formData.get("locale") ?? "fr");
+  const restock = formData.get("restock") === "on";
 
   await transitionOrder({
     orderId,
     toStatus,
     actorId: session.user.id,
     reason,
+    restock,
   });
   revalidatePath(`/${locale}/admin`);
   revalidatePath(`/${locale}/admin/orders`);
@@ -56,36 +59,51 @@ export async function transitionOrderAction(formData: FormData) {
 }
 
 export async function updateCodAction(formData: FormData) {
-  const session = await auth();
-  if (!session?.user?.id) throw new Error("UNAUTHORIZED");
-
+  const session = await requirePermission("cod.reconcile");
   const orderId = String(formData.get("orderId") ?? "");
-  const codStatus = String(formData.get("codStatus") ?? "NOT_COLLECTED") as
-    | "NOT_COLLECTED"
-    | "REPORTED_COLLECTED"
-    | "REMITTED"
-    | "DISCREPANCY";
-  const collected = formData.get("collectedMinor");
   const locale = String(formData.get("locale") ?? "fr");
+  const collected = String(formData.get("collectedDh") ?? "");
+  const remitted = String(formData.get("remittedDh") ?? "");
+  const fee = String(formData.get("feeDh") ?? "");
 
   await prisma.order.update({
     where: { id: orderId },
     data: {
-      codStatus,
-      codCollectedMinor:
-        collected === "" || collected == null
-          ? null
-          : Number(collected),
+      codStatus: String(formData.get("codStatus") ?? "NOT_COLLECTED") as
+        | "NOT_COLLECTED"
+        | "REPORTED_COLLECTED"
+        | "REMITTED"
+        | "DISCREPANCY",
+      codCollectedMinor: collected.trim() ? parseDhToMinor(collected) : null,
+      codRemittedMinor: remitted.trim() ? parseDhToMinor(remitted) : null,
+      codFeeMinor: fee.trim() ? parseDhToMinor(fee) : null,
       codNote: String(formData.get("codNote") ?? "") || null,
     },
+  });
+  await writeAudit({
+    actorId: session.user.id,
+    action: "cod.update",
+    entityType: "Order",
+    entityId: orderId,
+    summary: "Encaissement mis à jour",
+  });
+  revalidatePath(`/${locale}/admin/orders/${orderId}`);
+  revalidatePath(`/${locale}/admin/livraisons`);
+}
+
+export async function updateCourierAction(formData: FormData) {
+  await requirePermission("orders.manage");
+  const orderId = String(formData.get("orderId") ?? "");
+  const locale = String(formData.get("locale") ?? "fr");
+  await prisma.order.update({
+    where: { id: orderId },
+    data: { courierRef: String(formData.get("courierRef") ?? "") || null },
   });
   revalidatePath(`/${locale}/admin/orders/${orderId}`);
 }
 
 export async function stockAdjustAction(formData: FormData) {
-  const session = await auth();
-  if (!session?.user?.id) throw new Error("UNAUTHORIZED");
-
+  const session = await requirePermission("stock.manage");
   const stockUnitId = String(formData.get("stockUnitId") ?? "");
   const delta = Number(formData.get("delta") ?? 0);
   const reason = String(formData.get("reason") ?? "inbound") as StockReason;
@@ -105,57 +123,44 @@ export async function stockAdjustAction(formData: FormData) {
     note,
   });
   revalidatePath(`/${locale}/admin/stock`);
-}
-
-export async function updateCatalogueAction(formData: FormData) {
-  const session = await auth();
-  if (!session?.user?.id) throw new Error("UNAUTHORIZED");
-  if (session.user.role !== "owner" && session.user.role !== "operator") {
-    throw new Error("UNAUTHORIZED");
-  }
-
-  const id = String(formData.get("id") ?? "");
-  const priceRaw = String(formData.get("priceMinor") ?? "").trim();
-  const orderable = formData.get("orderable") === "on";
-  const published = formData.get("published") === "on";
-  const locale = String(formData.get("locale") ?? "fr");
-
-  await prisma.catalogueCommercial.update({
-    where: { id },
-    data: {
-      priceMinor: priceRaw === "" ? null : Number(priceRaw),
-      orderable,
-      published,
-    },
-  });
-  revalidatePath(`/${locale}/admin/catalogue`);
+  revalidatePath(`/${locale}/admin/catalogue/produits/${stockUnitId}`);
   revalidatePath("/fr", "layout");
   revalidatePath("/ar", "layout");
 }
 
 export async function updateZoneAction(formData: FormData) {
-  const session = await auth();
-  if (!session?.user?.id) throw new Error("UNAUTHORIZED");
-
+  const session = await requirePermission("orders.manage");
   const key = String(formData.get("key") ?? "");
-  const feeMinor = Number(formData.get("feeMinor") ?? 0);
-  const enabled = formData.get("enabled") === "on";
+  const feeDh = String(formData.get("feeDh") ?? "");
+  const feeMinor = parseDhToMinor(feeDh);
+  if (feeMinor == null) throw new Error("INVALID_FEE");
   const locale = String(formData.get("locale") ?? "fr");
 
   await prisma.deliveryZone.update({
     where: { key },
-    data: { feeMinor, enabled },
+    data: {
+      feeMinor,
+      enabled: formData.get("enabled") === "on",
+      labelFr: String(formData.get("labelFr") ?? ""),
+      labelAr: String(formData.get("labelAr") ?? ""),
+    },
   });
+  await writeAudit({
+    actorId: session.user.id,
+    action: "zone.update",
+    entityType: "DeliveryZone",
+    entityId: key,
+    summary: "Zone de livraison mise à jour",
+  });
+  revalidatePath(`/${locale}/admin/livraisons`);
   revalidatePath(`/${locale}/admin/settings`);
 }
 
 export async function updateSettingsAction(formData: FormData) {
-  const session = await auth();
-  if (!session?.user?.id || session.user.role !== "owner") {
-    throw new Error("UNAUTHORIZED");
-  }
+  const session = await requirePermission("settings.sensitive");
   const locale = String(formData.get("locale") ?? "fr");
   const approvePrivacy = formData.get("approvePrivacy") === "on";
+  const existing = await prisma.appSettings.findUnique({ where: { id: 1 } });
 
   await prisma.appSettings.upsert({
     where: { id: 1 },
@@ -170,8 +175,46 @@ export async function updateSettingsAction(formData: FormData) {
       sellerContact: String(formData.get("sellerContact") ?? "") || null,
       returnPolicySummary:
         String(formData.get("returnPolicySummary") ?? "") || null,
-      privacyNoticeApprovedAt: approvePrivacy ? new Date() : null,
+      privacyNoticeApprovedAt: approvePrivacy
+        ? existing?.privacyNoticeApprovedAt ?? new Date()
+        : null,
     },
+  });
+  await writeAudit({
+    actorId: session.user.id,
+    action: "settings.update",
+    entityType: "AppSettings",
+    entityId: "1",
+    summary: "Réglages mis à jour",
+  });
+  revalidatePath(`/${locale}/admin/settings`);
+}
+
+export async function updateUserRoleAction(formData: FormData) {
+  const session = await requirePermission("users.manage");
+  const locale = String(formData.get("locale") ?? "fr");
+  const userId = String(formData.get("userId") ?? "");
+  const role = String(formData.get("role") ?? "");
+  if (role !== "owner" && role !== "operator") throw new Error("INVALID_ROLE");
+  const target = await prisma.adminUser.findUnique({ where: { id: userId } });
+  if (!target) throw new Error("NOT_FOUND");
+  if (target.role === "owner" && role !== "owner") {
+    const owners = await prisma.adminUser.count({ where: { role: "owner" } });
+    if (owners <= 1) {
+      revalidatePath(`/${locale}/admin/settings`);
+      return;
+    }
+  }
+  await prisma.adminUser.update({
+    where: { id: userId },
+    data: { role },
+  });
+  await writeAudit({
+    actorId: session.user.id,
+    action: "user.role",
+    entityType: "AdminUser",
+    entityId: userId,
+    summary: "Rôle administrateur mis à jour",
   });
   revalidatePath(`/${locale}/admin/settings`);
 }

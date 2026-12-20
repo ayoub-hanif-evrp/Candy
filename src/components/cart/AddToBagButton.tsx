@@ -127,9 +127,10 @@ export function AddToBagButton({
       <button
         type="button"
         data-testid={compact ? "add-to-bag-sticky" : "add-to-bag"}
-        className="inline-flex min-h-[3.15rem] items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-brand px-3 text-sm font-medium text-surface transition-colors hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50 md:min-h-[3.35rem] md:px-5"
+        className="inline-flex min-h-[3.15rem] items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-brand px-3 text-sm font-medium text-surface transition-colors hover:bg-brand-deep disabled:cursor-not-allowed disabled:bg-brand disabled:text-surface disabled:opacity-100 md:min-h-[3.35rem] md:px-5"
         onClick={submit}
-        disabled={pending || remaining < 1 || !hydrated}
+        disabled={pending || remaining < 1}
+        aria-busy={!hydrated}
       >
         <ShoppingBag className="size-4 shrink-0" strokeWidth={1.6} aria-hidden />
         <span className="truncate">

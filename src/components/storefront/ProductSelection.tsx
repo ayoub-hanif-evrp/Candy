@@ -21,7 +21,7 @@ type ProductItem = {
   featured?: boolean;
 };
 
-type FilterId = "all" | "body" | "hair" | "hammam";
+type FilterId = string;
 
 type ProductSelectionProps = {
   title: string;
@@ -43,13 +43,9 @@ export function ProductSelection({
 
   const visible = useMemo(() => {
     if (filter === "all") return items.filter((item) => item.featured);
-    if (filter === "hair") {
-      return items.filter((item) => item.product.category === "hair");
-    }
-    if (filter === "hammam") {
-      return items.filter((item) => item.inHammam);
-    }
-    return items.filter((item) => item.product.category === "body");
+    return items.filter((item) =>
+      (item.product.categorySlugs ?? [item.product.category]).includes(filter),
+    );
   }, [filter, items]);
 
   const columns =
