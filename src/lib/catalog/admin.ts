@@ -9,7 +9,11 @@ export async function createCatalogItem(params: {
   actorId?: string;
 }) {
   const id = `${params.kind}-${Date.now().toString(36)}`;
-  const slug = slugify(params.nameFr) || id;
+  let slug = slugify(params.nameFr) || id;
+  const slugTaken = await prisma.catalogItem.findFirst({
+    where: { kind: params.kind, slug },
+  });
+  if (slugTaken) slug = `${slug}-${id.slice(-4)}`;
   const item = await prisma.catalogItem.create({
     data: {
       id,
@@ -37,13 +41,6 @@ export async function createCatalogItem(params: {
     where: { id: item.id },
     data: { draftRevisionId: draft.id },
   });
-  if (params.kind !== "pack") {
-    await prisma.stockUnit.upsert({
-      where: { id: item.id },
-      create: { id: item.id, onHand: 0, reserved: 0, lowStock: 3 },
-      update: {},
-    });
-  }
   if (params.kind === "product" || params.kind === "pack") {
     await prisma.catalogueCommercial.create({
       data: {
@@ -114,15 +111,8 @@ export async function saveDraft(params: {
 
   let draftId = item.draftRevisionId;
   if (!draftId) {
-    const draft = await prisma.catalogRevision.create({
-      data: {
-        itemId: item.id,
-        revisionNumber: item.version + 1,
-        status: "draft",
-        slug: params.slug,
-      },
-    });
-    draftId = draft.id;
+    const { ensureDraftRevision } = await import("@/lib/catalog/ensure-draft");
+    draftId = await ensureDraftRevision(item.id);
   }
 
   await prisma.catalogRevision.update({
@@ -167,12 +157,13 @@ export async function saveDraft(params: {
   }
 
   await prisma.itemCategory.deleteMany({ where: { itemId: item.id } });
-  for (const [index, categoryId] of params.categoryIds.entries()) {
+  const uniqueCategoryIds = [...new Set(params.categoryIds.filter(Boolean))];
+  for (const [index, categoryId] of uniqueCategoryIds.entries()) {
     await prisma.itemCategory.create({
       data: {
         itemId: item.id,
         categoryId,
-        isPrimary: categoryId === (params.primaryCategoryId ?? params.categoryIds[0]),
+        isPrimary: categoryId === (params.primaryCategoryId ?? uniqueCategoryIds[0]),
         sortOrder: index,
       },
     });

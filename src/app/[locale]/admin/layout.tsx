@@ -32,28 +32,20 @@ export default async function AdminLayout({
       locale={locale}
       modeLabel={modeLabel}
       roleLabel={session.user.role === "owner" ? t("roleOwner") : t("roleOperator")}
+      testMode={mode !== "live"}
       labels={{
         dashboard: t("dashboard"),
         orders: t("orders"),
-        catalogue: t("catalogue"),
+        deliveries: t("deliveries"),
         products: t("products"),
-        categories: t("categories"),
-        collections: t("collections"),
         packs: t("packs"),
-        media: t("media"),
-        stock: t("stock"),
-        cod: t("cod"),
-        boutique: t("boutique"),
-        settings: t("settings"),
-        viewShop: t("viewShop"),
+        categories: t("categories"),
         workspace: t("workspace"),
-        searchPlaceholder: t("searchPlaceholder"),
-        searchSubmit: t("searchSubmit"),
         account: t("account"),
         signOut: t("signOut"),
-        create: t("create"),
-        collapseSidebar: t("collapseSidebar"),
-        expandSidebar: t("expandSidebar"),
+        openShop: t("openShop"),
+        openMenu: t("openMenu"),
+        closeMenu: t("closeMenu"),
       }}
     >
       {children}

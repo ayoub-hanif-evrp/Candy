@@ -125,10 +125,7 @@ export default async function PackDetailPage({
     },
   ];
 
-  const waPrefill =
-    locale === "ar"
-      ? `مرحبا كاندي، لدي سؤال حول ${title}.`
-      : `Bonjour candy., j’ai une question sur ${title}.`;
+  const waPrefill = tDetail("whatsappPrefill", { title });
 
   return (
     <ProductDetailLayout

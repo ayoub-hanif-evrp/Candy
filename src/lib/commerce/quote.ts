@@ -6,11 +6,7 @@ import {
   type QuoteResponse,
   type CommerceError,
 } from "./contracts";
-import {
-  aggregateComponentDemand,
-  resolveOffers,
-} from "./catalogue-commercial";
-import { canFulfillDemand, getStockMap, packAvailability } from "./inventory";
+import { resolveOffers } from "./catalogue-commercial";
 import { getOrderMode, isOrderingEnabled } from "./order-mode";
 import { hashFingerprint } from "./fingerprint";
 import { siteConfig } from "@/config/site";
@@ -36,7 +32,6 @@ export async function buildQuote(
     );
   }
 
-  const stock = await getStockMap();
   const quoteLines = [];
   const paired: { quantity: number; offer: (typeof offers)[number] }[] = [];
 
@@ -48,19 +43,6 @@ export async function buildQuote(
         CommerceErrorCode.ITEM_UNAVAILABLE,
         `Item ${offer.id} is not orderable or has no price.`,
         { itemId: offer.id },
-      );
-    }
-
-    const maxAvail =
-      offer.kind === "pack"
-        ? packAvailability(offer, stock)
-        : (stock.get(offer.id)?.available ?? 0);
-
-    if (maxAvail < line.quantity) {
-      return commerceError(
-        CommerceErrorCode.ITEM_UNAVAILABLE,
-        `Insufficient availability for ${offer.id}.`,
-        { itemId: offer.id, available: maxAvail },
       );
     }
 
@@ -77,16 +59,6 @@ export async function buildQuote(
       thumbSrc: offer.thumbSrc,
     });
     paired.push({ quantity: line.quantity, offer });
-  }
-
-  const demand = aggregateComponentDemand(paired);
-  const stockCheck = canFulfillDemand(demand, stock);
-  if (!stockCheck.ok) {
-    return commerceError(
-      CommerceErrorCode.ITEM_UNAVAILABLE,
-      "Shared component stock is insufficient for this cart.",
-      { shortfalls: stockCheck.shortfalls },
-    );
   }
 
   let shippingMinor = 0;

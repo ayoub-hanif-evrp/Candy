@@ -4,15 +4,14 @@ import { requireAdmin } from "@/lib/admin/authz";
 import { listAdminItems } from "@/lib/catalog/admin-queries";
 import { Link } from "@/i18n/navigation";
 import { formatMad } from "@/lib/money";
-import { formatDhInput } from "@/lib/money-parse";
 import type { AppLocale } from "@/i18n/routing";
-import { formatAdminDate } from "@/lib/admin/time";
-import { prisma } from "@/lib/db";
+import { CatalogSearch, RowMenu } from "@/components/admin/CatalogListTools";
 import {
-  bulkCatalogAction,
+  archiveProductAction,
   createProductAction,
   duplicateProductAction,
-  quickPriceAction,
+  restoreProductAction,
+  unpublishProductAction,
 } from "@/app/[locale]/admin/catalog-actions";
 
 export default async function AdminProductsPage({
@@ -20,7 +19,7 @@ export default async function AdminProductsPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ q?: string; status?: string; missing?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; status?: string; page?: string; category?: string }>;
 }) {
   const { locale: localeParam } = await params;
   const query = await searchParams;
@@ -29,230 +28,204 @@ export default async function AdminProductsPage({
   const locale = localeParam as AppLocale;
   const t = await getTranslations("admin");
   const page = Number(query.page ?? 1);
+  const archived = query.status === "archived";
   const data = await listAdminItems({
     kind: "product",
     q: query.q,
-    status: query.status,
-    missing: query.missing,
+    status: archived ? "archived" : undefined,
+    categoryId: query.category,
     page,
+    pageSize: 12,
   });
   const pages = Math.max(1, Math.ceil(data.total / data.pageSize));
-  const categories = await prisma.category.findMany({
-    where: { lifecycle: { not: "archived" } },
-    include: { translations: true },
-    orderBy: { sortOrder: "asc" },
-  });
-  const qs = new URLSearchParams();
-  if (query.q) qs.set("q", query.q);
-  if (query.status) qs.set("status", query.status);
-  if (query.missing) qs.set("missing", query.missing);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-display text-3xl">{t("products")}</h1>
-        <form action={createProductAction} className="flex flex-wrap gap-2">
+        <h1 className="font-display text-3xl">
+          {t("products")}{" "}
+          <span className="text-xl text-muted">({data.total})</span>
+        </h1>
+        <form action={createProductAction}>
           <input type="hidden" name="locale" value={locale} />
-          <input
-            name="nameFr"
-            placeholder={t("nameFr")}
-            className="min-h-11 rounded border border-border px-3 text-sm"
-          />
-          <input
-            name="nameAr"
-            placeholder={t("nameAr")}
-            className="min-h-11 rounded border border-border px-3 text-sm"
-          />
-          <button className="min-h-11 rounded-[0.5rem] bg-brand px-4 text-sm text-surface">
-            {t("addProduct")}
+          <button className="min-h-11 rounded-[0.75rem] bg-brand px-4 text-sm text-surface">
+            {t("newProduct")}
           </button>
         </form>
       </div>
-      <form className="flex flex-wrap gap-2">
-        <input
-          name="q"
-          defaultValue={query.q}
-          placeholder={t("searchPlaceholder")}
-          className="min-h-11 rounded-[0.5rem] border border-border bg-surface px-3 text-sm"
-        />
-        <select
-          name="status"
-          defaultValue={query.status ?? "active"}
-          className="min-h-11 rounded-[0.5rem] border border-border bg-surface px-3 text-sm"
-        >
-          <option value="active">{t("activeItems")}</option>
-          <option value="all">{t("all")}</option>
-          <option value="draft">{t("draft")}</option>
-          <option value="published">{t("published")}</option>
-          <option value="archived">{t("archived")}</option>
-        </select>
-        <select
-          name="missing"
-          defaultValue={query.missing ?? ""}
-          className="min-h-11 rounded-[0.5rem] border border-border bg-surface px-3 text-sm"
-        >
-          <option value="">{t("filter")}</option>
-          <option value="image">{t("missingImage")}</option>
-          <option value="translation">{t("missingTranslation")}</option>
-          <option value="low">{t("lowStock")}</option>
-        </select>
-        <button className="min-h-11 rounded-[0.5rem] bg-brand px-4 text-sm text-surface">
-          {t("filter")}
-        </button>
-      </form>
 
-      <form id="bulk-catalog" action={bulkCatalogAction} className="space-y-4">
-        <input type="hidden" name="locale" value={locale} />
-        <div className="flex flex-wrap gap-2">
-          <select
-            name="bulkAction"
-            className="min-h-11 rounded border border-border bg-surface px-3 text-sm"
-          >
-            <option value="categorize">{t("bulkCategorize")}</option>
-            <option value="publish">{t("bulkPublish")}</option>
-          </select>
-          <select
-            name="categoryId"
-            className="min-h-11 rounded border border-border bg-surface px-3 text-sm"
-          >
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.translations.find((row) => row.locale === locale)?.name}
-              </option>
-            ))}
-          </select>
-          <button className="min-h-11 rounded bg-brand px-4 text-sm text-surface">{t("apply")}</button>
-        </div>
-      </form>
+      <CatalogSearch
+        initialQuery={query.q ?? ""}
+        placeholder={t("searchProduct")}
+        archivedLabel={archived ? t("showCurrent") : t("showArchived")}
+        showArchived={archived}
+      />
 
-        <div className="hidden overflow-x-auto rounded-[0.75rem] bg-surface hairline md:block">
-          <table className="w-full text-start text-sm">
-            <thead className="border-b border-border text-muted">
-              <tr>
-                <th className="px-3 py-3 font-medium">{t("select")}</th>
-                <th className="px-3 py-3 font-medium">{t("photo")}</th>
-                <th className="px-3 py-3 font-medium">{t("products")}</th>
-                <th className="px-3 py-3 font-medium">{t("sku")}</th>
-                <th className="px-3 py-3 font-medium">{t("categoriesLabel")}</th>
-                <th className="px-3 py-3 font-medium">{t("price")}</th>
-                <th className="px-3 py-3 font-medium">{t("available")}</th>
-                <th className="px-3 py-3 font-medium">{t("status")}</th>
-                <th className="px-3 py-3 font-medium">{t("updated")}</th>
-                <th className="px-3 py-3 font-medium">{t("action")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.rows.map((row) => {
-                const name =
-                  row.revision?.translations.find((item) => item.locale === locale)?.name ??
-                  row.item.id;
-                const categoryNames = row.item.categories
-                  .map(
-                    (entry) =>
-                      entry.category.translations.find((item) => item.locale === locale)?.name,
-                  )
-                  .filter(Boolean)
-                  .join(", ");
-                return (
-                  <tr key={row.item.id} className="border-b border-border last:border-0">
-                    <td className="px-3 py-3">
-                      <input form="bulk-catalog" type="checkbox" name="itemId" value={row.item.id} />
-                    </td>
-                    <td className="px-3 py-3">
+      <div className="hidden overflow-hidden rounded-[0.75rem] bg-surface hairline md:block">
+        <table className="w-full text-start text-sm">
+          <thead className="border-b border-border text-muted">
+            <tr>
+              <th className="px-3 py-3 font-medium">{t("photoAndName")}</th>
+              <th className="px-3 py-3 font-medium">{t("categoriesLabel")}</th>
+              <th className="px-3 py-3 text-end font-medium">{t("price")}</th>
+              <th className="px-3 py-3 font-medium">{t("status")}</th>
+              <th className="px-3 py-3 font-medium">
+                <span className="sr-only">{t("action")}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.rows.map((row) => {
+              const name =
+                row.revision?.translations.find((item) => item.locale === locale)?.name ??
+                row.item.id;
+              const categoryNames = row.item.categories
+                .map(
+                  (entry) =>
+                    entry.category.translations.find((item) => item.locale === locale)?.name,
+                )
+                .filter(Boolean)
+                .join(", ");
+              const price =
+                row.item.draftPriceMinor ?? row.commercial?.priceMinor ?? null;
+              return (
+                <tr key={row.item.id} className="border-b border-border last:border-0">
+                  <td className="px-3 py-2">
+                    <Link
+                      href={`/admin/catalogue/produits/${row.item.id}`}
+                      className="flex min-h-11 items-center gap-3 text-espresso no-underline hover:text-brand"
+                    >
                       {row.cover ? (
                         <Image
                           src={row.cover.asset.thumbPath}
                           alt=""
-                          width={48}
-                          height={48}
-                          className="size-12 rounded object-contain"
+                          width={44}
+                          height={44}
+                          className="size-11 rounded object-contain"
                         />
                       ) : (
-                        <span className="text-xs text-muted">{t("missingImage")}</span>
+                        <span className="size-11 rounded bg-ivory" />
                       )}
-                    </td>
-                    <td className="px-3 py-3">
-                      <Link
-                        href={`/admin/catalogue/produits/${row.item.id}`}
-                        className="text-espresso no-underline hover:text-brand"
-                      >
-                        {name}
-                      </Link>
-                    </td>
-                    <td className="px-3 py-3 tabular-nums">{row.item.sku}</td>
-                    <td className="px-3 py-3">{categoryNames || "—"}</td>
-                    <td className="px-3 py-3 tabular-nums">
-                      {row.commercial?.priceMinor != null
-                        ? formatMad(row.commercial.priceMinor, locale)
-                        : "—"}
-                    </td>
-                    <td className="px-3 py-3 tabular-nums">{row.available ?? "—"}</td>
-                    <td className="px-3 py-3">{t(row.item.lifecycle)}</td>
-                    <td className="px-3 py-3 text-muted">
-                      {formatAdminDate(row.item.updatedAt, locale)}
-                    </td>
-                    <td className="px-3 py-3">
-                      <div className="flex min-w-44 flex-col gap-2">
-                        <form action={quickPriceAction} className="flex gap-2">
+                      <span>{name}</span>
+                    </Link>
+                  </td>
+                  <td className="px-3 py-2">{categoryNames || "—"}</td>
+                  <td className="px-3 py-2 text-end tabular-nums">
+                    {price != null ? formatMad(price, locale) : "—"}
+                  </td>
+                  <td className="px-3 py-2">{t(row.item.lifecycle)}</td>
+                  <td className="px-3 py-2">
+                    <RowMenu label={t("action")}>
+                      <form action={duplicateProductAction}>
+                        <input type="hidden" name="locale" value={locale} />
+                        <input type="hidden" name="itemId" value={row.item.id} />
+                        <button className="flex min-h-11 w-full items-center px-3 text-start">
+                          {t("duplicateDraft")}
+                        </button>
+                      </form>
+                      {row.item.lifecycle === "published" ? (
+                        <form action={unpublishProductAction}>
                           <input type="hidden" name="locale" value={locale} />
                           <input type="hidden" name="itemId" value={row.item.id} />
-                          <input
-                            name="priceDh"
-                            defaultValue={formatDhInput(row.commercial?.priceMinor ?? null)}
-                            aria-label={t("quickPrice")}
-                            className="w-20 rounded border border-border px-2 py-1"
-                          />
-                          <button className="text-brand">{t("quickPrice")}</button>
+                          <button className="flex min-h-11 w-full items-center px-3 text-start">
+                            {t("hide")}
+                          </button>
                         </form>
-                        <form action={duplicateProductAction}>
+                      ) : null}
+                      {row.item.lifecycle === "archived" ? (
+                        <form action={restoreProductAction}>
                           <input type="hidden" name="locale" value={locale} />
                           <input type="hidden" name="itemId" value={row.item.id} />
-                          <button className="text-brand">{t("duplicate")}</button>
+                          <button className="flex min-h-11 w-full items-center px-3 text-start">
+                            {t("restore")}
+                          </button>
                         </form>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                      ) : (
+                        <form action={archiveProductAction}>
+                          <input type="hidden" name="locale" value={locale} />
+                          <input type="hidden" name="itemId" value={row.item.id} />
+                          <button className="flex min-h-11 w-full items-center px-3 text-start">
+                            {t("archive")}
+                          </button>
+                        </form>
+                      )}
+                    </RowMenu>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
 
-      <ul className="space-y-3 md:hidden">
+      <ul className="space-y-2 md:hidden">
         {data.rows.map((row) => {
           const name =
             row.revision?.translations.find((item) => item.locale === locale)?.name ??
             row.item.id;
+          const price = row.item.draftPriceMinor ?? row.commercial?.priceMinor ?? null;
           return (
-            <li key={row.item.id} className="rounded-[0.75rem] bg-surface p-4 hairline">
-              <label className="mb-2 flex items-center gap-2 text-sm">
-                <input form="bulk-catalog" type="checkbox" name="itemId" value={row.item.id} />
-                {t("select")}
-              </label>
+            <li
+              key={row.item.id}
+              className="flex items-center gap-3 rounded-[0.75rem] bg-surface px-3 py-2 hairline"
+            >
               <Link
                 href={`/admin/catalogue/produits/${row.item.id}`}
-                className="font-medium text-espresso no-underline"
+                className="flex min-w-0 flex-1 items-center gap-3 no-underline"
               >
-                {name}
+                {row.cover ? (
+                  <Image
+                    src={row.cover.asset.thumbPath}
+                    alt=""
+                    width={44}
+                    height={44}
+                    className="size-11 rounded object-contain"
+                  />
+                ) : (
+                  <span className="size-11 rounded bg-ivory" />
+                )}
+                <span className="min-w-0">
+                  <span className="block truncate font-medium text-espresso">{name}</span>
+                  <span className="block text-sm text-muted">
+                    {price != null ? formatMad(price, locale) : "—"} · {t(row.item.lifecycle)}
+                  </span>
+                </span>
               </Link>
-              <p className="mt-1 text-sm text-muted">
-                {row.item.sku} · {t(row.item.lifecycle)}
-              </p>
-              <form action={quickPriceAction} className="mt-3 flex gap-2">
-                <input type="hidden" name="locale" value={locale} />
-                <input type="hidden" name="itemId" value={row.item.id} />
-                <input
-                  name="priceDh"
-                  defaultValue={formatDhInput(row.commercial?.priceMinor ?? null)}
-                  className="w-24 rounded border border-border px-2 py-1"
-                />
-                <button className="text-sm text-brand">{t("quickPrice")}</button>
-              </form>
-              <form action={duplicateProductAction} className="mt-3">
-                <input type="hidden" name="locale" value={locale} />
-                <input type="hidden" name="itemId" value={row.item.id} />
-                <button className="text-sm text-brand">{t("duplicate")}</button>
-              </form>
+              <RowMenu label={t("action")}>
+                <form action={duplicateProductAction}>
+                  <input type="hidden" name="locale" value={locale} />
+                  <input type="hidden" name="itemId" value={row.item.id} />
+                  <button className="flex min-h-11 w-full items-center px-3 text-start">
+                    {t("duplicateDraft")}
+                  </button>
+                </form>
+                {row.item.lifecycle === "published" ? (
+                  <form action={unpublishProductAction}>
+                    <input type="hidden" name="locale" value={locale} />
+                    <input type="hidden" name="itemId" value={row.item.id} />
+                    <button className="flex min-h-11 w-full items-center px-3 text-start">
+                      {t("hide")}
+                    </button>
+                  </form>
+                ) : null}
+                {row.item.lifecycle === "archived" ? (
+                  <form action={restoreProductAction}>
+                    <input type="hidden" name="locale" value={locale} />
+                    <input type="hidden" name="itemId" value={row.item.id} />
+                    <button className="flex min-h-11 w-full items-center px-3 text-start">
+                      {t("restore")}
+                    </button>
+                  </form>
+                ) : (
+                  <form action={archiveProductAction}>
+                    <input type="hidden" name="locale" value={locale} />
+                    <input type="hidden" name="itemId" value={row.item.id} />
+                    <button className="flex min-h-11 w-full items-center px-3 text-start">
+                      {t("archive")}
+                    </button>
+                  </form>
+                )}
+              </RowMenu>
             </li>
           );
         })}
@@ -260,25 +233,29 @@ export default async function AdminProductsPage({
       {data.rows.length === 0 ? (
         <p className="text-sm text-muted">{t("emptyProducts")}</p>
       ) : null}
-      <div className="flex gap-3 text-sm">
-        {page > 1 ? (
-          <Link
-            href={`/admin/catalogue/produits?${qs.toString()}${qs.toString() ? "&" : ""}page=${page - 1}`}
-          >
-            {t("prevPage")}
-          </Link>
-        ) : null}
-        <span>
-          {t("page")} {page}/{pages}
-        </span>
-        {page < pages ? (
-          <Link
-            href={`/admin/catalogue/produits?${qs.toString()}${qs.toString() ? "&" : ""}page=${page + 1}`}
-          >
-            {t("nextPage")}
-          </Link>
-        ) : null}
-      </div>
+      {pages > 1 ? (
+        <div className="flex gap-3 text-sm">
+          {page > 1 ? (
+            <Link
+              href={`/admin/catalogue/produits?page=${page - 1}${query.q ? `&q=${encodeURIComponent(query.q)}` : ""}${query.category ? `&category=${query.category}` : ""}`}
+              className="text-brand no-underline"
+            >
+              {t("prevPage")}
+            </Link>
+          ) : null}
+          <span className="text-muted">
+            {t("page")} {page}/{pages}
+          </span>
+          {page < pages ? (
+            <Link
+              href={`/admin/catalogue/produits?page=${page + 1}${query.q ? `&q=${encodeURIComponent(query.q)}` : ""}${query.category ? `&category=${query.category}` : ""}`}
+              className="text-brand no-underline"
+            >
+              {t("nextPage")}
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

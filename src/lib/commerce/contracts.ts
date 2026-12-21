@@ -11,6 +11,7 @@ export const CommerceErrorCode = {
   IDEMPOTENCY_CONFLICT: "IDEMPOTENCY_CONFLICT",
   NOT_FOUND: "NOT_FOUND",
   UNAUTHORIZED: "UNAUTHORIZED",
+  ORDER_RETIRED: "ORDER_RETIRED",
 } as const;
 
 export type CommerceErrorCode =
@@ -102,6 +103,7 @@ export const commerceErrorSchema = z.object({
     "IDEMPOTENCY_CONFLICT",
     "NOT_FOUND",
     "UNAUTHORIZED",
+    "ORDER_RETIRED",
   ]),
   message: z.string(),
   details: z.record(z.string(), z.unknown()).optional(),

@@ -1,6 +1,5 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { availableOf } from "@/lib/commerce/inventory";
 
 export async function loadAdminItem(itemId: string) {
   const item = await prisma.catalogItem.findUnique({
@@ -26,11 +25,7 @@ export async function loadAdminItem(itemId: string) {
     item.kind === "accessory"
       ? null
       : await prisma.catalogueCommercial.findUnique({ where: { id: item.id } });
-  const stock =
-    item.kind === "pack"
-      ? null
-      : await prisma.stockUnit.findUnique({ where: { id: item.id } });
-  return { item, revision, commercial, stock };
+  return { item, revision, commercial };
 }
 
 export async function listAdminItems(params: {
@@ -38,6 +33,7 @@ export async function listAdminItems(params: {
   q?: string;
   status?: string;
   missing?: string;
+  categoryId?: string;
   page?: number;
   pageSize?: number;
 }) {
@@ -46,6 +42,9 @@ export async function listAdminItems(params: {
   const items = await prisma.catalogItem.findMany({
     where: {
       kind: params.kind,
+      ...(params.categoryId
+        ? { categories: { some: { categoryId: params.categoryId } } }
+        : {}),
       ...(params.status === "all"
         ? {}
         : params.status && params.status !== "active"
@@ -76,8 +75,6 @@ export async function listAdminItems(params: {
     where: { id: { in: items.map((item) => item.id) } },
   });
   const commercialById = new Map(commercial.map((row) => [row.id, row]));
-  const stock = await prisma.stockUnit.findMany();
-  const stockById = new Map(stock.map((row) => [row.id, row]));
 
   const q = params.q?.trim().toLowerCase() ?? "";
   const filtered = items.filter((item) => {
@@ -88,12 +85,6 @@ export async function listAdminItems(params: {
     if (q && !haystack.includes(q)) return false;
     if (params.missing === "image" && !(revision?.media.length)) return false;
     if (params.missing === "translation" && fr?.name && ar?.name) return false;
-    if (params.missing === "low") {
-      if (item.kind === "pack") return false;
-      const unit = stockById.get(item.id);
-      if (!unit) return false;
-      if (availableOf(unit.onHand, unit.reserved) > unit.lowStock) return false;
-    }
     return true;
   });
 
@@ -105,13 +96,11 @@ export async function listAdminItems(params: {
     rows: filtered.slice(start, start + pageSize).map((item) => {
       const revision = revisionById.get(item.draftRevisionId ?? item.publishedRevisionId ?? "");
       const cover = revision?.media.find((media) => media.isCover) ?? revision?.media[0];
-      const unit = stockById.get(item.id);
       return {
         item,
         revision,
         cover,
         commercial: commercialById.get(item.id) ?? null,
-        available: unit ? availableOf(unit.onHand, unit.reserved) : null,
       };
     }),
   };
@@ -162,28 +151,39 @@ export const visibleMediaWhere: Prisma.MediaAssetWhereInput = {
   ],
 };
 
-export function packPossibleCount(
-  components: { stockUnitId: string; quantity: number }[],
-  stock: Map<string, { onHand: number; reserved: number }>,
+export async function loadPackComponentSummaries(
+  locale: string,
+  stockUnitIds: string[],
 ) {
-  if (!components.length) return { boxes: 0, limiting: null as string | null };
-  const needed = new Map<string, number>();
-  for (const component of components) {
-    needed.set(
-      component.stockUnitId,
-      (needed.get(component.stockUnitId) ?? 0) + Math.max(1, component.quantity),
-    );
-  }
-  let boxes = Number.POSITIVE_INFINITY;
-  let limiting: string | null = null;
-  for (const [stockUnitId, quantity] of needed) {
-    const unit = stock.get(stockUnitId);
-    const available = unit ? availableOf(unit.onHand, unit.reserved) : 0;
-    const possible = Math.floor(available / quantity);
-    if (possible < boxes) {
-      boxes = possible;
-      limiting = stockUnitId;
-    }
-  }
-  return { boxes: Number.isFinite(boxes) ? boxes : 0, limiting };
+  const ids = [...new Set(stockUnitIds)];
+  if (!ids.length) return new Map<string, { id: string; name: string; thumb?: string }>();
+  const items = await prisma.catalogItem.findMany({
+    where: { id: { in: ids } },
+    include: {
+      revisions: {
+        include: {
+          translations: true,
+          media: { include: { asset: true }, orderBy: { position: "asc" } },
+        },
+        orderBy: { revisionNumber: "desc" },
+        take: 1,
+      },
+    },
+  });
+  return new Map(
+    items.map((item) => {
+      const revision = item.revisions[0];
+      const cover = revision?.media.find((row) => row.isCover) ?? revision?.media[0];
+      return [
+        item.id,
+        {
+          id: item.id,
+          name:
+            revision?.translations.find((row) => row.locale === locale)?.name ??
+            item.sku,
+          thumb: cover?.asset.thumbPath,
+        },
+      ];
+    }),
+  );
 }

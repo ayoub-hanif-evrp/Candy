@@ -40,7 +40,10 @@ export default defineConfig({
       ...process.env,
       DATABASE_URL: "file:./test.db",
       CANDY_MEDIA_ROOT: "./storage/media-test",
-      CANDY_ORDER_MODE: process.env.CANDY_ORDER_MODE ?? "test",
+      // Keep Playwright isolated from the working shop recipient.
+      CANDY_ORDER_MODE: "test",
+      CANDY_WHATSAPP_TEST: "212000000001",
+      NEXT_PUBLIC_CANDY_WHATSAPP: "212000000001",
     },
   },
 });

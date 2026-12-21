@@ -16,7 +16,7 @@ npm run dev
 URLs:
 
 - Storefront FR: `http://localhost:3000/fr`
-- Bag / checkout: `/fr/panier`, `/fr/commande`
+- Bag / WhatsApp checkout: `/fr/panier` (`/fr/commande` redirects to the bag)
 - Admin: `http://localhost:3000/fr/admin/login`
 
 ## Environment

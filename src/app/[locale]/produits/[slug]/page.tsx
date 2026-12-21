@@ -6,9 +6,7 @@ import { ProductAccordions } from "@/components/storefront/ProductAccordions";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { ProductDetailLayout } from "@/components/storefront/ProductDetailLayout";
 import { ProductGallery } from "@/components/storefront/ProductGallery";
-import { ProductStory } from "@/components/storefront/ProductStory";
 import { PurchaseArea } from "@/components/storefront/PurchaseArea";
-import { RelatedPacks } from "@/components/storefront/RelatedPacks";
 import { Price } from "@/components/ui/Price";
 import { WhatsAppHelp } from "@/components/storefront/WhatsAppHelp";
 import { resolveCatalogSlug } from "@/lib/catalog/repository";
@@ -75,7 +73,6 @@ export default async function ProductDetailPage({
   const tBreadcrumbs = await getTranslations("breadcrumbs");
   const tPurchase = await getTranslations("purchase");
   const tLegal = await getTranslations("legal");
-  const tCoffrets = await getTranslations("coffrets");
 
   const title = catalogue.localize(product.title, locale);
   const description = catalogue.localize(product.shortDescription, locale);
@@ -87,12 +84,8 @@ export default async function ProductDetailPage({
     about: detail?.about,
     texture: detail?.texture,
     usage: detail?.usage,
-    story: detail?.story
-      ? { ...detail.story, mediaRole: "contents" as const }
-      : undefined,
     complements: catalogue.complementsFor(product.id),
   };
-  const containingPacks = catalogue.packsContaining(product.id);
   const offers = await getStorefrontOfferMap();
   const offer = await getStorefrontOffer(product.id);
   const orderMode = getOrderMode();
@@ -103,10 +96,6 @@ export default async function ProductDetailPage({
     .map((id) => catalogue.getProduct(id))
     .filter((item): item is NonNullable<typeof item> => Boolean(item))
     .slice(0, 3);
-
-  const storyMedia = copy.story
-    ? product.media.find((item) => item.role === copy.story?.mediaRole)
-    : undefined;
 
   const accordionItems = [
     copy.about
@@ -139,10 +128,7 @@ export default async function ProductDetailPage({
     Boolean(item),
   );
 
-  const waPrefill =
-    locale === "ar"
-      ? `مرحبا كاندي، لدي سؤال حول ${title}.`
-      : `Bonjour candy., j’ai une question sur ${title}.`;
+  const waPrefill = t("whatsappPrefill", { title });
 
   return (
     <ProductDetailLayout
@@ -209,40 +195,6 @@ export default async function ProductDetailPage({
       }
       after={
         <>
-          {storyMedia && copy.story ? (
-            <ProductStory
-              heading={catalogue.localize(copy.story.heading, locale)}
-              body={catalogue.localize(copy.story.body, locale)}
-              media={storyMedia}
-              alt={catalogue.localize(storyMedia.alt, locale)}
-            />
-          ) : null}
-          <RelatedPacks
-            heading={t("inPacksTitle")}
-            locale={locale}
-            items={containingPacks.map((pack) => ({
-              pack,
-              title: catalogue.localize(pack.publicTitle, locale),
-              summary:
-                (pack.giftIds?.length ?? 0) > 0
-                  ? tCoffrets("pieceCountGift", {
-                      count: pack.componentIds.reduce(
-                        (sum, id) => sum + (pack.componentQuantities?.[id] ?? 1),
-                        0,
-                      ),
-                    })
-                  : tCoffrets("pieceCount", {
-                      count: pack.componentIds.reduce(
-                        (sum, id) => sum + (pack.componentQuantities?.[id] ?? 1),
-                        0,
-                      ),
-                    }),
-              priceMinor: displayPrice(offers, pack.id),
-              media:
-                catalogue.getPrimaryMedia(pack, ["closed", "open"]) ??
-                pack.media[0],
-            }))}
-          />
           {complements.length > 0 ? (
             <section className="space-y-6">
               <h2 className="heading-section text-espresso">
@@ -251,8 +203,10 @@ export default async function ProductDetailPage({
               <div
                 className={
                   complements.length === 1
-                    ? "grid max-w-sm grid-cols-1 gap-4"
-                    : "grid grid-cols-2 gap-4 md:gap-6"
+                    ? "grid max-w-[16rem] grid-cols-1 gap-4"
+                    : complements.length === 2
+                      ? "grid max-w-3xl grid-cols-2 gap-4 md:gap-6"
+                      : "grid max-w-4xl grid-cols-2 gap-4 md:gap-6 lg:grid-cols-3"
                 }
               >
                 {complements.map((item) => (
@@ -267,7 +221,7 @@ export default async function ProductDetailPage({
                       item.media[0]
                     }
                     hoverMedia={catalogue.getHoverMedia(item)}
-                    href={`/produits/${item.slug}`}
+                    href={catalogue.itemHref(item)}
                   />
                 ))}
               </div>

@@ -13,8 +13,7 @@ export const siteConfig = {
   contact: {
     phoneDisplay: process.env.NEXT_PUBLIC_CANDY_PHONE ?? "+212 603-471007",
     phoneE164: process.env.NEXT_PUBLIC_CANDY_PHONE_E164 ?? "+212603471007",
-    whatsappE164:
-      process.env.NEXT_PUBLIC_CANDY_WHATSAPP ?? "212603471007",
+    whatsappE164: process.env.NEXT_PUBLIC_CANDY_WHATSAPP ?? "",
     email: process.env.NEXT_PUBLIC_CANDY_EMAIL ?? "hello@candy.ma",
     city: "Casablanca",
   },
@@ -32,6 +31,8 @@ export const siteConfig = {
 } as const;
 
 export function whatsappHref(prefill?: string): string {
+  const digits = siteConfig.contact.whatsappE164.replace(/\D/g, "");
+  if (digits.length < 10 || digits.length > 15) return "/contact";
   const text = prefill ? `?text=${encodeURIComponent(prefill)}` : "";
-  return `https://wa.me/${siteConfig.contact.whatsappE164}${text}`;
+  return `https://wa.me/${digits}${text}`;
 }

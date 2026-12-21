@@ -108,7 +108,12 @@ export async function saveProductDraftAction(formData: FormData) {
     storyBodyFr: String(formData.get("storyBodyFr") ?? ""),
     storyBodyAr: String(formData.get("storyBodyAr") ?? ""),
     featured: formData.get("featured") === "on",
-    categoryIds: formData.getAll("categoryId").map(String),
+    categoryIds: (() => {
+      const ids = formData.getAll("categoryId").map(String).filter(Boolean);
+      const primary = String(formData.get("primaryCategoryId") ?? "");
+      if (primary && !ids.includes(primary)) ids.unshift(primary);
+      return [...new Set(ids)];
+    })(),
     primaryCategoryId: String(formData.get("primaryCategoryId") ?? "") || undefined,
     complementIds: formData.has("complementsPresent")
       ? formData.getAll("complementId").map(String)
@@ -141,10 +146,64 @@ export async function publishProductAction(formData: FormData) {
   const kindPath = String(formData.get("kind") ?? "product") === "pack"
     ? "coffrets"
     : "produits";
+  const priceRaw = String(formData.get("priceDh") ?? "");
+  const priceMinor = priceRaw.trim() ? parseDhToMinor(priceRaw) : null;
+  if (formData.has("nameFr")) {
+    if (priceRaw.trim() && priceMinor == null) {
+      redirect(`/${locale}/admin/catalogue/${kindPath}/${itemId}?error=invalid_price`);
+    }
+    try {
+      await saveDraft({
+        itemId,
+        expectedVersion: Number(formData.get("version") ?? 0),
+        actorId: session.user.id,
+        slug: slugify(String(formData.get("slug") ?? "")),
+        sku: String(formData.get("sku") ?? "").trim(),
+        nameFr: String(formData.get("nameFr") ?? ""),
+        nameAr: String(formData.get("nameAr") ?? ""),
+        shortFr: String(formData.get("shortFr") ?? ""),
+        shortAr: String(formData.get("shortAr") ?? ""),
+        detailsFr: String(formData.get("detailsFr") ?? ""),
+        detailsAr: String(formData.get("detailsAr") ?? ""),
+        textureFr: String(formData.get("textureFr") ?? ""),
+        textureAr: String(formData.get("textureAr") ?? ""),
+        compositionFr: String(formData.get("compositionFr") ?? ""),
+        compositionAr: String(formData.get("compositionAr") ?? ""),
+        usageFr: String(formData.get("usageFr") ?? ""),
+        usageAr: String(formData.get("usageAr") ?? ""),
+        seoTitleFr: String(formData.get("seoTitleFr") ?? ""),
+        seoTitleAr: String(formData.get("seoTitleAr") ?? ""),
+        seoDescriptionFr: String(formData.get("seoDescriptionFr") ?? ""),
+        seoDescriptionAr: String(formData.get("seoDescriptionAr") ?? ""),
+        storyHeadingFr: String(formData.get("storyHeadingFr") ?? ""),
+        storyHeadingAr: String(formData.get("storyHeadingAr") ?? ""),
+        storyBodyFr: String(formData.get("storyBodyFr") ?? ""),
+        storyBodyAr: String(formData.get("storyBodyAr") ?? ""),
+        featured: formData.get("featured") === "on",
+        categoryIds: (() => {
+          const ids = formData.getAll("categoryId").map(String).filter(Boolean);
+          const primary = String(formData.get("primaryCategoryId") ?? "");
+          if (primary && !ids.includes(primary)) ids.unshift(primary);
+          return [...new Set(ids)];
+        })(),
+        primaryCategoryId: String(formData.get("primaryCategoryId") ?? "") || undefined,
+        complementIds: formData.has("complementsPresent")
+          ? formData.getAll("complementId").map(String)
+          : undefined,
+        priceMinor,
+        orderable: formData.get("orderable") === "on",
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "save_failed";
+      const code = message === "CONFLICT" ? "conflict" : "publish_failed";
+      redirect(`/${locale}/admin/catalogue/${kindPath}/${itemId}?error=${code}`);
+    }
+  }
+  const latest = await prisma.catalogItem.findUnique({ where: { id: itemId } });
   try {
     await publishItem({
       itemId,
-      expectedVersion: Number(formData.get("version") ?? 0),
+      expectedVersion: latest?.version ?? Number(formData.get("version") ?? 0),
       actorId: session.user.id,
     });
   } catch (error) {
@@ -168,9 +227,10 @@ export async function createCategoryAction(formData: FormData) {
   const locale = String(formData.get("locale") ?? "fr");
   const nameFr = String(formData.get("nameFr") ?? "").trim();
   const nameAr = String(formData.get("nameAr") ?? "").trim();
-  const slugInput = String(formData.get("slug") ?? "").trim();
-  const slug = slugify(slugInput || nameFr);
+  let slug = slugify(nameFr);
   if (!nameFr || !nameAr || !slug) throw new Error("INVALID_CATEGORY");
+  const existingSlug = await prisma.category.findUnique({ where: { slug } });
+  if (existingSlug) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
   const id = `cat-${slug}`;
   const sortOrder = await prisma.category.count();
   await prisma.category.create({
@@ -212,14 +272,14 @@ export async function attachMediaAction(formData: FormData) {
   const locale = String(formData.get("locale") ?? "fr");
   const itemId = String(formData.get("itemId") ?? "");
   const assetId = String(formData.get("assetId") ?? "");
-  const item = await prisma.catalogItem.findUnique({ where: { id: itemId } });
-  if (!item?.draftRevisionId) throw new Error("NOT_FOUND");
+  const { ensureDraftRevision } = await import("@/lib/catalog/ensure-draft");
+  const draftRevisionId = await ensureDraftRevision(itemId);
   const count = await prisma.catalogMediaLink.count({
-    where: { revisionId: item.draftRevisionId },
+    where: { revisionId: draftRevisionId },
   });
   await prisma.catalogMediaLink.create({
     data: {
-      revisionId: item.draftRevisionId,
+      revisionId: draftRevisionId,
       assetId,
       role: count === 0 ? "primary" : "alternate",
       position: count,
@@ -231,15 +291,32 @@ export async function attachMediaAction(formData: FormData) {
   refresh(locale, itemId);
 }
 
+export async function replaceDraftPhotoAction(formData: FormData) {
+  await requirePermission("catalog.write");
+  const locale = String(formData.get("locale") ?? "fr");
+  const itemId = String(formData.get("itemId") ?? "");
+  const linkId = String(formData.get("linkId") ?? "");
+  const assetId = String(formData.get("assetId") ?? "");
+  const { ensureDraftRevision } = await import("@/lib/catalog/ensure-draft");
+  const draftRevisionId = await ensureDraftRevision(itemId);
+  const link = await prisma.catalogMediaLink.findUnique({ where: { id: linkId } });
+  if (!link || link.revisionId !== draftRevisionId) throw new Error("NOT_FOUND");
+  await prisma.catalogMediaLink.update({
+    where: { id: linkId },
+    data: { assetId },
+  });
+  refresh(locale, itemId);
+}
+
 export async function setCoverAction(formData: FormData) {
   await requirePermission("catalog.write");
   const locale = String(formData.get("locale") ?? "fr");
   const itemId = String(formData.get("itemId") ?? "");
   const linkId = String(formData.get("linkId") ?? "");
-  const item = await prisma.catalogItem.findUnique({ where: { id: itemId } });
-  if (!item?.draftRevisionId) throw new Error("NOT_FOUND");
+  const { ensureDraftRevision } = await import("@/lib/catalog/ensure-draft");
+  const draftRevisionId = await ensureDraftRevision(itemId);
   await prisma.catalogMediaLink.updateMany({
-    where: { revisionId: item.draftRevisionId },
+    where: { revisionId: draftRevisionId },
     data: { isCover: false },
   });
   await prisma.catalogMediaLink.update({
@@ -459,14 +536,18 @@ export async function renameCategoryAction(formData: FormData) {
     where: { categoryId_locale: { categoryId: id, locale: "fr" } },
     data: {
       name: nameFr,
-      description: String(formData.get("descriptionFr") ?? ""),
+      ...(formData.has("descriptionFr")
+        ? { description: String(formData.get("descriptionFr") ?? "") }
+        : {}),
     },
   });
   await prisma.categoryTranslation.update({
     where: { categoryId_locale: { categoryId: id, locale: "ar" } },
     data: {
       name: nameAr,
-      description: String(formData.get("descriptionAr") ?? ""),
+      ...(formData.has("descriptionAr")
+        ? { description: String(formData.get("descriptionAr") ?? "") }
+        : {}),
     },
   });
   refresh(locale);
@@ -561,8 +642,44 @@ export async function savePackRecipeAction(formData: FormData) {
   await requirePermission("catalog.write");
   const locale = String(formData.get("locale") ?? "fr");
   const itemId = String(formData.get("itemId") ?? "");
+  const { ensureDraftRevision } = await import("@/lib/catalog/ensure-draft");
+  const draftRevisionId = await ensureDraftRevision(itemId);
   const item = await prisma.catalogItem.findUnique({ where: { id: itemId } });
-  if (!item?.draftRevisionId || item.kind !== "pack") throw new Error("NOT_FOUND");
+  if (!item || item.kind !== "pack") throw new Error("NOT_FOUND");
+
+  const compositionRaw = String(formData.get("composition") ?? "");
+  if (compositionRaw) {
+    const parsed = JSON.parse(compositionRaw) as {
+      id: string;
+      quantity: number;
+      isGift: boolean;
+    }[];
+    const ids = parsed.map((row) => row.id);
+    const units = await prisma.catalogItem.findMany({ where: { id: { in: ids } } });
+    const byId = new Map(units.map((row) => [row.id, row]));
+    for (const row of parsed) {
+      const unit = byId.get(row.id);
+      if (!unit || unit.kind === "pack" || row.id === itemId) throw new Error("INVALID_RECIPE");
+      if (!Number.isInteger(row.quantity) || row.quantity < 1) throw new Error("INVALID_RECIPE");
+    }
+    await prisma.$transaction([
+      prisma.packComponent.deleteMany({ where: { revisionId: draftRevisionId } }),
+      ...parsed.map((row, index) =>
+        prisma.packComponent.create({
+          data: {
+            revisionId: draftRevisionId,
+            stockUnitId: row.id,
+            quantity: row.quantity,
+            position: index,
+            isGift: Boolean(row.isGift),
+          },
+        }),
+      ),
+    ]);
+    refresh(locale, itemId);
+    return;
+  }
+
   const stockUnitId = String(formData.get("stockUnitId") ?? "");
   const quantity = Number(formData.get("quantity") ?? 1);
   if (!stockUnitId || !Number.isInteger(quantity) || quantity < 1) {
@@ -572,17 +689,17 @@ export async function savePackRecipeAction(formData: FormData) {
   const unit = await prisma.catalogItem.findUnique({ where: { id: stockUnitId } });
   if (!unit || unit.kind === "pack") throw new Error("INVALID_RECIPE");
   const count = await prisma.packComponent.count({
-    where: { revisionId: item.draftRevisionId },
+    where: { revisionId: draftRevisionId },
   });
   await prisma.packComponent.upsert({
     where: {
       revisionId_stockUnitId: {
-        revisionId: item.draftRevisionId,
+        revisionId: draftRevisionId,
         stockUnitId,
       },
     },
     create: {
-      revisionId: item.draftRevisionId,
+      revisionId: draftRevisionId,
       stockUnitId,
       quantity,
       position: count,

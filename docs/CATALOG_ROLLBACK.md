@@ -2,7 +2,15 @@
 
 Local working database: `prisma/dev.db` (`DATABASE_URL=file:./dev.db`).
 
-A restorable copy was taken before schema changes:
+A restorable copy was taken before Prompt 09 order fields:
+
+```text
+backups/pre-p09-20261220-193328.db
+```
+
+That copy was restored into disposable `backups/restore-check-p09.db`. Item, product, pack, order, stock, user, media, commercial and category counts matched the working database. The Prompt 09 migration only adds order columns and indexes; historical website orders remain `source=web`.
+
+Earlier copies:
 
 ```text
 backups/dev-20261220-122242.db
@@ -21,7 +29,7 @@ That backup was restored into disposable `backups/restore-check.db` and the comm
 Stop the Next.js server first so SQLite is not locked.
 
 ```powershell
-Copy-Item backups\dev-20261220-122242.db prisma\dev.db -Force
+Copy-Item backups\pre-p09-20261220-193328.db prisma\dev.db -Force
 ```
 
 If uploaded media exists later:

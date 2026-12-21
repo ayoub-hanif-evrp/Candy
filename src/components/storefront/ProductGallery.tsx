@@ -413,7 +413,7 @@ export function ProductGallery({
           ref={triggerRef}
           type="button"
           data-testid="gallery-image"
-          className="group relative mx-auto block aspect-square w-full max-w-[min(100%,20rem)] overflow-hidden rounded-[var(--radius-md)] bg-canvas text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus sm:max-w-[min(100%,24rem)] lg:max-w-[min(100%,32.5rem)]"
+          className="group relative mx-auto block aspect-square w-full max-w-[min(100%,18.5rem)] overflow-hidden rounded-[var(--radius-md)] bg-canvas text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus sm:max-w-[min(100%,22rem)] lg:max-w-[min(100%,28rem)]"
           onClick={() => setLightboxOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={lightboxOpen}
@@ -427,7 +427,7 @@ export function ProductGallery({
             alt={alt}
             fill
             priority
-            sizes="(max-width: 639px) 320px, (max-width: 1023px) 384px, 520px"
+            sizes="(max-width: 639px) 296px, (max-width: 1023px) 352px, 448px"
             className="object-contain object-center"
             style={{
               objectPosition: `${Math.round((current?.focalX ?? 0.5) * 100)}% ${Math.round((current?.focalY ?? 0.5) * 100)}%`,

@@ -2,6 +2,8 @@ import { getLocale, setRequestLocale } from "next-intl/server";
 import { CartPageClient } from "@/components/cart/CartPageClient";
 import { getCatalogue } from "@/lib/catalogue";
 import type { AppLocale } from "@/i18n/routing";
+import { getOrderMode } from "@/lib/commerce/order-mode";
+import { resolveWhatsAppRecipient } from "@/lib/commerce/whatsapp";
 
 export default async function PanierPage({
   params,
@@ -36,9 +38,15 @@ export default async function PanierPage({
     }),
   ];
 
+  const recipient = resolveWhatsAppRecipient(getOrderMode());
+
   return (
-    <div className="bg-canvas pb-20">
-      <CartPageClient displayLines={displayLines} />
+    <div className="bg-canvas pb-28">
+      <CartPageClient
+        displayLines={displayLines}
+        recipientDigits={recipient.ok ? recipient.digits : null}
+        recipientError={recipient.ok ? null : recipient.reason}
+      />
     </div>
   );
 }

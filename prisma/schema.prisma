@@ -138,6 +138,12 @@ model Order {
   codRemittedMinor  Int?
   codFeeMinor       Int?
   codNote           String?
+  /// web = legacy website submission; admin = family-recorded sale
+  source            String      @default("web")
+  businessDate      DateTime?
+  actorId           String?
+  deliveredAt       DateTime?
+  collectedAt       DateTime?
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
   lines             OrderLine[]
@@ -146,6 +152,8 @@ model Order {
   @@index([status, createdAt])
   @@index([phoneE164, createdAt])
   @@index([publicRef])
+  @@index([source, businessDate])
+  @@index([orderMode, source])
 }
 
 model OrderLine {
@@ -439,4 +447,18 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([entityType, entityId])
+}
+
+/// Daily unique storefront visitors. No names, phones, carts or IPs.
+model SiteVisitDay {
+  dayKey   String @id
+  visitors Int    @default(0)
+}
+
+model SiteVisitorDay {
+  dayKey      String
+  visitorHash String
+  createdAt   DateTime @default(now())
+
+  @@id([dayKey, visitorHash])
 }

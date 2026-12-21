@@ -13,6 +13,6 @@ export async function loginAsOperator(page: Page, locale: "fr" | "ar" = "fr") {
       .click(),
   ]);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    locale === "ar" ? "اليوم" : "Aujourd’hui",
+    locale === "ar" ? "لوحة التحكم" : "Tableau de bord",
   );
 }

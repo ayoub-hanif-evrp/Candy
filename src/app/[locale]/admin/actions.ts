@@ -4,12 +4,13 @@ import { revalidatePath } from "next/cache";
 import { signIn, signOut } from "@/auth";
 import { prisma } from "@/lib/db";
 import { transitionOrder } from "@/lib/commerce/order-transitions";
-import { adjustStock } from "@/lib/commerce/inventory";
-import type { OrderStatus, StockReason } from "@prisma/client";
+import type { OrderStatus } from "@prisma/client";
 import { AuthError } from "next-auth";
 import { requirePermission } from "@/lib/admin/permissions";
 import { parseDhToMinor } from "@/lib/money-parse";
 import { writeAudit } from "@/lib/admin/audit";
+import { createManualOrder } from "@/lib/commerce/manual-order";
+import { redirect } from "next/navigation";
 
 export async function adminLoginAction(
   _prev: { error?: string } | undefined,
@@ -78,6 +79,7 @@ export async function updateCodAction(formData: FormData) {
       codRemittedMinor: remitted.trim() ? parseDhToMinor(remitted) : null,
       codFeeMinor: fee.trim() ? parseDhToMinor(fee) : null,
       codNote: String(formData.get("codNote") ?? "") || null,
+      collectedAt: collected.trim() ? new Date() : undefined,
     },
   });
   await writeAudit({
@@ -102,30 +104,127 @@ export async function updateCourierAction(formData: FormData) {
   revalidatePath(`/${locale}/admin/orders/${orderId}`);
 }
 
-export async function stockAdjustAction(formData: FormData) {
-  const session = await requirePermission("stock.manage");
-  const stockUnitId = String(formData.get("stockUnitId") ?? "");
-  const delta = Number(formData.get("delta") ?? 0);
-  const reason = String(formData.get("reason") ?? "inbound") as StockReason;
-  const note = String(formData.get("note") ?? "") || undefined;
+export async function stockAdjustAction() {
+  throw new Error("STOCK_RETIRED");
+}
+
+export async function createManualOrderAction(formData: FormData) {
+  const session = await requirePermission("orders.manage");
   const locale = String(formData.get("locale") ?? "fr");
+  const lines = JSON.parse(String(formData.get("lines") ?? "[]")) as {
+    id: string;
+    kind: "product" | "pack";
+    quantity: number;
+    unitPriceDh: string;
+  }[];
+  try {
+    const order = await createManualOrder({
+      locale,
+      actorId: session.user.id,
+      idempotencyKey: String(formData.get("idempotencyKey") ?? ""),
+      businessDate: String(formData.get("businessDate") ?? ""),
+      customerName: String(formData.get("customerName") ?? ""),
+      phone: String(formData.get("phone") ?? ""),
+      city: String(formData.get("city") ?? ""),
+      address: String(formData.get("address") ?? ""),
+      note: String(formData.get("note") ?? ""),
+      shippingDh: String(formData.get("shippingDh") ?? "0"),
+      lines,
+    });
+    revalidatePath(`/${locale}/admin`);
+    revalidatePath(`/${locale}/admin/orders`);
+    redirect(`/${locale}/admin/orders/${order.id}`);
+  } catch (error) {
+    const digest =
+      typeof error === "object" && error && "digest" in error
+        ? String((error as { digest?: string }).digest)
+        : "";
+    if (digest.startsWith("NEXT_REDIRECT")) throw error;
+    redirect(`/${locale}/admin/orders/nouvelle?error=1`);
+  }
+}
 
-  if (!Number.isFinite(delta) || delta === 0) throw new Error("INVALID_DELTA");
+export async function recordDeliveryAction(formData: FormData) {
+  const session = await requirePermission("orders.manage");
+  const locale = String(formData.get("locale") ?? "fr");
+  const orderId = String(formData.get("orderId") ?? "");
+  const outcome = String(formData.get("outcome") ?? "PREPARING") as
+    | "PREPARING"
+    | "DISPATCHED"
+    | "DELIVERED"
+    | "DELIVERY_FAILED"
+    | "RETURN_EXPECTED";
+  const order = await prisma.order.findUnique({ where: { id: orderId } });
+  if (!order || order.source !== "admin") throw new Error("ORDER_NOT_FOUND");
 
-  await adjustStock({
-    stockUnitId,
-    deltaOnHand: delta,
-    reason:
-      reason === "correction" || reason === "inbound" || reason === "loss"
-        ? reason
-        : "inbound",
-    actorId: session.user.id,
-    note,
+  const dateRaw = String(formData.get("deliveryDate") ?? "");
+  const deliveredAt = /^\d{4}-\d{2}-\d{2}$/.test(dateRaw)
+    ? new Date(`${dateRaw}T12:00:00+01:00`)
+    : new Date();
+
+  await prisma.order.update({
+    where: { id: orderId },
+    data: {
+      courierRef: String(formData.get("courierRef") ?? "") || order.courierRef,
+      note: [order.note, String(formData.get("carrier") ?? "").trim()]
+        .filter(Boolean)
+        .join(" · ") || order.note,
+    },
   });
-  revalidatePath(`/${locale}/admin/stock`);
-  revalidatePath(`/${locale}/admin/catalogue/produits/${stockUnitId}`);
-  revalidatePath("/fr", "layout");
-  revalidatePath("/ar", "layout");
+
+  if (order.status !== outcome) {
+    const path: Record<string, string[]> = {
+      PREPARING: ["DISPATCHED", "DELIVERED"],
+      CONFIRMED: ["PREPARING", "DISPATCHED"],
+      READY_FOR_DISPATCH: ["DISPATCHED"],
+      DISPATCHED: ["DELIVERED", "DELIVERY_FAILED"],
+      DELIVERY_FAILED: ["RETURN_EXPECTED", "DELIVERED"],
+      RETURN_EXPECTED: ["RETURN_RECEIVED"],
+    };
+    let current = order.status;
+    const target = outcome;
+    const guard = new Set<string>();
+    while (current !== target && !guard.has(current)) {
+      guard.add(current);
+      const next =
+        current === "PREPARING" && target === "DISPATCHED"
+          ? "DISPATCHED"
+          : current === "PREPARING" && target === "DELIVERED"
+            ? "DISPATCHED"
+            : current === "DISPATCHED" && target === "RETURN_EXPECTED"
+              ? "DELIVERY_FAILED"
+              : (path[current] ?? []).includes(target)
+                ? target
+                : (path[current] ?? [])[0];
+      if (!next) break;
+      await transitionOrder({
+        orderId,
+        toStatus: next as typeof outcome,
+        actorId: session.user.id,
+        deliveredAt,
+      });
+      current = next as typeof current;
+    }
+  }
+
+  const collected = String(formData.get("collectedDh") ?? "");
+  if (collected.trim()) {
+    const collectedMinor = parseDhToMinor(collected);
+    if (collectedMinor != null) {
+      await prisma.order.update({
+        where: { id: orderId },
+        data: {
+          codCollectedMinor: collectedMinor,
+          collectedAt: deliveredAt,
+          codStatus: "REPORTED_COLLECTED",
+        },
+      });
+    }
+  }
+
+  revalidatePath(`/${locale}/admin`);
+  revalidatePath(`/${locale}/admin/livraisons`);
+  redirect(`/${locale}/admin/livraisons`);
 }
 
 export async function updateZoneAction(formData: FormData) {

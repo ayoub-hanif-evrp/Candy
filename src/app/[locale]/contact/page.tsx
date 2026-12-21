@@ -43,11 +43,7 @@ export default async function ContactPage({
       </ul>
       <p className="text-sm text-muted">{t("hours")}</p>
       <a
-        href={whatsappHref(
-          locale === "ar"
-            ? "مرحبا كاندي"
-            : "Bonjour candy., je vous contacte depuis le site.",
-        )}
+        href={whatsappHref(t("whatsappContactPrefill"))}
         target="_blank"
         rel="noopener noreferrer"
         className={buttonClassName("primary", "no-underline mt-4")}

@@ -7,7 +7,7 @@ src/
   app/
     [locale]/          # Storefront + admin (next-intl)
       panier/          # Bag
-      commande/        # COD checkout + confirmation
+      commande/        # Redirects to panier; historical receipts stay on confirmation
       admin/           # Operator workspace
       contact/ livraison/ retours/ cgv/ confidentialite/ suivi/
     api/
@@ -27,16 +27,16 @@ messages/              # fr / ar
 ## Commerce flow
 
 1. Client cart stores `{id, kind, qty}` in `localStorage` only.
-2. `POST /api/quote` resolves server prices, zones, stock; returns fingerprint.
-3. `POST /api/orders` re-quotes, validates phone/zone/notice, creates `PENDING_CONFIRMATION` (no reservation).
-4. Admin confirms → reserve; dispatch → consume; returns restock only after inspection.
+2. `POST /api/quote` resolves server prices without stock checks; returns fingerprint.
+3. The basket builds a WhatsApp message. Public `POST /api/orders` returns 410.
+4. Admin records an agreed sale, then records delivery and cash separately. Stock is not reserved or consumed.
 
 ## Data
 
 - **Canonical catalogue** (IDs, recipes, photos): `src/fixtures/catalogue.ts`
 - **Commercial overlay** (price, orderable, published): `CatalogueCommercial`
-- **Stock units**: 7 products + `kessa-glove`
-- **Orders**: immutable line snapshots + status history + COD settlement fields
+- **Stock units**: historical rows kept read-only; pack recipes still map `stockUnitId` to catalogue item IDs
+- **Orders**: `source=web` historical submissions stay stored and out of the new dashboard; `source=admin` sales are family-recorded
 
 ## Auth
 

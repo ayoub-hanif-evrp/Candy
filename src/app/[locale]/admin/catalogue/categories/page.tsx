@@ -1,139 +1,143 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { requireAdmin } from "@/lib/admin/authz";
 import { prisma } from "@/lib/db";
+import { Link } from "@/i18n/navigation";
 import {
   createCategoryAction,
   moveCategoryAction,
   renameCategoryAction,
   toggleCategoryAction,
 } from "@/app/[locale]/admin/catalog-actions";
+import { CategoryDialog } from "@/components/admin/CategoryDialog";
+import { CategoryVisibilitySwitch } from "@/components/admin/CategoryVisibilitySwitch";
+import { RowMenu } from "@/components/admin/CatalogListTools";
+import type { AppLocale } from "@/i18n/routing";
 
 export default async function AdminCategoriesPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ archived?: string }>;
 }) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  await requireAdmin(locale);
+  const { locale: localeParam } = await params;
+  const query = await searchParams;
+  setRequestLocale(localeParam);
+  await requireAdmin(localeParam);
+  const locale = localeParam as AppLocale;
   const t = await getTranslations("admin");
+  const showArchived = query.archived === "1";
   const categories = await prisma.category.findMany({
+    where: showArchived ? { lifecycle: "archived" } : { lifecycle: { not: "archived" } },
     include: {
       translations: true,
-      items: { include: { item: true } },
+      items: { include: { item: { include: { revisions: { include: { translations: true }, take: 1, orderBy: { revisionNumber: "desc" } } } } } },
       _count: { select: { items: true } },
     },
     orderBy: { sortOrder: "asc" },
   });
-  const active = categories.filter((category) => category.lifecycle !== "archived");
+  const active = await prisma.category.findMany({
+    where: { lifecycle: { not: "archived" } },
+    include: { translations: true },
+  });
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-display text-3xl">{t("categories")}</h1>
-      <form
-        action={createCategoryAction}
-        className="grid gap-3 rounded-[0.75rem] bg-surface p-4 hairline md:grid-cols-2"
-      >
-        <input type="hidden" name="locale" value={locale} />
-        <input
-          name="nameFr"
-          required
-          placeholder={t("categoryNameFr")}
-          aria-label={t("categoryNameFr")}
-          className="rounded border border-border px-3 py-2 text-sm"
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="font-display text-3xl">{t("categories")}</h1>
+        <CategoryDialog
+          trigger={t("newCategory")}
+          title={t("newCategory")}
+          action={createCategoryAction}
+          locale={locale}
+          labels={{
+            nameFr: t("categoryNameFr"),
+            nameAr: t("categoryNameAr"),
+            save: t("save"),
+            cancel: t("cancel"),
+          }}
         />
-        <input
-          name="nameAr"
-          required
-          placeholder={t("categoryNameAr")}
-          aria-label={t("categoryNameAr")}
-          className="rounded border border-border px-3 py-2 text-sm"
-        />
-        <input
-          name="slug"
-          placeholder={t("slug")}
-          className="rounded border border-border px-3 py-2 text-sm"
-        />
-        <input
-          name="descriptionFr"
-          placeholder={t("shortFr")}
-          className="rounded border border-border px-3 py-2 text-sm"
-        />
-        <input
-          name="descriptionAr"
-          placeholder={t("shortAr")}
-          className="rounded border border-border px-3 py-2 text-sm"
-        />
-        <button className="min-h-11 rounded bg-brand px-4 text-sm text-surface">
-          {t("createCategory")}
-        </button>
-      </form>
-      <ul className="space-y-3">
+      </div>
+      <div className="flex flex-wrap gap-3 text-sm">
+        <Link href="/admin/catalogue/collections" className="text-muted no-underline hover:text-brand">
+          {t("collections")}
+        </Link>
+        <Link
+          href={showArchived ? "/admin/catalogue/categories" : "/admin/catalogue/categories?archived=1"}
+          className="text-muted no-underline hover:text-brand"
+        >
+          {showArchived ? t("showCurrent") : t("showArchived")}
+        </Link>
+      </div>
+      <ul className="divide-y divide-border rounded-[0.75rem] bg-surface hairline">
         {categories.map((category) => {
-          const fr = category.translations.find((row) => row.locale === "fr");
-          const ar = category.translations.find((row) => row.locale === "ar");
+          const name =
+            category.translations.find((row) => row.locale === locale)?.name ?? category.slug;
+          const fr = category.translations.find((row) => row.locale === "fr")?.name ?? "";
+          const ar = category.translations.find((row) => row.locale === "ar")?.name ?? "";
           return (
-            <li key={category.id} className="space-y-3 rounded-[0.75rem] bg-surface p-4 hairline">
-              <form action={renameCategoryAction} className="grid gap-2 md:grid-cols-2">
-                <input type="hidden" name="locale" value={locale} />
-                <input type="hidden" name="id" value={category.id} />
-                <input
-                  name="nameFr"
-                  defaultValue={fr?.name ?? ""}
-                  className="rounded border border-border px-2 py-1 text-sm"
-                />
-                <input
-                  name="nameAr"
-                  defaultValue={ar?.name ?? ""}
-                  dir="rtl"
-                  className="rounded border border-border px-2 py-1 text-sm"
-                />
-                <input
-                  name="descriptionFr"
-                  defaultValue={fr?.description ?? ""}
-                  className="rounded border border-border px-2 py-1 text-sm"
-                />
-                <input
-                  name="descriptionAr"
-                  defaultValue={ar?.description ?? ""}
-                  dir="rtl"
-                  className="rounded border border-border px-2 py-1 text-sm"
-                />
-                <button className="text-sm text-brand">{t("save")}</button>
-              </form>
-              <p className="text-sm text-muted">
-                {category.slug} · {t("productCount")}: {category._count.items} · {t(category.lifecycle)}
-              </p>
-              {category._count.items > 0 ? (
+            <li key={category.id} className="flex items-center gap-3 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">{name}</p>
                 <p className="text-sm text-muted">
-                  {t("categoryImpact")}: {category.items.map((row) => row.item.sku).join(", ")}
+                  <Link
+                    href={`/admin/catalogue/produits?category=${category.id}`}
+                    className="text-espresso underline-offset-2 hover:underline"
+                  >
+                    {t("productCount")}: {category._count.items}
+                  </Link>
+                  {" · "}
+                  {category.lifecycle === "published" && category.navVisible
+                    ? t("visible")
+                    : t("hidden")}
                 </p>
+              </div>
+              {category.lifecycle !== "archived" ? (
+                <CategoryVisibilitySwitch
+                  action={toggleCategoryAction}
+                  locale={locale}
+                  id={category.id}
+                  checked={category.lifecycle === "published" && category.navVisible}
+                  label={t("visible")}
+                />
               ) : null}
-              <div className="flex flex-wrap gap-2 text-sm">
+              <RowMenu label={t("action")}>
+                <div className="px-2 py-1">
+                  <CategoryDialog
+                    trigger={t("edit")}
+                    title={t("edit")}
+                    action={renameCategoryAction}
+                    locale={locale}
+                    id={category.id}
+                    nameFr={fr}
+                    nameAr={ar}
+                    variant="quiet"
+                    labels={{
+                      nameFr: t("categoryNameFr"),
+                      nameAr: t("categoryNameAr"),
+                      save: t("save"),
+                      cancel: t("cancel"),
+                    }}
+                  />
+                </div>
                 <form action={moveCategoryAction}>
                   <input type="hidden" name="locale" value={locale} />
                   <input type="hidden" name="id" value={category.id} />
                   <input type="hidden" name="direction" value="up" />
-                  <button>{t("moveUp")}</button>
+                  <button className="flex min-h-11 w-full items-center px-3 text-start">{t("moveUp")}</button>
                 </form>
                 <form action={moveCategoryAction}>
                   <input type="hidden" name="locale" value={locale} />
                   <input type="hidden" name="id" value={category.id} />
                   <input type="hidden" name="direction" value="down" />
-                  <button>{t("moveDown")}</button>
-                </form>
-                <form action={toggleCategoryAction}>
-                  <input type="hidden" name="locale" value={locale} />
-                  <input type="hidden" name="id" value={category.id} />
-                  <input type="hidden" name="field" value="nav" />
-                  <button>{category.navVisible ? t("hideNav") : t("showNav")}</button>
+                  <button className="flex min-h-11 w-full items-center px-3 text-start">{t("moveDown")}</button>
                 </form>
                 <form action={toggleCategoryAction}>
                   <input type="hidden" name="locale" value={locale} />
                   <input type="hidden" name="id" value={category.id} />
                   <input type="hidden" name="field" value="hide" />
-                  <button>
-                    {category.lifecycle === "published" ? t("hideCatalog") : t("show")}
+                  <button className="flex min-h-11 w-full items-center px-3 text-start">
+                    {category.lifecycle === "published" ? t("hide") : t("show")}
                   </button>
                 </form>
                 {category.lifecycle === "archived" ? (
@@ -141,19 +145,15 @@ export default async function AdminCategoriesPage({
                     <input type="hidden" name="locale" value={locale} />
                     <input type="hidden" name="id" value={category.id} />
                     <input type="hidden" name="field" value="restore" />
-                    <button>{t("restore")}</button>
+                    <button className="flex min-h-11 w-full items-center px-3 text-start">{t("restore")}</button>
                   </form>
                 ) : (
-                  <form action={toggleCategoryAction} className="flex flex-wrap items-center gap-2">
+                  <form action={toggleCategoryAction} className="space-y-2 px-3 py-2">
                     <input type="hidden" name="locale" value={locale} />
                     <input type="hidden" name="id" value={category.id} />
                     <input type="hidden" name="field" value="archive" />
                     {category._count.items > 0 ? (
-                      <select
-                        name="reassignTo"
-                        required
-                        className="rounded border border-border px-2 py-1 text-sm"
-                      >
+                      <select name="reassignTo" required className="w-full rounded border border-border px-2 py-1 text-sm">
                         <option value="">{t("reassignTo")}</option>
                         {active
                           .filter((row) => row.id !== category.id)
@@ -164,17 +164,17 @@ export default async function AdminCategoriesPage({
                           ))}
                       </select>
                     ) : null}
-                    <button>{t("archive")}</button>
+                    <button className="text-sm">{t("archive")}</button>
                   </form>
                 )}
-              </div>
+              </RowMenu>
             </li>
           );
         })}
-        {categories.length === 0 ? (
-          <li className="text-sm text-muted">{t("emptyCategories")}</li>
-        ) : null}
       </ul>
+      {categories.length === 0 ? (
+        <p className="text-sm text-muted">{t("emptyCategories")}</p>
+      ) : null}
     </div>
   );
 }

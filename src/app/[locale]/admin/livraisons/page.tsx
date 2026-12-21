@@ -5,107 +5,78 @@ import { formatMad } from "@/lib/money";
 import type { AppLocale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { auth } from "@/auth";
-import { updateZoneAction } from "@/app/[locale]/admin/actions";
-import { formatDhInput } from "@/lib/money-parse";
+import { getOrderMode } from "@/lib/commerce/order-mode";
+import { formatAdminDate } from "@/lib/admin/time";
 
-export default async function AdminCodPage({
+export default async function AdminDeliveriesPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ status?: string }>;
 }) {
   const { locale: localeParam } = await params;
+  const query = await searchParams;
   setRequestLocale(localeParam);
   await requireAdmin(localeParam);
   const locale = localeParam as AppLocale;
   const t = await getTranslations("admin");
   const session = await auth();
-  const [orders, zones] = await Promise.all([
-    prisma.order.findMany({
-      where: { status: "DELIVERED" },
-      orderBy: { updatedAt: "desc" },
-    }),
-    prisma.deliveryZone.findMany({ orderBy: { key: "asc" } }),
-  ]);
+  const mode = getOrderMode();
+  const orders = await prisma.order.findMany({
+    where: {
+      source: "admin",
+      orderMode: mode === "live" ? "live" : "test",
+      ...(query.status ? { status: query.status as "DISPATCHED" } : {}),
+    },
+    orderBy: { updatedAt: "desc" },
+  });
 
-  const expected = orders.reduce((sum, order) => sum + order.totalMinor, 0);
-  const collected = orders.reduce((sum, order) => sum + (order.codCollectedMinor ?? 0), 0);
-  const remitted = orders.reduce((sum, order) => sum + (order.codRemittedMinor ?? 0), 0);
-  const fees = orders.reduce((sum, order) => sum + (order.codFeeMinor ?? 0), 0);
+  const delivered = orders.filter((order) => order.status === "DELIVERED");
+  const collected = delivered.reduce((sum, order) => sum + (order.codCollectedMinor ?? 0), 0);
 
   return (
-    <div className="space-y-8">
-      <h1 className="font-display text-3xl">{t("cod")}</h1>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="font-display text-3xl">{t("deliveries")}</h1>
+        <Link
+          href="/admin/livraisons/nouvelle"
+          className="inline-flex min-h-11 items-center rounded-[0.75rem] bg-brand px-4 text-sm text-surface no-underline"
+        >
+          {t("newDelivery")}
+        </Link>
+      </div>
       {session?.user.role === "owner" ? (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            [t("expected"), expected],
-            [t("collected"), collected],
-            [t("remitted"), remitted],
-            [t("fees"), fees],
-          ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-[0.75rem] bg-surface p-4 hairline">
-              <p className="text-sm text-muted">{label}</p>
-              <p className="mt-2 text-2xl font-semibold tabular-nums">
-                {formatMad(Number(value), locale)}
-              </p>
-            </div>
-          ))}
+        <div className="rounded-[0.75rem] bg-surface p-4 hairline">
+          <p className="text-sm text-muted">{t("collected")}</p>
+          <p className="mt-2 text-2xl font-semibold tabular-nums">{formatMad(collected, locale)}</p>
         </div>
-      ) : (
-        <p className="text-sm text-muted">{t("ownerOnly")}</p>
-      )}
-
+      ) : null}
       <ul className="divide-y divide-border rounded-[0.75rem] bg-surface hairline">
         {orders.map((order) => (
           <li key={order.id}>
             <Link
               href={`/admin/orders/${order.id}`}
-              className="grid gap-1 px-4 py-3 text-sm no-underline hover:bg-ivory md:grid-cols-[1fr_1fr_auto]"
+              className="grid gap-1 px-4 py-3 text-sm no-underline hover:bg-ivory md:grid-cols-[1fr_1fr_auto_auto]"
             >
               <span>{order.publicRef}</span>
-              <span>{t(`codStatuses.${order.codStatus}`)}</span>
-              <span className="tabular-nums">{formatMad(order.totalMinor, locale)}</span>
+              <span>{order.customerName}</span>
+              <span>{t(`orderStatus.${order.status}`)}</span>
+              <span className="tabular-nums">
+                {order.deliveredAt ? formatAdminDate(order.deliveredAt, locale) : "—"}
+              </span>
             </Link>
           </li>
         ))}
+        {orders.length === 0 ? (
+          <li className="px-4 py-6 text-sm text-muted">{t("emptyDeliveries")}</li>
+        ) : null}
       </ul>
-
-      <section className="space-y-4">
-        <h2 className="text-lg font-medium">{t("settings")}</h2>
-        {zones.map((zone) => (
-          <form
-            key={zone.key}
-            action={updateZoneAction}
-            className="flex flex-wrap items-center gap-3 rounded-[0.75rem] bg-surface p-4 text-sm hairline"
-          >
-            <input type="hidden" name="key" value={zone.key} />
-            <input type="hidden" name="locale" value={locale} />
-            <input
-              name="labelFr"
-              defaultValue={zone.labelFr}
-              className="rounded border border-border px-2 py-1"
-            />
-            <input
-              name="labelAr"
-              defaultValue={zone.labelAr}
-              className="rounded border border-border px-2 py-1"
-            />
-            <label>
-              {t("zoneFee")}
-              <input
-                name="feeDh"
-                defaultValue={formatDhInput(zone.feeMinor)}
-                className="ms-2 w-24 rounded border border-border px-2 py-1"
-              />
-            </label>
-            <label className="flex items-center gap-1">
-              <input type="checkbox" name="enabled" defaultChecked={zone.enabled} />
-              {t("enabled")}
-            </label>
-            <button className="rounded bg-brand px-3 py-1 text-surface">{t("save")}</button>
-          </form>
-        ))}
-      </section>
+      <p className="text-sm">
+        <Link href="/admin/settings" className="text-muted no-underline hover:text-brand">
+          {t("settings")}
+        </Link>
+      </p>
     </div>
   );
 }

@@ -23,11 +23,11 @@ export function RouteLoadingSkeleton({
         <Container className="pb-12 pt-5 md:pt-6">
           <Block className="mb-6 h-4 w-56 md:mb-8" />
           <div
-            className="grid items-start gap-5 lg:grid-cols-[minmax(0,24.5rem)_minmax(0,1fr)] lg:gap-12"
+            className="grid items-start gap-5 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:gap-12"
             dir="ltr"
           >
             <div className="space-y-3">
-              <Block className="mx-auto aspect-square w-full max-w-[18.5rem] rounded-[var(--radius-md)] lg:mx-0 lg:max-w-[24rem]" />
+              <Block className="mx-auto aspect-square w-full max-w-[18.5rem] rounded-[var(--radius-md)] lg:mx-0 lg:max-w-[28rem]" />
               <div className="flex justify-center gap-2 lg:justify-start">
                 <Block className="size-12 rounded-[var(--radius-sm)]" />
                 <Block className="size-12 rounded-[var(--radius-sm)]" />

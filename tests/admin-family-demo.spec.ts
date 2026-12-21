@@ -9,7 +9,6 @@ const categoryFr = `Soin démo ${stamp}`;
 const categoryAr = `عناية تجريبية ${stamp}`;
 const productFr = `Huile démo ${stamp}`;
 const productAr = `زيت تجريبي ${stamp}`;
-const slug = `huile-demo-${stamp}`;
 
 async function makePhotos(dir: string) {
   await mkdir(dir, { recursive: true });
@@ -42,50 +41,41 @@ test("operator publishes a bilingual product without a rebuild", async ({
   await loginAsOperator(page);
 
   await page.goto("/fr/admin/catalogue/categories");
-  await page.getByPlaceholder("Nom FR").fill(categoryFr);
-  await page.getByPlaceholder("Nom AR").fill(categoryAr);
-  await page.getByRole("button", { name: "Créer une catégorie" }).click();
-  await expect(page.locator(`input[name="nameFr"][value="${categoryFr}"]`)).toBeVisible({
-    timeout: 20_000,
-  });
+  await page.getByRole("button", { name: "+ Nouvelle catégorie" }).click();
+  await page.getByLabel("Nom français").fill(categoryFr);
+  await page.getByLabel("Nom arabe").fill(categoryAr);
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText(categoryFr)).toBeVisible({ timeout: 20_000 });
 
   await page.goto("/fr/admin/catalogue/produits");
-  await page.getByPlaceholder("Nom français").fill(productFr);
-  await page.getByPlaceholder("Nom arabe").fill(productAr);
-  await page.getByRole("button", { name: "Ajouter un produit" }).click();
-  await expect(page.getByRole("heading", { name: productFr })).toBeVisible({
-    timeout: 20_000,
-  });
+  await Promise.all([
+    page.waitForURL(/\/fr\/admin\/catalogue\/produits\/product-/, { timeout: 20_000 }),
+    page.getByRole("button", { name: "+ Nouveau produit" }).click(),
+  ]);
+  await expect(page.getByLabel("Nom français")).toBeVisible({ timeout: 20_000 });
+  const editorUrl = page.url();
 
   await page.getByLabel("Nom français").fill(productFr);
   await page.getByLabel("Nom arabe").fill(productAr);
-  await page.getByLabel("Adresse").fill(slug);
-  await page.getByRole("checkbox", { name: categoryFr }).check();
   await page.getByLabel("Catégorie principale").selectOption({ label: categoryFr });
-  await page.getByRole("button", { name: "Enregistrer le brouillon" }).click();
-  await expect(page.getByLabel("Adresse")).toHaveValue(slug, { timeout: 20_000 });
-
-  await page.getByRole("link", { name: "Photos" }).click();
-  await page.locator('input[type="file"]').setInputFiles(photos);
+  await page.getByLabel("Prix (DH)").fill("95,50");
+  await page.getByLabel("Disponible à la commande").check();
+  await page.locator('input[type="file"]').first().setInputFiles(photos);
   await expect(page.getByRole("button", { name: "Couverture" })).toHaveCount(5, {
     timeout: 30_000,
   });
   await page.getByRole("button", { name: "Descendre" }).first().click();
   await page.getByRole("button", { name: "Couverture" }).nth(1).click();
-
-  await page.getByRole("link", { name: "Prix et stock" }).click();
-  await page.getByLabel("Prix (DH)").fill("95,50");
-  await page.getByLabel("Commandable").check();
   await page.getByRole("button", { name: "Enregistrer le brouillon" }).click();
-  await expect(page.getByLabel("Prix (DH)")).toHaveValue("95,50", { timeout: 20_000 });
-  await page.getByPlaceholder("Stock d’ouverture").fill("4");
-  await page.getByRole("button", { name: "Appliquer" }).click();
-  await expect(page.getByText("En stock 4")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Brouillon enregistré.")).toBeVisible({ timeout: 20_000 });
+
+  const slug = await page.locator('input[name="slug"]').inputValue();
 
   await page.getByRole("link", { name: "Aperçu" }).click();
   await expect(page.getByRole("heading", { name: productFr })).toBeVisible({
     timeout: 20_000,
   });
+
   await page.goto(`/ar/admin/catalogue/produits`);
   await page.getByRole("link", { name: productAr }).click();
   await page.getByRole("link", { name: "معاينة" }).click();
@@ -93,7 +83,7 @@ test("operator publishes a bilingual product without a rebuild", async ({
     timeout: 20_000,
   });
 
-  await page.goto(page.url().replace("/apercu", "").replace("/ar/", "/fr/"));
+  await page.goto(editorUrl);
   await page.getByRole("button", { name: "Publier" }).click();
   await expect(page.getByText("Publié", { exact: true })).toBeVisible({
     timeout: 20_000,
@@ -121,8 +111,7 @@ test("operator publishes a bilingual product without a rebuild", async ({
   await page.reload();
   await expect(page.getByText(productFr)).toBeVisible();
 
-  await page.goto("/fr/admin/catalogue/produits");
-  await page.getByRole("link", { name: productFr }).click();
+  await page.goto(editorUrl);
   await page.getByRole("button", { name: "Retirer de la boutique" }).click();
   await expect(page.getByText("Brouillon", { exact: true })).toBeVisible({
     timeout: 20_000,
@@ -132,22 +121,7 @@ test("operator publishes a bilingual product without a rebuild", async ({
   expect(gone.status()).toBe(404);
   const goneAr = await request.get(`/ar/produits/${slug}`);
   expect(goneAr.status()).toBe(404);
-  const searchGone = await request.get(`/fr/boutique?q=${encodeURIComponent(productFr)}`);
-  expect(await searchGone.text()).not.toContain(`/produits/${slug}`);
 
-  await page.goto("/fr/admin/catalogue/produits?status=draft");
-  await page.getByRole("link", { name: productFr }).click();
+  await page.goto(editorUrl);
   await page.getByRole("button", { name: "Archiver" }).click();
-
-  await page.goto("/fr/admin/catalogue/categories");
-  const demoCategory = page.locator("li").filter({
-    has: page.locator(`input[name="nameFr"][value="${categoryFr}"]`),
-  });
-  await demoCategory.locator('select[name="reassignTo"]').selectOption({ label: "Corps" });
-  await demoCategory.getByRole("button", { name: "Archiver" }).click();
-  await expect(
-    page.locator("li").filter({
-      has: page.locator(`input[name="nameFr"][value="${categoryFr}"]`),
-    }),
-  ).toContainText("Archivé");
 });

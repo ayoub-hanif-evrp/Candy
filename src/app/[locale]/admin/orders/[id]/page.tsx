@@ -15,6 +15,7 @@ import { Link } from "@/i18n/navigation";
 import { formatAdminDate } from "@/lib/admin/time";
 import { auth } from "@/auth";
 import { whatsappHref } from "@/config/site";
+import { loadPackComponentSummaries } from "@/lib/catalog/admin-queries";
 
 const NEXT_ACTIONS: Partial<Record<OrderStatus, OrderStatus[]>> = {
   PENDING_CONFIRMATION: ["CONFIRMED", "CANCELLED"],
@@ -46,6 +47,15 @@ export default async function AdminOrderDetailPage({
     },
   });
   if (!order) notFound();
+
+  const packingIds = order.lines.flatMap((line) => {
+    const components = JSON.parse(line.componentsJson) as {
+      componentIds: string[];
+      giftIds: string[];
+    };
+    return [...components.componentIds, ...components.giftIds];
+  });
+  const packingNames = await loadPackComponentSummaries(locale, packingIds);
 
   const next = (NEXT_ACTIONS[order.status] ?? []).filter((to) =>
     canTransition(order.status, to),
@@ -169,12 +179,12 @@ export default async function AdminOrderDetailPage({
                 <ul className="mt-2 list-disc ps-5 text-sm text-muted">
                   {components.componentIds.map((cid) => (
                     <li key={cid}>
-                      {cid} × {(components.componentQuantities?.[cid] ?? 1) * line.quantity}
+                      {packingNames.get(cid)?.name ?? cid} × {(components.componentQuantities?.[cid] ?? 1) * line.quantity}
                     </li>
                   ))}
                   {components.giftIds.map((gid) => (
                     <li key={gid}>
-                      {gid} × {(components.giftQuantities?.[gid] ?? 1) * line.quantity} ({t("gift")})
+                      {packingNames.get(gid)?.name ?? gid} × {(components.giftQuantities?.[gid] ?? 1) * line.quantity} ({t("gift")})
                     </li>
                   ))}
                 </ul>
@@ -200,12 +210,6 @@ export default async function AdminOrderDetailPage({
                     placeholder={t("reason")}
                     className="rounded border border-border px-2 py-1 text-sm"
                   />
-                ) : null}
-                {toStatus === "RETURN_RECEIVED" ? (
-                  <label className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" name="restock" />
-                    {t("restockYes")}
-                  </label>
                 ) : null}
                 <button className="rounded-[0.5rem] bg-brand px-4 py-2 text-sm text-surface">
                   {t(`nextAction.${toStatus}`)}

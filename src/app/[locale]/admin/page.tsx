@@ -1,14 +1,14 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { requireAdmin } from "@/lib/admin/authz";
-import { prisma } from "@/lib/db";
 import { Link } from "@/i18n/navigation";
-import { getOrderMode } from "@/lib/commerce/order-mode";
-import { availableOf } from "@/lib/commerce/inventory";
-import { listActiveStockUnits, stockUnitLabels } from "@/lib/catalog/admin-queries";
-import { daysAgoCasablanca, formatAdminDate } from "@/lib/admin/time";
 import { formatMad } from "@/lib/money";
 import type { AppLocale } from "@/i18n/routing";
-import { createPackAction, createProductAction } from "@/app/[locale]/admin/catalog-actions";
+import { loadDashboard } from "@/lib/admin/dashboard";
+import {
+  CollectionsChart,
+  DeliveryDonut,
+  SoldBars,
+} from "@/components/admin/DashboardCharts";
 
 export default async function AdminDashboardPage({
   params,
@@ -23,214 +23,171 @@ export default async function AdminDashboardPage({
   await requireAdmin(localeParam);
   const locale = localeParam as AppLocale;
   const t = await getTranslations("admin");
-  const days = period === "30" ? 30 : 7;
-  const since = daysAgoCasablanca(days);
+  const days = period === "90" ? 90 : period === "30" ? 30 : 7;
+  const data = await loadDashboard(days, locale);
 
-  const [
-    toConfirm,
-    toPrepare,
-    stockUnits,
-    deliveredUnpaid,
-    deliveredWindow,
-    queue,
-    audit,
-  ] = await Promise.all([
-    prisma.order.count({ where: { status: "PENDING_CONFIRMATION" } }),
-    prisma.order.count({
-      where: { status: { in: ["CONFIRMED", "PREPARING", "READY_FOR_DISPATCH"] } },
-    }),
-    listActiveStockUnits(),
-    prisma.order.findMany({
-      where: {
-        status: "DELIVERED",
-        codStatus: { in: ["NOT_COLLECTED", "REPORTED_COLLECTED", "DISCREPANCY"] },
-      },
-    }),
-    prisma.order.findMany({
-      where: { status: "DELIVERED", updatedAt: { gte: since } },
-      select: { totalMinor: true },
-    }),
-    prisma.order.findMany({
-      where: { status: { in: ["PENDING_CONFIRMATION", "CONFIRMED", "PREPARING"] } },
-      orderBy: { createdAt: "asc" },
-      take: 8,
-    }),
-    prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
-  ]);
-
-  const labels = await stockUnitLabels(locale);
-  const lowStock = stockUnits.filter(
-    (unit) => availableOf(unit.onHand, unit.reserved) <= unit.lowStock,
-  );
-  const deliveredValue = deliveredWindow.reduce((sum, row) => sum + row.totalMinor, 0);
-  const mode = getOrderMode();
+  const visitMetrics = [
+    {
+      label: t("visitorsToday"),
+      value: String(data.visitorsToday),
+      hint: t("visitorsTodayHint"),
+    },
+    {
+      label: t("visitorsPeriod"),
+      value: String(data.visitorsPeriod),
+      hint: t("visitorsPeriodHint"),
+    },
+  ];
 
   const metrics = [
+    { href: "/admin/orders", label: t("orders"), value: String(data.orderCount), hint: t("ordersHint") },
     {
-      href: "/admin/orders?status=PENDING_CONFIRMATION",
-      label: t("toConfirm"),
-      hint: t("toConfirmHint"),
-      value: toConfirm,
+      href: "/admin/livraisons?status=DISPATCHED",
+      label: t("inDelivery"),
+      value: String(data.inDelivery),
+      hint: t("inDeliveryHint"),
     },
     {
-      href: "/admin/orders?status=CONFIRMED",
-      label: t("toPrepare"),
-      hint: t("toPrepareHint"),
-      value: toPrepare,
-    },
-    {
-      href: "/admin/stock?low=1",
-      label: t("lowStock"),
-      hint: t("lowStockHint"),
-      value: lowStock.length,
+      href: "/admin/orders?status=DELIVERED",
+      label: t("delivered"),
+      value: String(data.deliveredCount),
+      hint: t("deliveredHint"),
     },
     {
       href: "/admin/livraisons",
-      label: t("codDue"),
-      hint: t("codDueHint"),
-      value: deliveredUnpaid.length,
+      label: t("collectedDh"),
+      value: formatMad(data.collectedMinor, locale),
+      hint: t("collectedHint"),
     },
   ];
 
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl">{t("dashboard")}</h1>
-          <p className="mt-1 text-sm text-muted">
-            {t("modeLabel")}:{" "}
-            {mode === "live" ? t("modeLive") : mode === "test" ? t("modeTest") : t("modeDisabled")}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+        <h1 className="font-display text-3xl">{t("dashboard")}</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          {(["7", "30", "90"] as const).map((value) => (
+            <Link
+              key={value}
+              href={`/admin?period=${value}`}
+              className={`inline-flex min-h-11 items-center rounded-[0.75rem] px-3 text-sm no-underline ${
+                String(days) === value ? "bg-brand text-surface" : "bg-surface hairline"
+              }`}
+            >
+              {t(value === "7" ? "days7" : value === "30" ? "days30" : "days90")}
+            </Link>
+          ))}
           <Link
-            href="/admin?period=7"
-            className={`inline-flex min-h-11 items-center rounded-[0.5rem] px-3 text-sm no-underline ${days === 7 ? "bg-brand text-surface" : "bg-surface hairline"}`}
+            href="/admin/orders/nouvelle"
+            className="inline-flex min-h-11 items-center rounded-[0.75rem] bg-brand px-4 text-sm text-surface no-underline"
           >
-            {t("days7")}
-          </Link>
-          <Link
-            href="/admin?period=30"
-            className={`inline-flex min-h-11 items-center rounded-[0.5rem] px-3 text-sm no-underline ${days === 30 ? "bg-brand text-surface" : "bg-surface hairline"}`}
-          >
-            {t("days30")}
+            {t("newOrder")}
           </Link>
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3">
+        {visitMetrics.map((metric) => (
+          <article
+            key={metric.label}
+            title={metric.hint}
+            className="rounded-[0.75rem] bg-surface p-4 hairline"
+          >
+            <p className="text-sm text-muted">{metric.label}</p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums text-espresso xl:text-3xl">
+              {metric.value}
+            </p>
+          </article>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {metrics.map((metric) => (
           <Link
             key={metric.label}
             href={metric.href}
+            title={metric.hint}
             className="rounded-[0.75rem] bg-surface p-4 no-underline hairline"
           >
             <p className="text-sm text-muted">{metric.label}</p>
-            <p className="mt-2 text-3xl font-semibold tabular-nums text-espresso">
+            <p className="mt-2 text-2xl font-semibold tabular-nums text-espresso xl:text-3xl">
               {metric.value}
             </p>
-            <p className="mt-2 text-xs text-muted text-pretty">{metric.hint}</p>
           </Link>
         ))}
       </div>
 
+      <section className="rounded-[0.75rem] bg-surface p-4 hairline">
+        <h2 className="mb-3 text-lg font-medium">{t("visitorsByDay")}</h2>
+        <CollectionsChart
+          points={data.visitSeries}
+          emptyLabel={t("emptyChart")}
+          summary={t("visitorsHint")}
+        />
+      </section>
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)]">
-        <section className="space-y-3">
-          <h2 className="text-lg font-medium">{t("ordersToHandle")}</h2>
-          <ul className="divide-y divide-border rounded-[0.75rem] bg-surface hairline">
-            {queue.map((order) => (
-              <li key={order.id}>
-                <Link
-                  href={`/admin/orders/${order.id}`}
-                  className="grid gap-1 px-4 py-3 text-sm no-underline hover:bg-ivory md:grid-cols-[1.1fr_1fr_auto_auto]"
-                >
-                  <span className="font-medium">{order.publicRef}</span>
-                  <span className="text-muted">
-                    {locale === "ar" ? order.zoneLabelAr : order.zoneLabelFr}
-                  </span>
-                  <span className="tabular-nums">{formatMad(order.totalMinor, locale)}</span>
-                  <span>{t(`orderStatus.${order.status}`)}</span>
-                </Link>
-              </li>
-            ))}
-            {queue.length === 0 ? (
-              <li className="px-4 py-6 text-sm text-muted">{t("emptyOrders")}</li>
-            ) : null}
-          </ul>
-        </section>
-        <section className="space-y-3">
-          <h2 className="text-lg font-medium">{t("quickActions")}</h2>
-          <div className="space-y-2 rounded-[0.75rem] bg-surface p-4 hairline">
-            <form action={createProductAction}>
-              <input type="hidden" name="locale" value={locale} />
-              <button className="min-h-11 w-full rounded-[0.5rem] bg-brand text-sm text-surface">
-                {t("addProduct")}
-              </button>
-            </form>
+        <section className="rounded-[0.75rem] bg-surface p-4 hairline">
+          <h2 className="mb-3 text-lg font-medium">{t("collectionsByDay")}</h2>
+          <CollectionsChart
+            points={data.series}
+            emptyLabel={t("emptyChart")}
+            summary={t("collectionsHint")}
+          />
+          {data.orderCount === 0 ? (
             <Link
-              href="/admin/stock"
-              className="flex min-h-11 items-center justify-center rounded-[0.5rem] text-sm no-underline hairline"
+              href="/admin/orders/nouvelle"
+              className="mt-3 inline-flex min-h-11 items-center text-sm text-brand no-underline"
             >
-              {t("stockEntry")}
+              {t("newOrder")}
             </Link>
-            <form action={createPackAction}>
-              <input type="hidden" name="locale" value={locale} />
-              <button className="min-h-11 w-full rounded-[0.5rem] text-sm hairline">
-                {t("createPack")}
-              </button>
-            </form>
-          </div>
+          ) : null}
+        </section>
+        <section className="rounded-[0.75rem] bg-surface p-4 hairline">
+          <h2 className="mb-3 text-lg font-medium">{t("deliveryState")}</h2>
+          <DeliveryDonut
+            emptyLabel={t("emptyChart")}
+            slices={[
+              { key: "preparing", label: t("toPrepare"), value: data.statusCounts.preparing, color: "var(--color-antique-gold)" },
+              { key: "shipping", label: t("inDelivery"), value: data.statusCounts.shipping, color: "var(--color-brand)" },
+              { key: "delivered", label: t("delivered"), value: data.statusCounts.delivered, color: "var(--color-sage)" },
+              { key: "failed", label: t("failedDelivery"), value: data.statusCounts.failed, color: "var(--color-terracotta)" },
+            ]}
+          />
         </section>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="space-y-3">
-          <h2 className="text-lg font-medium">{t("deliveriesWindow")}</h2>
-          <div className="rounded-[0.75rem] bg-surface p-4 hairline">
-            <p className="text-sm text-muted">{t("deliveredValue")}</p>
-            <p className="mt-2 text-2xl font-semibold tabular-nums">
-              {formatMad(deliveredValue, locale)}
-            </p>
-            <p className="mt-2 text-sm text-muted">{t("deliveredValueHint")}</p>
-            <p className="mt-3 text-sm">{t("chartSummary", { count: deliveredWindow.length })}</p>
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-medium">{t("latestOrders")}</h2>
+            <Link href="/admin/orders" className="text-sm text-brand no-underline">
+              {t("seeAll")}
+            </Link>
           </div>
-        </section>
-        <section className="space-y-3">
-          <h2 className="text-lg font-medium">{t("stockAlerts")}</h2>
           <ul className="divide-y divide-border rounded-[0.75rem] bg-surface hairline">
-            {lowStock.slice(0, 6).map((unit) => (
-              <li key={unit.id} className="flex justify-between px-4 py-3 text-sm">
-                <span>{labels.get(unit.id) ?? unit.id}</span>
-                <span className="tabular-nums">
-                  {availableOf(unit.onHand, unit.reserved)}
-                </span>
+            {data.recent.map((order) => (
+              <li key={order.id}>
+                <Link
+                  href={`/admin/orders/${order.id}`}
+                  className="grid gap-1 px-4 py-3 text-sm no-underline hover:bg-ivory md:grid-cols-[1fr_1fr_auto]"
+                >
+                  <span className="font-medium">{order.publicRef}</span>
+                  <span>{order.customerName}</span>
+                  <span className="tabular-nums">{formatMad(order.totalMinor, locale)}</span>
+                </Link>
               </li>
             ))}
-            {lowStock.length === 0 ? (
-              <li className="px-4 py-6 text-sm text-muted">{t("emptyStockAlerts")}</li>
+            {data.recent.length === 0 ? (
+              <li className="px-4 py-6 text-sm text-muted">{t("emptyOrders")}</li>
             ) : null}
           </ul>
         </section>
+        <section className="rounded-[0.75rem] bg-surface p-4 hairline">
+          <h2 className="mb-3 text-lg font-medium">{t("soldItems")}</h2>
+          <SoldBars rows={data.sold} emptyLabel={t("emptySold")} />
+        </section>
       </div>
-
-      <section className="space-y-3">
-        <h2 className="text-lg font-medium">{t("recentChanges")}</h2>
-        <ul className="divide-y divide-border rounded-[0.75rem] bg-surface hairline">
-          {audit.map((entry) => (
-            <li key={entry.id} className="px-4 py-3 text-sm">
-              <p>
-                {t.has(`audit.${entry.action.replaceAll(".", "_")}`)
-                  ? t(`audit.${entry.action.replaceAll(".", "_")}`)
-                  : entry.summary}
-              </p>
-              <p className="text-xs text-muted">{formatAdminDate(entry.createdAt, locale)}</p>
-            </li>
-          ))}
-          {audit.length === 0 ? (
-            <li className="px-4 py-6 text-sm text-muted">{t("emptyChanges")}</li>
-          ) : null}
-        </ul>
-      </section>
     </div>
   );
 }

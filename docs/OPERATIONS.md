@@ -1,45 +1,46 @@
 # Operations — Candy daily workflow
 
-Daily COD operations for candy. One admin manages orders, stock, and catalogue. No courier API; confirmation is manual (call / WhatsApp).
+Daily COD operations for candy. Customers agree on WhatsApp. Only the family records a sale. No courier API.
 
 ## Access
 
 | Role | Can |
 |------|-----|
-| **Owner** | Orders, stock, catalogue, settings, zones |
-| **Operator** | Orders, stock, catalogue (as granted), zones |
+| **Owner** | Orders, deliveries, catalogue, settings, zones, COD reconciliation |
+| **Operator** | Orders, deliveries, catalogue (as granted), zones |
 
 Accounts come from `npm run db:seed` + `CANDY_BOOTSTRAP_*` env vars. No public signup.
 
-Contact shown to customers: **+212 603-471007** (override via `NEXT_PUBLIC_CANDY_*`).
+Contact shown to customers: **+212 603-471007** (override via `NEXT_PUBLIC_CANDY_*`). Basket checkout uses `CANDY_WHATSAPP_TEST` while `CANDY_ORDER_MODE=test`, and `NEXT_PUBLIC_CANDY_WHATSAPP` in live mode. On the working local shop, that test recipient is the owner number **212603471007**. Automated tests keep the dummy recipient `212000000001`.
 
 ## Daily checklist
 
-1. **Receive stock** — Admin → Stock → inbound delta with note.
-2. **Pending requests** — Admin → Orders → Pending → open detail → WhatsApp/call → Confirm (reserves) or Cancel with reason.
-3. **Prepare** — Confirm → Preparing → Ready → packing checklist (bridal includes kessa glove).
-4. **Dispatch** — Ready → Dispatched (consumes reserved stock). Note courier ref if useful.
-5. **Delivery outcome** — Delivered, or failed → return expected → return received. Restock only with `restock:yes` after inspection.
-6. **COD settlement** — Mark collected / remitted / discrepancy (amounts in centimes).
+1. **WhatsApp agreement** — The customer sends the basket message. Talk about price, availability and delivery. If there is no agreement, do nothing on the website.
+2. **Record the sale** — Admin → Commandes → + Nouvelle commande. Enter the agreed items, prices and delivery fee.
+3. **Prepare** — The recorded order starts as À préparer.
+4. **Delivery** — Admin → Livraisons → + Nouvelle livraison. Record the actual date, carrier, outcome and cash only when it is collected.
+5. **COD settlement** — The owner reconciles collected / remitted / discrepancy.
 
 ## Inventory
 
-- Pending orders do **not** reserve stock.
-- Confirm **reserves**; cancel (if reserved) **releases**; dispatch **consumes**.
-- Packs are virtual: availability = min across component units + gifts.
+Stock tables stay in the database as historical, read-only data. Quotes, manual sales and status changes do not reserve, consume or restock units. An orderable item with no stock row can still be sold.
 
 ## Order mode
 
 `CANDY_ORDER_MODE`:
 
-- `disabled` — browse only
-- `test` — ordering on with placeholder prices/zones (labeled in UI when needed)
-- `live` — public ordering; needs priced orderable offers + enabled zones
+- `disabled` — browse only; basket checkout stays closed
+- `test` — WhatsApp checkout uses the test recipient; dashboard counts test admin orders
+- `live` — WhatsApp checkout uses `NEXT_PUBLIC_CANDY_WHATSAPP`
+
+Website visitors never create database orders. `POST /api/orders` returns 410.
+
+Daily boutique visitors are counted with an anonymous first-party cookie. The dashboard shows today’s unique browsers, the period total, and a day-by-day chart in Africa/Casablanca. Admin pages are not counted.
 
 ## Prices
 
-Edit anytime in Admin → Catalogue (MAD centimes). Seed values are placeholders only.
+Edit catalogue prices in Admin → Produits or Coffrets. Editing a recorded sale never changes the public catalogue.
 
 ## Customer copy
 
-Never tell shoppers an order is paid, shipped, or guaranteed at submit. Status is **pending confirmation**.
+Never tell shoppers that WhatsApp Send created an order. The site cannot know whether the message was sent.

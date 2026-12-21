@@ -2,13 +2,12 @@
 
 import Image from "next/image";
 import { usePathname } from "@/i18n/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { siteConfig, whatsappHref } from "@/config/site";
 import { cn } from "@/lib/cn";
 
 export function WhatsAppFab() {
   const pathname = usePathname();
-  const locale = useLocale();
   const t = useTranslations("contact");
 
   if (pathname.startsWith("/admin") || pathname.startsWith("/commande")) {
@@ -17,10 +16,7 @@ export function WhatsAppFab() {
 
   const onDetail =
     pathname.startsWith("/produits/") || pathname.startsWith("/coffrets/");
-  const prefill =
-    locale === "ar"
-      ? "مرحبا كاندي، أريد مساعدة بخصوص طلب / منتج."
-      : "Bonjour candy., j’aimerais de l’aide pour une commande ou un produit.";
+  const prefill = t("whatsappPrefill");
 
   return (
     <a
